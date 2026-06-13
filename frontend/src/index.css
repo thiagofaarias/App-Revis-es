@@ -1,0 +1,8 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Tipografia grande e espaçamento generoso (requisito TDAH) */
+html {
+  font-size: 17px;
+}

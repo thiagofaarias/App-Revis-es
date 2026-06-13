@@ -1,0 +1,17 @@
+# `docker-compose up` sobe o sistema completo do zero (critério de aceite 6):
+# backend + frontend buildado, com o perfil SEFAZ-CE importado no primeiro boot.
+# O volume "dados" persiste o SQLite entre reinícios do contêiner.
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - dados:/app/data
+    environment:
+      # Para usar PostgreSQL em vez de SQLite, descomente e ajuste:
+      # DATABASE_URL: postgresql://usuario:senha@host:5432/estudo
+      DATA_DIR: /app/data
+
+volumes:
+  dados:

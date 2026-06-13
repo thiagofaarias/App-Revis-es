@@ -1,0 +1,12 @@
+# Python
+backend/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Dados locais (o banco de estudo NÃO vai para o git — use o backup JSON)
+backend/data/
+
+# Node
+frontend/node_modules/
+frontend/dist/
