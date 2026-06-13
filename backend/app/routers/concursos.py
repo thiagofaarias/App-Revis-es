@@ -6,6 +6,8 @@ HTTP: GET lista/lê, POST cria, PATCH altera parcialmente, DELETE remove.
 Ações que mudam estado mas não são CRUD puro (ativar/arquivar) viram
 sub-recursos POST — um compromisso pragmático comum em APIs reais.
 """
+from __future__ import annotations
+
 import json
 
 from fastapi import APIRouter, Depends, HTTPException, UploadFile

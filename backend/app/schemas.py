@@ -11,6 +11,8 @@ Por que separar `models.py` (SQLAlchemy) de `schemas.py` (Pydantic)?
 `model_config = ConfigDict(from_attributes=True)` permite criar o schema
 diretamente de um objeto ORM (antes chamado de "orm_mode" no Pydantic v1).
 """
+from __future__ import annotations
+
 from datetime import date
 
 from pydantic import BaseModel, ConfigDict, Field

@@ -6,6 +6,8 @@ arquivo JSON num lado, importar no outro. Simples, auditável, sem conflitos
 silenciosos — sync automático ficou para depois de o fluxo se provar.
 O JSON é VERSIONADO (campo "versao") para futuras migrações de formato.
 """
+from __future__ import annotations
+
 import json
 from datetime import date, datetime
 

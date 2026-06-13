@@ -5,6 +5,8 @@ A revisão acontece sobre CONCEITOS: a tela "Revisões de hoje" lista os
 conceitos com `proxima_revisao <= hoje`, e os botões Lembrei/Não lembrei
 chamam POST /api/conceitos/{id}/revisar.
 """
+from __future__ import annotations
+
 from datetime import date
 
 from fastapi import APIRouter, Depends, HTTPException

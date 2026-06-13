@@ -21,6 +21,8 @@ Ordem de precedência das regras (da mais forte para a mais fraca):
 O usuário SEMPRE pode dar override manual na UI; o veredito é uma sugestão
 fundamentada, não uma sentença.
 """
+from __future__ import annotations
+
 import re
 
 from .models import Classificacao, Concurso, DimensaoViolada, Grupo

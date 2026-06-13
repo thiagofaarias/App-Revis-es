@@ -14,6 +14,8 @@ Conceitos do edital ilustrados aqui:
 - Enums armazenados como texto (portável entre SQLite e PostgreSQL);
 - JSON em coluna (listas simples, como bancas divergentes).
 """
+from __future__ import annotations
+
 import enum
 from datetime import date
 

@@ -10,6 +10,8 @@ A revisão é agendada sobre CONCEITOS, nunca sobre questões: a questão é só
 sintoma; o conceito é a causa. Erros classificados como BONUS não agendam
 nada (apenas ficam registrados para estatística).
 """
+from __future__ import annotations
+
 from datetime import date, timedelta
 
 from .models import Conceito, StatusConceito

@@ -7,6 +7,8 @@ tabelas Concurso, Bloco e TermoEdital. O perfil SEFAZ-CE 2026 é apenas o
 seed inicial: na primeira execução com banco vazio, ele é importado e
 ativado automaticamente para o sistema já nascer utilizável.
 """
+from __future__ import annotations
+
 import json
 import os
 from pathlib import Path
