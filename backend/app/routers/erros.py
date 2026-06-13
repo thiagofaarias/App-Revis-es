@@ -10,7 +10,7 @@ complexidade para a UI ficar com <8 cliques):
   5. verifica ponto cego (mesmo conceito + mesma categoria, 2+ vezes);
   6. devolve tudo que a UI precisa mostrar (agendamento, alerta, material).
 """
-from __future__ import annotations
+
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session

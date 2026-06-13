@@ -21,9 +21,10 @@ Ordem de precedência das regras (da mais forte para a mais fraca):
 O usuário SEMPRE pode dar override manual na UI; o veredito é uma sugestão
 fundamentada, não uma sentença.
 """
-from __future__ import annotations
+
 
 import re
+from typing import List, Optional, Union
 
 from .models import Classificacao, Concurso, DimensaoViolada, Grupo
 from .schemas import Veredito
@@ -64,10 +65,10 @@ def calibrar(
     enunciado: str,
     gabarito_oficial: str = "",
     origem: str = "",
-    bloco_grupo: Grupo | str | None = None,
+    bloco_grupo: Optional[Union[Grupo, str]] = None,
     profundidade_outro_cargo: bool = False,
     exige_pratica: bool = False,
-    termos: list[str] | None = None,
+    termos: Optional[List[str]] = None,
 ) -> Veredito:
     """
     Aplica as regras na ordem de precedência e devolve o veredito.

@@ -5,9 +5,8 @@ A revisão acontece sobre CONCEITOS: a tela "Revisões de hoje" lista os
 conceitos com `proxima_revisao <= hoje`, e os botões Lembrei/Não lembrei
 chamam POST /api/conceitos/{id}/revisar.
 """
-from __future__ import annotations
-
 from datetime import date
+from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
@@ -21,8 +20,8 @@ from .concursos import get_concurso_ativo
 router = APIRouter(prefix="/api/conceitos", tags=["conceitos"])
 
 
-@router.get("", response_model=list[ConceitoOut])
-def listar(q: str = "", bloco_id: int | None = None, db: Session = Depends(get_db)):
+@router.get("", response_model=List[ConceitoOut])
+def listar(q: str = "", bloco_id: Optional[int] = None, db: Session = Depends(get_db)):
     """Lista/busca conceitos do concurso ativo (alimenta o autocomplete)."""
     concurso = get_concurso_ativo(db)
     query = db.query(Conceito).join(Bloco).filter(Bloco.concurso_id == concurso.id)

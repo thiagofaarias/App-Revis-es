@@ -5,7 +5,7 @@ Decisão de arquitetura: em vez de a UI fazer 5 chamadas, a API expõe um
 endpoint de agregação (padrão BFF — Backend For Frontend, termo do edital!).
 Menos round-trips, tela inicial instantânea.
 """
-from __future__ import annotations
+
 
 from datetime import date, timedelta
 

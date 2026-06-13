@@ -10,9 +10,10 @@ A revisão é agendada sobre CONCEITOS, nunca sobre questões: a questão é só
 sintoma; o conceito é a causa. Erros classificados como BONUS não agendam
 nada (apenas ficam registrados para estatística).
 """
-from __future__ import annotations
+
 
 from datetime import date, timedelta
+from typing import Optional
 
 from .models import Conceito, StatusConceito
 
@@ -20,7 +21,7 @@ INTERVALO_INICIAL_DIAS = 2
 INTERVALO_CONSOLIDACAO_DIAS = 16
 
 
-def agendar_por_erro(conceito: Conceito, hoje: date | None = None) -> date:
+def agendar_por_erro(conceito: Conceito, hoje: Optional[date] = None) -> date:
     """
     Chamado quando um NOVO erro NIVEL_PROVA é registrado no conceito.
     Qualquer erro novo reinicia o ciclo: revisão em 2 dias. Um conceito
@@ -35,7 +36,7 @@ def agendar_por_erro(conceito: Conceito, hoje: date | None = None) -> date:
     return conceito.proxima_revisao
 
 
-def revisar(conceito: Conceito, lembrei: bool, hoje: date | None = None) -> None:
+def revisar(conceito: Conceito, lembrei: bool, hoje: Optional[date] = None) -> None:
     """
     Processa o clique "Lembrei" / "Não lembrei" da fila de revisões.
 

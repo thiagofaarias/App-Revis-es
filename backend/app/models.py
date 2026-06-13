@@ -14,10 +14,9 @@ Conceitos do edital ilustrados aqui:
 - Enums armazenados como texto (portável entre SQLite e PostgreSQL);
 - JSON em coluna (listas simples, como bancas divergentes).
 """
-from __future__ import annotations
-
 import enum
 from datetime import date
+from typing import List, Optional
 
 from sqlalchemy import JSON, Boolean, Date, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -79,7 +78,7 @@ class Concurso(Base):
     # Lista de bancas com estilo divergente (dado do concurso, não regra fixa
     # do código): alimenta a Dimensão 1 do calibrador.
     bancas_divergentes: Mapped[list] = mapped_column(JSON, default=list)
-    data_prova: Mapped[date | None] = mapped_column(Date, nullable=True)
+    data_prova: Mapped[Optional[date]] = mapped_column(Date, nullable=True)
     cargo_area: Mapped[str] = mapped_column(String(200), default="")
     # Exemplos exibidos no checkbox "profundidade de outro cargo" (Dimensão 2),
     # configuráveis por concurso via perfil JSON.
@@ -89,8 +88,8 @@ class Concurso(Base):
 
     # cascade="all, delete-orphan": apagar um concurso (operação rara) leva
     # junto blocos e termos — mas a UI só permite ARQUIVAR, que preserva tudo.
-    blocos: Mapped[list["Bloco"]] = relationship(back_populates="concurso", cascade="all, delete-orphan")
-    termos: Mapped[list["TermoEdital"]] = relationship(back_populates="concurso", cascade="all, delete-orphan")
+    blocos: Mapped[List["Bloco"]] = relationship(back_populates="concurso", cascade="all, delete-orphan")
+    termos: Mapped[List["TermoEdital"]] = relationship(back_populates="concurso", cascade="all, delete-orphan")
 
 
 class Bloco(Base):
@@ -102,8 +101,8 @@ class Bloco(Base):
     peso: Mapped[Peso] = mapped_column(String(10))
     grupo: Mapped[Grupo] = mapped_column(String(10))
 
-    concurso: Mapped[Concurso] = relationship(back_populates="blocos")
-    conceitos: Mapped[list["Conceito"]] = relationship(back_populates="bloco")
+    concurso: Mapped["Concurso"] = relationship(back_populates="blocos")
+    conceitos: Mapped[List["Conceito"]] = relationship(back_populates="bloco")
 
 
 class TermoEdital(Base):
@@ -117,7 +116,7 @@ class TermoEdital(Base):
     concurso_id: Mapped[int] = mapped_column(ForeignKey("concursos.id"))
     termo: Mapped[str] = mapped_column(String(200))
 
-    concurso: Mapped[Concurso] = relationship(back_populates="termos")
+    concurso: Mapped["Concurso"] = relationship(back_populates="termos")
 
 
 class Conceito(Base):
@@ -128,12 +127,12 @@ class Conceito(Base):
     nome: Mapped[str] = mapped_column(String(200))
     link_material: Mapped[str] = mapped_column(String(500), default="")
     status: Mapped[StatusConceito] = mapped_column(String(20), default=StatusConceito.A_REVISAR.value)
-    proxima_revisao: Mapped[date | None] = mapped_column(Date, nullable=True)
+    proxima_revisao: Mapped[Optional[date]] = mapped_column(Date, nullable=True)
     intervalo_atual_dias: Mapped[int] = mapped_column(Integer, default=0)
     total_erros: Mapped[int] = mapped_column(Integer, default=0)
 
-    bloco: Mapped[Bloco] = relationship(back_populates="conceitos")
-    erros: Mapped[list["RegistroErro"]] = relationship(back_populates="conceito")
+    bloco: Mapped["Bloco"] = relationship(back_populates="conceitos")
+    erros: Mapped[List["RegistroErro"]] = relationship(back_populates="conceito")
 
 
 class Questao(Base):
@@ -144,7 +143,7 @@ class Questao(Base):
     data_registro: Mapped[date] = mapped_column(Date, default=date.today)
     origem: Mapped[str] = mapped_column(String(200), default="")
     enunciado: Mapped[str] = mapped_column(Text)
-    alternativas: Mapped[str | None] = mapped_column(Text, nullable=True)
+    alternativas: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     gabarito_oficial: Mapped[str] = mapped_column(String(500))
     minha_resposta: Mapped[str] = mapped_column(String(500), default="")
     bloco_id: Mapped[int] = mapped_column(ForeignKey("blocos.id"))
@@ -164,8 +163,8 @@ class RegistroErro(Base):
     descricao_curta: Mapped[str] = mapped_column(String(300), default="")
     data: Mapped[date] = mapped_column(Date, default=date.today)
 
-    conceito: Mapped[Conceito] = relationship(back_populates="erros")
-    questao: Mapped[Questao] = relationship()
+    conceito: Mapped["Conceito"] = relationship(back_populates="erros")
+    questao: Mapped["Questao"] = relationship()
 
 
 class PontoCego(Base):
@@ -183,4 +182,4 @@ class PontoCego(Base):
     confirmado_em: Mapped[date] = mapped_column(Date, default=date.today)
     resolvido: Mapped[bool] = mapped_column(Boolean, default=False)
 
-    conceito: Mapped[Conceito] = relationship()
+    conceito: Mapped["Conceito"] = relationship()

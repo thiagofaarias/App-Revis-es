@@ -6,9 +6,10 @@ HTTP: GET lista/lê, POST cria, PATCH altera parcialmente, DELETE remove.
 Ações que mudam estado mas não são CRUD puro (ativar/arquivar) viram
 sub-recursos POST — um compromisso pragmático comum em APIs reais.
 """
-from __future__ import annotations
+
 
 import json
+from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException, UploadFile
 from pydantic import ValidationError
@@ -30,7 +31,7 @@ def get_concurso_ativo(db: Session) -> Concurso:
     return concurso
 
 
-@router.get("", response_model=list[ConcursoOut])
+@router.get("", response_model=List[ConcursoOut])
 def listar(db: Session = Depends(get_db)):
     return db.query(Concurso).order_by(Concurso.arquivado, Concurso.id).all()
 
@@ -90,13 +91,13 @@ def arquivar(concurso_id: int, db: Session = Depends(get_db)):
 
 # --- Blocos e termos do concurso ativo (dados que alimentam o calibrador) ---
 
-@router.get("/ativo/blocos", response_model=list[BlocoOut])
+@router.get("/ativo/blocos", response_model=List[BlocoOut])
 def blocos_do_ativo(db: Session = Depends(get_db)):
     concurso = get_concurso_ativo(db)
     return db.query(Bloco).filter(Bloco.concurso_id == concurso.id).all()
 
 
-@router.get("/ativo/termos", response_model=list[TermoOut])
+@router.get("/ativo/termos", response_model=List[TermoOut])
 def termos_do_ativo(db: Session = Depends(get_db)):
     concurso = get_concurso_ativo(db)
     return db.query(TermoEdital).filter(TermoEdital.concurso_id == concurso.id).order_by(TermoEdital.termo).all()

@@ -15,7 +15,7 @@ Deploy: este mesmo processo serve a API (/api/...) e o build estático do
 frontend (frontend/dist), então um único host gratuito (Render/Railway/Fly)
 roda o sistema inteiro sem CORS entre domínios.
 """
-from __future__ import annotations
+
 
 import os
 from pathlib import Path

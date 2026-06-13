@@ -11,9 +11,8 @@ Por que separar `models.py` (SQLAlchemy) de `schemas.py` (Pydantic)?
 `model_config = ConfigDict(from_attributes=True)` permite criar o schema
 diretamente de um objeto ORM (antes chamado de "orm_mode" no Pydantic v1).
 """
-from __future__ import annotations
-
 from datetime import date
+from typing import List, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -40,12 +39,12 @@ class PerfilBloco(BaseModel):
 class PerfilConcurso(BaseModel):
     nome: str
     banca_alvo: str
-    bancas_divergentes: list[str] = Field(default_factory=list)
-    data_prova: date | None = None
+    bancas_divergentes: List[str] = Field(default_factory=list)
+    data_prova: Optional[date] = None
     cargo_area: str = ""
-    blocos: list[PerfilBloco]
-    termos_edital: list[str] = Field(default_factory=list)
-    exemplos_profundidade_outro_cargo: list[str] = Field(default_factory=list)
+    blocos: List[PerfilBloco]
+    termos_edital: List[str] = Field(default_factory=list)
+    exemplos_profundidade_outro_cargo: List[str] = Field(default_factory=list)
 
 
 # ---------------------------------------------------------------------------
@@ -70,10 +69,10 @@ class ConcursoOut(BaseModel):
     id: int
     nome: str
     banca_alvo: str
-    bancas_divergentes: list[str]
-    data_prova: date | None
+    bancas_divergentes: List[str]
+    data_prova: Optional[date]
     cargo_area: str
-    exemplos_profundidade_outro_cargo: list[str]
+    exemplos_profundidade_outro_cargo: List[str]
     ativo: bool
     arquivado: bool
 
@@ -85,7 +84,7 @@ class ConceitoOut(BaseModel):
     nome: str
     link_material: str
     status: StatusConceito
-    proxima_revisao: date | None
+    proxima_revisao: Optional[date]
     intervalo_atual_dias: int
     total_erros: int
 
@@ -107,7 +106,7 @@ class CalibrarIn(BaseModel):
     enunciado: str = ""
     gabarito_oficial: str = ""
     origem: str = ""
-    bloco_id: int | None = None
+    bloco_id: Optional[int] = None
     profundidade_outro_cargo: bool = False
     exige_pratica: bool = False
 
@@ -116,7 +115,7 @@ class Veredito(BaseModel):
     classificacao: Classificacao
     dimensao_violada: DimensaoViolada
     justificativa: str
-    termo_encontrado: str | None = None
+    termo_encontrado: Optional[str] = None
 
 
 # ---------------------------------------------------------------------------
@@ -125,21 +124,19 @@ class Veredito(BaseModel):
 # ---------------------------------------------------------------------------
 class RegistrarErroIn(BaseModel):
     enunciado: str
-    alternativas: str | None = None
+    alternativas: Optional[str] = None
     gabarito_oficial: str
     minha_resposta: str = ""
     origem: str = ""
     bloco_id: int
-    conceito_id: int | None = None
-    conceito_nome: str | None = None  # se não existir, o sistema cria na hora
+    conceito_id: Optional[int] = None
+    conceito_nome: Optional[str] = None
     categoria: CategoriaErro
     descricao_curta: str = ""
     notas: str = ""
     profundidade_outro_cargo: bool = False
     exige_pratica: bool = False
-    # Override manual: se o usuário discordar do calibrador, o que ele marcar
-    # aqui vence a heurística (o usuário sempre tem a palavra final).
-    classificacao_override: Classificacao | None = None
+    classificacao_override: Optional[Classificacao] = None
 
 
 class RegistrarErroOut(BaseModel):
@@ -148,8 +145,8 @@ class RegistrarErroOut(BaseModel):
     conceito: ConceitoOut
     veredito: Veredito
     classificacao_final: Classificacao
-    agendado_para: date | None
-    ponto_cego: PontoCegoOut | None
+    agendado_para: Optional[date]
+    ponto_cego: Optional[PontoCegoOut]
     link_material: str
 
 
@@ -160,8 +157,8 @@ class ConceitoIn(BaseModel):
 
 
 class ConceitoPatch(BaseModel):
-    link_material: str | None = None
-    nome: str | None = None
+    link_material: Optional[str] = None
+    nome: Optional[str] = None
 
 
 class RevisarIn(BaseModel):
