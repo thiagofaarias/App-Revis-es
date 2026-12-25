@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Arquipélago dos Regimes</title>
+<meta name="claude:search" content="Jogo de estudo em 3D sobre os regimes específicos da reforma tributária do consumo (IBS e CBS, LC 214/2025, arts. 172 a 307). Cada regime é uma ilha que começa como maquete branca e ganha cor conforme a pessoa aprende alíquota, base, crédito e peculiaridade. Tem duelos entre regimes parecidos, auditoria de notas fiscais, prova C/E e múltipla escolha, revisão espaçada e quadro comparativo.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0e7480">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header class="topo">
+  <h1><a href="#mapa">Arquipélago dos Regimes</a></h1>
+  <nav aria-label="Telas">
+    <a href="#mapa" data-aba="mapa">Mapa</a>
+    <a href="#treinos" data-aba="treinos">Treinos</a>
+    <a href="#quadro" data-aba="quadro">Quadro</a>
+    <a href="#progresso" data-aba="progresso">Progresso</a>
+  </nav>
+  <div class="placar" id="placar"></div>
+</header>
+<main id="tela" tabindex="-1"><p class="carregando">Abrindo o arquipélago</p></main>
+<div id="jogo" role="dialog" aria-modal="true" aria-label="Treino" hidden></div>
+<div id="aviso" role="status" aria-live="polite"></div>
+<script src="regimes.js"></script>
+<script src="questoes.js"></script>
+<script src="auditoria.js"></script>
+<script src="pistas.js"></script>
+<script src="estado.js"></script>
+<script src="som.js"></script>
+<script src="nucleo.js"></script>
+<script src="ilha.js"></script>
+<script src="sessao.js"></script>
+<script src="treinos.js"></script>
+<script src="telas.js"></script>
+</body>
+</html>
