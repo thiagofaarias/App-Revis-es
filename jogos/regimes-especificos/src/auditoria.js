@@ -33,7 +33,7 @@
         L("base", "Base de cálculo", R(t), "Valor da operação. O redutor de R$ 600 é da locação residencial comum (arts. 260 e 280).", [[R(t - 600), "O redutor social de R$ 600 é do aluguel comum, e este segue a hotelaria (arts. 253 e 260).", "imov"]]),
         L("aliq", "Alíquota", "Redução de 40%", "A do hotel (arts. 253 e 281).", [["Redução de 70%", `70 é do aluguel comum. Com ${n} dias, vale a do hotel: 40 (arts. 253 e 281).`, "imov"]])] }; },
     aluguel() { const v = N(1800, 6000, 100);
-      return { r: "imov", doc: "Recibo de aluguel residencial", de: "Locadora do regime regular", para: "Inquilino pessoa física", itens: [["Aluguel do mês, contrato de 30 meses", v]], linhas: [
+      return { r: "imov", doc: "Recibo de aluguel residencial", nota: "Valores originais da lei, sem IPCA.", de: "Locadora do regime regular", para: "Inquilino pessoa física", itens: [["Aluguel do mês, contrato de 30 meses", v]], linhas: [
         L("pega", "Regime", "Bens imóveis", "Passou de 90 dias: locação comum.", [["Regras de hotelaria", "Hotelaria só até 90 dias. Aqui são 30 meses (art. 253).", "hotel"]]),
         L("base", "Base de cálculo", R(v - 600), "Redutor social de R$ 600 por mês (art. 260).", [[R(v), "Faltou o redutor social de R$ 600 por mês do aluguel residencial (art. 260)."], [R(v - 100), "O redutor do aluguel residencial é de R$ 600 por mês (art. 260)."]]),
         L("aliq", "Alíquota", "Redução de 70%", "ALUGUEL tem 7 letras (art. 261).", [["Redução de 50%", "50 é da venda. Aluguel é 70 (art. 261, parágrafo único)."], ["Redução de 40%", "40 é do hotel. Aluguel comum é 70 (art. 261).", "hotel"]])] }; },
@@ -98,7 +98,7 @@
       return { r: "transp", doc: "Bilhetes de passagem", de: "Viação Litoral (concessionária)", para: "Escritório Contábil Farol (regime regular)", itens: [[`${n} passagens de ônibus interestadual`, n * v]], linhas: [
         L("aliq", "Alíquota", "Redução de 40%", "Entre cidades ou estados: 40 (art. 286).", [["Redução de 100%", "100 é do trem e da barca urbanos. Entre estados é 40 (arts. 285 e 286)."]]),
         L("cred", "Crédito do comprador", SIM, "Viajou, 40 e credita (art. 284, § 2º).", [[NAO, "Vedado é no trem e na barca urbanos. Entre estados credita (art. 284, § 2º).", "hotel"]]),
-        L("pega", "Regime", "Transporte coletivo", "Rodoviário interestadual público (art. 284).", [["Regime diferenciado, alíquota zero", "Zero é do ônibus urbano, que é regime diferenciado. Interestadual é daqui (art. 284).", "fora"]]),
+        L("pega", "Regime", "Transporte coletivo", "Rodoviário interestadual público (art. 284).", [["Regime diferenciado, com isenção", "Isento é o ônibus urbano, que é regime diferenciado (art. 157). Interestadual é daqui (art. 284).", "fora"]]),
         L("base", "Base de cálculo", R(n * v), "Valor da operação.")] }; },
     trem() { const v = N(200, 900, 50);
       return { r: "transp", doc: "Bilhetes de trem metropolitano", de: "Trens da Baía (concessionária)", para: "Gráfica Coral (regime regular)", itens: [["Bilhetes para funcionários", v]], linhas: [

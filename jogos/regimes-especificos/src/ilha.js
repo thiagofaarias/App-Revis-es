@@ -36,6 +36,24 @@
     return api;
   }
 
+  window.palcoIlha = palco;
+
+  /* ---- achados: tocar nos objetos da ilha rende uma curiosidade da lei ---- */
+  function achados(id, cont) {
+    const A = D.achados[id], ks = Object.keys(A), S = Estado.s; if (!(window.Vivo && Vivo.apto())) return null;
+    cont.insertAdjacentHTML("beforeend", `<button class="ach-n" id="achn"></button><div class="ach" id="ach" role="status" hidden></div>`);
+    const b = $("#achn"), c = $("#ach"), tem = () => S.ach[id] || []; let t = 0;
+    const conta = () => b.textContent = `Achados ${tem().length}/${ks.length}`; conta();
+    const abre = h => { c.innerHTML = h + `<button class="fx" aria-label="Fechar">✕</button>`; c.hidden = false; c.classList.remove("on"); void c.offsetWidth; c.classList.add("on"); };
+    c.onclick = e => { if (e.target.closest(".fx")) c.hidden = true; };
+    b.onclick = () => abre(`<b>Achados da ilha</b><p>Toque nos objetos. ${ks.length} deles guardam um detalhe da lei.</p><ul>${ks.map(k => tem().includes(k) ? `<li>${esc(A[k][0])}</li>` : `<li class="falta">Ainda escondido</li>`).join("")}</ul>`);
+    return no => {
+      const x = D.achado(id, no); if (!x) return; const novo = !tem().includes(x[0]);
+      if (novo) { S.ach[id] = [...tem(), x[0]]; S.xp += 3; Estado.grava(); conta(); b.classList.remove("pisca"); void b.offsetWidth; b.classList.add("pisca"); }
+      abre(`<b>${esc(x[1])}</b><p>${esc(x[2])}</p><cite>${esc(x[3])}</cite>`); clearTimeout(t); t = setTimeout(() => { if (c.isConnected) c.hidden = true; }, 11000);
+    };
+  }
+
   window.fichaHTML = r => !r.dna ? "" : `<dl class="ficha">
     <div><dt>Alíquota</dt><dd><b>${esc(r.dna.aliq[0])}</b>${esc(r.dna.aliq[1])} <cite>${esc(r.dna.aliq[2])}</cite></dd></div>
     <div><dt>Base de cálculo</dt><dd><b>${esc(r.dna.base[0])}</b>${esc(r.dna.base[1])} <cite>${esc(r.dna.base[2])}</cite></dd></div>
@@ -48,7 +66,7 @@
     const r = D.por[id], P = r.pistas, ja = Estado.explorada(id), S = Estado.s;
     const j = Jogo.abre(topoJogo(r.ilha) + `<div class="palco" id="palco"></div><section class="cartao" id="cartao" aria-live="polite"></section>`, "tilha");
     j.style.setProperty("--c", r.cor);
-    const pal = palco(id, $("#palco"), { pronta: ja, falhou: () => explorar(id) }), cart = $("#cartao"), vistas = new Set((S.vis[id] || []).filter(x => x !== "fim"));
+    let acha = null; const pal = palco(id, $("#palco"), { pronta: ja, falhou: () => explorar(id), aoAchar: n => acha && acha(n) }); acha = achados(id, $("#palco")); const cart = $("#cartao"), vistas = new Set((S.vis[id] || []).filter(x => x !== "fim"));
     let atual = -1;
     P.forEach(p => { if (vistas.has(p[0])) pal.pinta(pal.pos(p[0]), true); });
     if (ja) pal.tudo();
@@ -57,8 +75,13 @@
       atual = -1; pal.zoom(null); pontos();
       if (ja) {
         const d = Math.round(Estado.dominio(id) * 100);
-        cart.innerHTML = `<h2>${esc(r.nome)}</h2><p class="arts">LC 214/2025, ${esc(r.arts)}</p><p class="lema">${esc(r.lema)}</p>${fichaHTML(r)}<p class="mnem"><b>Macete</b> ${esc(r.mnem)}</p>
-          <div class="acoes">${r.dna ? `<button class="bt" id="rec" data-t="enter">Reconstruir de memória</button>` : ""}<button class="bt ${r.dna ? "cl" : ""}" id="tre">Treinar esta ilha</button></div><p class="dica">Domínio: ${d}%. Toque nos números da ilha para rever cada pista.</p>`;
+        const n = D.fundo[id].length, f = Math.min(n, S.fundo[id] || 0), labs = D.labs.filter(l => l.r === id), cs = D.casos.filter(c => c.r === id);
+        cart.innerHTML = `<h2>${esc(r.nome)}</h2><p class="arts">LC 214/2025, ${esc(r.arts)}</p>
+          <button class="desce" id="mer" data-t="enter"><img src="${IMG("ic-mergulho")}" alt=""><span><b>${!f ? "Mergulhar" : f >= n ? "Mergulhar de novo" : "Continuar o mergulho"}</b>${f >= n ? "Você já foi até o fundo" : `${f} de ${n} níveis da camada funda`}</span></button>
+          <p class="lema">${esc(r.lema)}</p>${fichaHTML(r)}<p class="mnem"><b>Macete</b> ${esc(r.mnem)}</p>
+          <div class="acoes">${r.dna ? `<button class="bt" id="rec">Reconstruir de memória</button>` : ""}<button class="bt ${r.dna ? "cl" : ""}" id="tre">Treinar esta ilha</button></div>
+          ${labs.length + cs.length ? `<div class="mais">${labs.map(l => `<button data-lab="${l.id}"><small>Laboratório</small>${esc(l.t)}</button>`).join("")}${cs.map(c => `<button data-caso="${c.id}"><small>Caso</small>${esc(c.t)}</button>`).join("")}</div>` : ""}<p class="dica">Domínio: ${d}%. Toque nos números para rever as pistas e nos objetos para achar detalhes.</p>`;
+        $("#mer").onclick = () => mergulhar(id); const mm = $(".mais", cart); if (mm) mm.onclick = e => { const b = e.target.closest("button"); if (b) b.dataset.lab ? abreLab(b.dataset.lab) : jogaCaso(b.dataset.caso); };
         const a = $("#rec"); if (a) a.onclick = () => reconstruir(id);
         $("#tre").onclick = () => tocar({ titulo: r.nome, itens: escolhe(Banco.todos().filter(q => (q.rs || [q.r]).includes(id)), 8), denovo: () => explorar(id) });
       } else {

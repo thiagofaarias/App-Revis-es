@@ -18,9 +18,14 @@
       return { html: `<div class="esteira"><img src="${IMG("ic-triagem")}" alt=""><p class="caixa">${esc(it.t)}</p></div><p class="perg">Em que ilha esta situação desembarca?</p><div class="resp ilhas">${it.ops.map((x, i) => `<button data-r="${x}" data-t="${i + 1}">${ilhaCor(x)}<span>${esc(nomeCurto(x))}</span></button>`).join("")}</div>`, certo: r => r === it.r, certa: nomeCurto(it.r) };
     }
     if (it.tipo === "cred") return { html: `<div class="portao"><div class="gate" id="gate" style="background-image:url('${IMG("gate")}')"></div><p class="caixa">${esc(it.t)}</p></div><p class="perg">A cancela do crédito abre?</p><div class="resp duas"><button class="r-c" data-r="1" data-t="c 1 arrowright">Credita</button><button class="r-e" data-r="0" data-t="e 2 arrowleft">Não credita</button></div>`, certo: r => (r === "1") === it.a, certa: it.a ? "Credita" : "Não credita" };
+    if (it.tipo === "lac") { const v = desenha({ ...it, tipo: "mc", ord: it.ord || (it.ord = sorteia([0, 1, 2, 3])) }), [a, b] = it.q.split("___"); v.html = v.html.replace(/<p class="enun">[\s\S]*?<\/p>/, () => `<p class="enun lei">${esc(a)}<span class="lacuna" id="lac"></span>${esc(b)}</p>`).replace("Múltipla escolha", "Letra da lei"); return v; }
+    if (it.tipo === "porta") return { html: `<div class="folha"><p class="tag">${esc(it.b.nome)} <span class="niv">${esc(D.nome(it.r))}</span></p><p class="enun">${esc(it.t)}</p></div><div class="resp duas"><button class="r-c" data-r="1" data-t="c 1 arrowright">${it.b.sim}</button><button class="r-e" data-r="0" data-t="e 2 arrowleft">${it.b.nao}</button></div>`, certo: r => (r === "1") === it.a, certa: it.a ? it.b.sim : it.b.nao };
     const du = it.du;
     return { html: `<div class="duelo"><div class="lado" data-l="a">${ilhaDuo(du.a[1])}<b>${esc(du.a[0])}</b></div><div class="lado" data-l="b">${ilhaDuo(du.b[1])}<b>${esc(du.b[0])}</b></div></div><p class="placa">${esc(it.t)}</p><div class="resp tres"><button data-r="a" data-t="arrowleft 1">${esc(du.a[0])}</button><button data-r="x" data-t="arrowdown arrowup 2">Os dois</button><button data-r="b" data-t="arrowright 3">${esc(du.b[0])}</button></div>`, certo: r => r === it.a, certa: it.a === "x" ? "Os dois" : du[it.a][0] };
   }
+
+  window.desenhaItem = desenha;
+  window.enche = it => { const l = $("#lac"); if (l) { l.textContent = it.o[it.a]; l.classList.add("on"); } };
 
   function animaGate(abre) {
     const g = $("#gate"); if (!g) return;
@@ -48,7 +53,7 @@
     function responde(it, rep, v, b) {
       const ok = v.certo(b.dataset.r); Som.cala();
       $$(".resp button").forEach(x => { x.disabled = true; if (v.certo(x.dataset.r)) x.classList.add("ok"); }); if (!ok) b.classList.add("ng");
-      if (it.tipo === "cred") animaGate(it.a);
+      if (it.tipo === "cred") animaGate(it.a); if (it.tipo === "lac") enche(it);
       if (it.tipo === "duelo") $$(".lado").forEach(l => l.classList.toggle("vence", it.a === "x" || it.a === l.dataset.l));
       Som.toca(ok ? "certo" : "errado"); Estado.responde(it, ok);
       if (ok) { seq++; if (!rep) acertos++; } else { seq = 0; if (!rep) erros.push(it); if (cfg.repete !== false && (rep || 0) < 2) fila.push({ it, rep: (rep || 0) + 1 }); }
@@ -73,7 +78,7 @@
 
   /* ---- relâmpago: 60 segundos, sem pausa ---- */
   window.relampago = () => {
-    const base = Banco.todos().filter(q => (q.tipo === "cred" || q.tipo === "tri" || q.tipo === "duelo" || (q.tipo === "ce" && q.n === 1 && q.q.length < 150)));
+    const base = Banco.todos().filter(q => (q.tipo === "cred" || q.tipo === "tri" || q.tipo === "duelo" || q.tipo === "porta" || (q.tipo === "ce" && q.n === 1 && q.q.length < 150)));
     const fila = sorteia(escolhe(base, 40, { mistura: true })), erros = []; let i = 0, pts = 0, resta = 60, trava = false;
     const j = Jogo.abre(topoJogo("Relâmpago", `<div class="barra tempo"><i style="width:100%"></i></div><span class="conta" id="conta">60 s</span>`) + `<div class="arena" id="arena"></div>`, "tsessao rel");
     const t0 = Date.now();

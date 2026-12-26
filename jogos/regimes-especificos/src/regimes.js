@@ -1,7 +1,7 @@
 /* As 12 ilhas + a ilha central. Fonte: LC 214/2025, arts. 172 a 307, com as redações
    das LCs 227/2026 e 242/2026. "dna" é a ficha de comparação; "pistas" são os objetos 3D da ilha. */
 window.D = window.D || {};
-D.versao = "25/12/2026";
+D.versao = "26/12/2026";
 D.sinal = {
   no: { t: "Cancela fechada", c: "Comprador não credita" },
   yes: { t: "Cancela aberta", c: "Comprador credita" },
@@ -312,7 +312,7 @@ D.duelos = [
   ["Plano de saúde", "a", "Arts. 234 a 243."],
   ["Consulta médica particular", "b", "Serviço de saúde do Anexo III: redução de 60%, regime diferenciado."],
   ["Ônibus interestadual", "a", "Art. 286."],
-  ["Ônibus urbano municipal", "b", "Art. 157: alíquota zero, regime diferenciado."],
+  ["Ônibus urbano municipal", "b", "Art. 157: isento, regime diferenciado."],
   ["Mensalidade escolar", "b", "Serviço de educação: redução de 60%."],
   ["Restaurante", "a", "Arts. 273 a 276."],
   ["Medicamento", "b", "Regime diferenciado."],

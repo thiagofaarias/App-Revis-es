@@ -222,7 +222,7 @@ D.triagem = [
   {"id":"k03","t":"Caipirinha preparada no bar","r":"fora","e":"Bebida alcoólica, mesmo preparada no bar, fica fora do regime de bares (art. 273, § 2º, III)."},
   {"id":"k04","t":"Suco de laranja feito na hora na lanchonete","r":"bar","e":"Bebida não alcoólica preparada no local entra no regime (art. 273, § 1º)."},
   {"id":"k05","t":"Refeição de restaurante industrial fornecida a uma fábrica sob contrato","r":"fora","e":"Alimentação para PJ sob contrato está fora do regime de bares (art. 273, § 2º, I)."},
-  {"id":"k06","t":"Aluguel de apartamento por temporada de 20 dias","r":"hotel","e":"Locação residencial de até 90 dias segue as regras de hotelaria (art. 253)."},
+  {"id":"k06","t":"Temporada de 20 dias em apartamento, com locador do regime regular","r":"hotel","e":"Locação residencial de até 90 dias seguidos, feita por contribuinte do regime regular, segue as regras de hotelaria (art. 253)."},
   {"id":"k07","t":"Aluguel residencial por 30 meses","r":"imov","e":"Locação de imóvel: regime de imóveis, redução de 70% (art. 261)."},
   {"id":"k08","t":"Plano de saúde do gato","r":"saude","e":"Plano para animais domésticos segue o regime de planos de saúde, com redução de 30% (art. 243)."},
   {"id":"k09","t":"Plano de assistência funerária","r":"saude","e":"Segue as regras dos planos de saúde (art. 236)."},

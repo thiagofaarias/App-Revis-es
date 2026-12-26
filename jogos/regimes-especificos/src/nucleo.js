@@ -32,6 +32,18 @@ const Banco = (() => {
   };
   D.duelos.forEach(du => du.q.forEach((_, i) => põe(deDuelo(du, i, "d:"))));
 
+  /* camada funda, letra da lei, sim ou não, casos e linha do tempo; "so" = aparece no modo próprio e na revisão, não nas provas */
+  D.fundoItens.forEach(q => põe({ ...q, k: "f:" + q.id }));
+  D.lacunas.forEach(q => põe({ ...q, k: "l:" + q.id, tipo: "lac" }));
+  D.portas.forEach(q => põe({ ...q, k: "p:" + q.id, tipo: "porta", n: 1 }));
+  D.casos.forEach(c => c.p.forEach((p, i) => põe({ k: "h:" + p.id, tipo: "mc", so: true, r: c.r, d: p.d, n: 2, q: c.cena + " " + p.q, o: p.o, a: p.a, e: p.e, art: "Caso: " + c.t })));
+  const fmtT = (s, v) => s.un ? String(v).replace(".", ",") + s.un : (Number.isInteger(v) ? v : v.toLocaleString("pt-BR", { minimumFractionDigits: s.id === "banco" ? 2 : 1 })) + "%";
+  D.tempo.fmt = fmtT;
+  D.tempo.series.forEach(s => D.tempo.anos.forEach((ano, i) => {
+    const certo = fmtT(s, s.v[i]), o = [certo, ...sorteia([...new Set(s.v.map(v => fmtT(s, v)))].filter(x => x !== certo)).slice(0, 3)]; if (o.length < 4) { for (const x of [s.v[i] + .5, s.v[i] + 1, s.v[i] + 2]) if (o.length < 4 && !o.includes(fmtT(s, x))) o.push(fmtT(s, x)); }
+    põe({ k: `t:${s.id}.${ano}`, tipo: "mc", so: true, r: s.r, d: "aliq", n: 2, q: `${s.titulo}. Qual é o valor em ${ano}?`, o, a: 0, e: s.diz, art: s.art[0].toUpperCase() + s.art.slice(1) });
+  }));
+
   /* duelo montado na hora, a partir das fichas, para qualquer par */
   const quarenta = ["hotel", "bar", "agencia"], cache = {};
   function duelo(a, b) {
@@ -53,7 +65,7 @@ const Banco = (() => {
     return null;
   }
   const doDuelo = du => du.q.map((_, i) => deDuelo(du, i, /^d\d+$/.test(du.id) ? "d:" : "z:"));
-  return { todos: () => Object.values(m), pega, duelo, doDuelo };
+  return { todos: () => Object.values(m).filter(x => !x.so), grupo: pre => Object.values(m).filter(x => x.k.startsWith(pre)), pega, duelo, doDuelo };
 })();
 
 /* Escolhe n itens: vencidos primeiro, depois novos, depois os mais fracos; ordena do fácil ao difícil. */

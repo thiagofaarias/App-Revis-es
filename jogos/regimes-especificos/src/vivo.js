@@ -95,8 +95,11 @@ window.Vivo = (() => {
         vec3 n = normalize(vec3((no(p*.9+vec2(.3,0.)+uT*.3)-no(p*.9+uT*.3))*1.4, 1., (no(p*.9+vec2(0.,.3)+uT*.3)-no(p*.9+uT*.3))*1.4)), o = normalize(cameraPosition-vW);
         if (cameraPosition.y < 0.) { float br = pow(no(p*.5+uT*.4)*no(p*.9-uT*.3)*2., 1.6); gl_FragColor = vec4(mix(uRaso*1.5, vec3(.95,1.,1.), clamp(br,0.,1.)), 1.); float dd = length(p-cameraPosition.xz); gl_FragColor.rgb = mix(gl_FragColor.rgb, uFundoC, smoothstep(8.,46.,dd)); }
         else { float s = pow(max(dot(reflect(-o,n),normalize(uSol)),0.),90.); cor += vec3(1.,.93,.75)*s*.9; float fr = pow(1.-max(dot(o,vec3(0,1,0)),0.),4.); cor = mix(cor,uCeu,fr*.75);
-          cor = mix(cor, uCeu, smoothstep(uLonge*.45,uLonge,length(p-cameraPosition.xz))); gl_FragColor = vec4(cor,1.); }
-        ${FIMCOR} }` });
+          cor = mix(cor, uCeu, smoothstep(uLonge*.45,uLonge,length(p-cameraPosition.xz))); gl_FragColor = vec4(cor,1.);
+        #include <tonemapping_fragment>
+        }
+        #include <colorspace_fragment>
+      }` });
     const me = new T.Mesh(new T.PlaneGeometry(900, 900).rotateX(-PI / 2), m); me.renderOrder = -2; return me;
   }
   function praia(contorno, U) {                       // água rasa e espuma que respira em volta da ilha

@@ -63,8 +63,12 @@
     const du = D.duelos.find(d => S.duel[d.id] === undefined && [d.a[1], d.b[1]].every(x => x === "fora" ? vistas.length > 6 : vistas.includes(x)));
     if (v >= 10) return { alvo: null, botao: "Revisar " + Math.min(12, v) + " cartões", diz: "Tem coisa vencendo hoje. Revise antes de abrir ilha nova.", vai: revisao };
     if (du && vistas.length > 1) return { alvo: du.a[1], botao: "Duelo de sósias", diz: `Você já viu ${du.a[0].toLowerCase()} e ${du.b[0].toLowerCase()}. Hora de separar um do outro.`, vai: () => jogaDuelo(du) };
+    const fundo = vistas.filter(id => !Estado.mergulhada(id)), descidas = vistas.length - fundo.length;
+    const desce = id => ({ alvo: id, botao: (S.fundo[id] ? "Continuar o mergulho" : "Mergulhar"), diz: S.fundo[id] ? `Faltam ${D.fundo[id].length - S.fundo[id]} níveis embaixo da ${D.por[id].ilha}.` : `Você já conhece a ${D.por[id].ilha}. Embaixo dela está o que a prova difícil cobra.`, vai: () => mergulhar(id) });
+    if (nova && fundo.length && descidas < Math.floor(vistas.length / 3)) return desce(fundo.find(id => S.fundo[id]) || fundo[0]);
     if (nova) { const c = (S.vis[nova] || []).length, r = D.por[nova]; return { alvo: nova, botao: (c ? "Continuar na " : "Explorar a ") + r.ilha, diz: vistas.length ? `Próxima parada: ${r.nome.toLowerCase()}. Leva uns 4 minutos.` : "Eu sou a Capi. As ilhas estão em branco: cada regra que você aprende pinta um pedaço.", vai: () => explorar(nova) }; }
-    if (v) return { alvo: null, botao: "Revisar " + plural(Math.min(12, v), "cartão", "cartões"), diz: "Fechou o mapa. Agora é manter vivo.", vai: revisao };
+    if (v) return { alvo: null, botao: "Revisar " + plural(Math.min(12, v), "cartão", "cartões"), diz: "Tem cartão vencendo hoje. Agora é manter vivo.", vai: revisao };
+    if (fundo.length) return desce(fundo.find(id => S.fundo[id]) || fundo[0]);
     const fr = [...D.ordem].sort((a, b) => Estado.dominio(a) - Estado.dominio(b))[0];
     return { alvo: fr, botao: "Reforçar " + D.nome(fr).toLowerCase(), diz: "Nada vencido hoje. Este é o seu ponto mais fraco.", vai: () => tocar({ titulo: D.nome(fr), itens: escolhe(Banco.todos().filter(q => (q.rs || [q.r]).includes(fr)), 8) }) };
   };

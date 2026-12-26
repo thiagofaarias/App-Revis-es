@@ -4,7 +4,7 @@ from pecas import _blob
 from mascote import capi
 from icones import barco as _barco
 
-PASSO, NIVEIS = 3.6, 8                     # o jogo usa os mesmos números (ver mergulho em vivo.js)
+PASSO, NIVEIS = 3.6, 8                     # o jogo usa os mesmos números (ver mergulho em cenas.js)
 raio = lambda k: 4.5 - .27 * k
 
 
@@ -74,19 +74,25 @@ def recife():
         _blob(r * .95, z - .3, z, "#e8cf98" if k < 4 else "#bfb59c", 50 + k, var=.09, ry=.92, bev=.1, rug=.95, coat=0)
         if k < NIVEIS:
             _blob(r * .62, z - PASSO * .55, z - .6, cor, 70 + k, var=.12, ry=.95, fundo=.85, bev=.3, rug=.95, coat=0); _blob(r * .52, z - PASSO, z - PASSO * .45, cor, 90 + k, var=.12, ry=.95, fundo=1.2, bev=.3, rug=.95, coat=0)
-        for i in range(9):
-            a = rnd.random() * 6.28; q = r * rnd.uniform(.66, .84); x, y = q * math.cos(a), q * .92 * math.sin(a); t = rnd.randrange(4)
+        if not k: continue                    # a varanda da superfície fica dentro da ilha
+        ab = .5 + (k - 1) * .85; bau = math.atan2(-math.cos(ab), math.sin(ab))
+        for i in range(15):
+            a = rnd.random() * 6.28; q = r * rnd.uniform(.6, .86); x, y = q * math.cos(a), q * .92 * math.sin(a); t = rnd.randrange(6)
+            if abs((a - bau + math.pi) % math.tau - math.pi) < 1.35 / r + .12: continue      # lugar do baú e da Capi
+            vivos = ["#ff6b8b", "#ff922b", "#cc5de8", "#4dabf7", "#20c997"]; brilho = .12 * max(0, k - 3)
             if t == 0:                    # alga
                 with novos() as n:
-                    for j in range(4): placa([(-.05, 0), (.05, 0), (.09, .5), (0, 1.0 + .2 * j), (-.08, .5)], x + (j - 1.5) * .13, y, z, .03, ["#2f9e6b", "#51b87f"][j % 2], rot=(90, 0, j * 50), bev=0, rug=.8)
-                ao_vento(n.objs, z, 1.4, 2.)
-            elif t == 1:                  # coral em galhos
-                c = ["#ff6b8b", "#ff922b", "#cc5de8", "#4dabf7"][(k + i) % 4]
+                    for j in range(4): placa([(-.06, 0), (.06, 0), (.11, .6), (0, 1.2 + .25 * j), (-.1, .6)], x + (j - 1.5) * .14, y, z, .03, ["#2f9e6b", "#69db7c"][j % 2], rot=(90, 0, j * 50), bev=0, rug=.8)
+                ao_vento(n.objs, z, 1.6, 2.)
+            elif t in (1, 2):             # coral em galhos, que passa a brilhar no fundo
+                c = vivos[(k + i) % 5]
                 for j in range(5):
-                    b = j * 1.257; cil(x + .14 * math.cos(b), y + .14 * math.sin(b), z, .06, .45 + .12 * (j % 3), c, r2=.04, rot=(-18 * math.sin(b), 18 * math.cos(b), 0), v=14, rug=.8); bola(x + .2 * math.cos(b), y + .2 * math.sin(b), z + .5 + .12 * (j % 3), .085, c, rug=.8)
-            elif t == 2:                  # coral-cérebro
-                bola(x, y, z + .1, .26 + .1 * rnd.random(), ["#f783ac", "#ffd43b", "#63e6be"][(k + i) % 3], esc=(1, 1, .7), rug=.9)
-            else: bola(x, y, z + .06, .22, "#8c96a3", esc=(1.2, 1, .7), rug=.95, coat=0, sub=2)
+                    b = j * 1.257; cil(x + .16 * math.cos(b), y + .16 * math.sin(b), z, .075, .55 + .14 * (j % 3), c, r2=.05, rot=(-18 * math.sin(b), 18 * math.cos(b), 0), v=14, rug=.8, emis=brilho); bola(x + .24 * math.cos(b), y + .24 * math.sin(b), z + .6 + .14 * (j % 3), .105, c, rug=.8, emis=brilho * 2)
+            elif t == 3:                  # coral-cérebro
+                bola(x, y, z + .1, .28 + .12 * rnd.random(), ["#f783ac", "#ffd43b", "#63e6be"][(k + i) % 3], esc=(1, 1, .7), rug=.9, emis=brilho)
+            elif t == 4:                  # estrela-do-mar
+                placa([(math.cos(e * .628) * (.3 if e % 2 == 0 else .12), math.sin(e * .628) * (.3 if e % 2 == 0 else .12)) for e in range(10)], x, y, z + .05, .08, ["#ff922b", "#e64980"][i % 2], rot=(0, 0, i * 40), bev=.02)
+            else: bola(x, y, z + .06, .24, "#8c96a3", esc=(1.2, 1, .7), rug=.95, coat=0, sub=2)
 
 
 COMUM = dict(barco=barco, mergulhador=mergulhador, fauna=fauna, recife=recife)

@@ -3,7 +3,7 @@
 window.Estado = (() => {
   const CHAVE = "arquipelago-regimes-v1";
   const PRAZO = [0, 1, 3, 7, 16, 35];               // dias até voltar, por caixa
-  const novo = () => ({ v: 1, xp: 0, m: {}, box: {}, conf: {}, vis: {}, rec: {}, duel: {}, dias: {}, prova: [], recorde: 0, cfg: { som: true, voz: false }, t: 0 });
+  const novo = () => ({ v: 1, xp: 0, m: {}, box: {}, conf: {}, vis: {}, rec: {}, duel: {}, fundo: {}, ach: {}, lab: {}, caso: {}, dias: {}, prova: [], recorde: 0, cfg: { som: true, voz: false }, t: 0 });
   let S = novo(), ouvintes = [], remoto = null, pend = null, ocupado = false, estadoNuvem = "local";
 
   const hoje = (d = new Date()) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
@@ -18,7 +18,8 @@ window.Estado = (() => {
     r.box = maior(a.box, b.box, (x, y) => (x[2] || 0) > (y[2] || 0));
     r.conf = maior(a.conf, b.conf, (x, y) => x > y);
     r.rec = maior(a.rec, b.rec, (x, y) => x > y); r.duel = maior(a.duel, b.duel, (x, y) => x > y); r.dias = maior(a.dias, b.dias, (x, y) => x > y);
-    for (const k of new Set([...Object.keys(a.vis), ...Object.keys(b.vis)])) r.vis[k] = [...new Set([...(a.vis[k] || []), ...(b.vis[k] || [])])];
+    for (const g of ["fundo", "lab", "caso"]) r[g] = maior(a[g] || {}, b[g] || {}, (x, y) => x > y);
+    for (const g of ["vis", "ach"]) { const p = a[g] || {}, q = b[g] || {}; for (const k of new Set([...Object.keys(p), ...Object.keys(q)])) r[g][k] = [...new Set([...(p[k] || []), ...(q[k] || [])])]; }
     const ps = {}; [...a.prova, ...b.prova].forEach(p => ps[p.t] = p); r.prova = Object.values(ps).sort((x, y) => x.t - y.t).slice(-40);
     r.cfg = { ...n.cfg }; r.t = n.t; return r;
   }
@@ -93,5 +94,6 @@ window.Estado = (() => {
   }
   function zera() { const c = S.cfg; S = novo(); S.cfg = c; grava(); }
 
-  return { get s() { return S; }, get nuvem() { return estadoNuvem; }, carrega, grava, responde, marca, confunde, desconfunde, vencidos, sequencia, dominio, dim, explorada, exporta, importa, zera, hoje, dia, junta, ouve: f => ouvintes.push(f) };
+  const mergulhada = r => (S.fundo[r] || 0) >= (D.fundo[r] || []).length;
+  return { mergulhada, get s() { return S; }, get nuvem() { return estadoNuvem; }, carrega, grava, responde, marca, confunde, desconfunde, vencidos, sequencia, dominio, dim, explorada, exporta, importa, zera, hoje, dia, junta, ouve: f => ouvintes.push(f) };
 })();

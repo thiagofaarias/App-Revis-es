@@ -9,7 +9,7 @@
   function mapa() {
     const px = window.proximo();
     tela.className = "tmapa";
-    tela.innerHTML = `<div class="mar" id="mar"><div class="arq" id="arq">${D.ordem.map(id => { const r = D.por[id], e = Estado.explorada(id), dom = Math.round(Estado.dominio(id) * 100); return `<a class="ilha${id === px.alvo ? " alvo" : ""}" id="m-${id}" href="#ilha-${id}" style="--c:${r.cor}" aria-label="${esc(r.nome)}, ${e ? "domínio " + dom + "%" : "ainda não explorada"}">${ilhaImg(id)}<span class="rot"><b>${esc(D.curto(id))}</b>${e ? `<i class="med"><i style="width:${dom}%"></i></i>` : ""}</span></a>`; }).join("")}<img class="barco" id="barco" src="${IMG("ic-barco")}" alt="" hidden></div></div>
+    tela.innerHTML = `<div class="mar" id="mar"><div class="arq" id="arq">${D.ordem.map(id => { const r = D.por[id], e = Estado.explorada(id), dom = Math.round(Estado.dominio(id) * 100); return `<a class="ilha${id === px.alvo ? " alvo" : ""}" id="m-${id}" href="#ilha-${id}" style="--c:${r.cor}" aria-label="${esc(r.nome)}, ${e ? "domínio " + dom + "%" : "ainda não explorada"}">${ilhaImg(id)}<span class="rot"><b>${esc(D.curto(id))}</b>${e ? `<i class="med"><i style="width:${dom}%"></i></i><i class="med az"><i style="width:${Math.min(100, (Estado.s.fundo[id] || 0) / D.fundo[id].length * 100)}%"></i></i>` : ""}</span></a>`; }).join("")}<img class="barco" id="barco" src="${IMG("ic-barco")}" alt="" hidden></div></div>
       <aside class="guia">${capi("ola")}<div><p>${esc(px.diz)}</p><button class="bt" id="px" data-t="enter">${esc(px.botao)}</button></div></aside>`;
     $("#px").onclick = px.vai;
     const mar = $("#mar"); vivo3 = window.Vivo && Vivo.apto() ? (mar.classList.add("ao-vivo"), Vivo.mapa(mar, px.alvo, id => { location.hash = "ilha-" + id; })) : null;
@@ -27,18 +27,28 @@
 
   function treinos() {
     tela.className = "tlista"; const v = Estado.vencidos().map(Banco.pega).filter(Boolean).length;
-    const T = [
-      ["revisao", "Revisão do dia", v ? plural(v, "cartão vence hoje", "cartões vencem hoje") : "Nada vencido. Abre um treino misto.", revisao],
-      ["duelo", "Duelo de sósias", "Dois regimes parecidos lado a lado. A regra é de um, do outro ou dos dois?", escolheDuelo],
-      ["auditoria", "Auditoria fiscal", "Um documento com uma linha errada, ou nenhuma. Ache o erro ou carimbe.", () => auditoria(6)],
-      ["triagem", "Triagem no porto", "Chega uma situação do dia a dia. Em que ilha ela desembarca?", () => treinoTipo("tri", "Triagem no porto", 10)],
-      ["cancela", "Cancela do crédito", "Quem comprou credita ou não credita?", () => treinoTipo("cred", "Cancela do crédito", 10)],
-      ["reconstruir", "Reconstruir de memória", "Monte alíquota, base, crédito e peculiaridade sem consultar.", escolheRec],
-      ["relampago", "Relâmpago", "Sessenta segundos, uma atrás da outra.", relampago],
-      ["prova", "Prova", "Certo ou errado com desconto, A a E, ou misturada.", prova]
+    const px = proximo(), S = Estado.s, soma = o => Object.values(o).reduce((a, b) => a + b, 0), fd = D.ordem.reduce((a, id) => a + Math.min(D.fundo[id].length, S.fundo[id] || 0), 0);
+    const G = [
+      ["Aprofundar", "Entender o detalhe da lei", [
+        ["mergulho", "Mergulho", fd ? `${fd} de ${D.fundoItens.length} níveis visitados` : "Desça na camada funda de cada ilha", escolheMergulho],
+        ["lab", "Laboratório", "Mexa nos números e veja a conta montar em blocos", laboratorio],
+        ["tempo", "Linha do tempo", "De 2027 a 2033, ano por ano", linhaTempo],
+        ["casos", "Casos", `Uma história, várias decisões. ${Object.keys(S.caso).length} de ${D.casos.length} resolvidos`, casos],
+        ["lacunas", "Letra da lei", "Complete o artigo com a palavra que a banca troca", () => treinoTipo("lac", "Letra da lei", 8)]]],
+      ["Diferenciar", "Separar um regime do outro", [
+        ["duelo", "Duelo de sósias", "A regra é de um, do outro ou dos dois?", escolheDuelo],
+        ["entra", "Sim ou não", "Arraste: contribui, sai da base, incide?", baralhos],
+        ["triagem", "Triagem no porto", "Em que ilha a situação desembarca?", () => treinoTipo("tri", "Triagem no porto", 10)],
+        ["cancela", "Cancela do crédito", "Quem comprou credita?", () => treinoTipo("cred", "Cancela do crédito", 10)],
+        ["auditoria", "Auditoria fiscal", "Ache a linha errada do documento", () => auditoria(6)]]],
+      ["Testar", "Medir e fixar", [
+        ["revisao", "Revisão do dia", v ? plural(v, "cartão vence hoje", "cartões vencem hoje") : "Nada vencido. Abre um treino misto", revisao],
+        ["reconstruir", "Reconstruir de memória", "Monte a ilha sem consultar", escolheRec],
+        ["relampago", "Relâmpago", "Sessenta segundos, uma atrás da outra", relampago],
+        ["prova", "Prova", "C/E com desconto, A a E ou misturada", prova]]]
     ];
-    tela.innerHTML = `<h2>Treinos</h2><div class="modos">${T.map(([ic, t, d], i) => `<button data-i="${i}"><img src="${IMG("ic-" + ic)}" alt=""><span><b>${t}</b>${esc(d)}</span></button>`).join("")}</div>`;
-    $(".modos").onclick = e => { const b = e.target.closest("button"); if (b) { Som.toca("toque"); T[+b.dataset.i][3](); } };
+    tela.innerHTML = `<h2>Treinos</h2><section class="agora">${capi("ola")}<div><h3>Recomendado agora</h3><p>${esc(px.diz)}</p><button class="bt" id="px" data-t="enter">${esc(px.botao)}</button></div></section>${G.map(([t, d, l], g) => `<section class="grupo"><h3>${t} <small>${d}</small></h3><div class="modos">${l.map(([ic, n, x], i) => `<button data-g="${g}" data-i="${i}"><img src="${IMG("ic-" + ic)}" alt=""><span><b>${n}</b>${esc(x)}</span></button>`).join("")}</div></section>`).join("")}`;
+    $("#px").onclick = px.vai; $$(".modos").forEach(m => m.onclick = e => { const b = e.target.closest("button"); if (b) { Som.toca("toque"); G[+b.dataset.g][2][+b.dataset.i][3](); } });
   }
 
   /* ---- quadro ---- */
@@ -93,17 +103,17 @@
     const nv = v => v >= .8 ? 4 : v >= .55 ? 3 : v >= .3 ? 2 : v > 0 ? 1 : 0;
     const total = Object.values(S.dias).reduce((a, b) => a + b, 0), feitas = D.ordem.filter(Estado.explorada).length, sq = Estado.sequencia();
     tela.innerHTML = `<h2>Progresso</h2>
-      <div class="resumo"><div><b>${esc(pt.nome)}</b><span>${pt.prox ? `faltam ${pt.prox[0] - S.xp} pontos para ${esc(pt.prox[1])}` : "patente máxima"}</span></div><div><b>${feitas} de 13</b><span>ilhas exploradas</span></div><div><b>${plural(sq, "dia", "dias")}</b><span>de sequência (um dia de folga não zera)</span></div><div><b>${total}</b><span>respostas no total</span></div></div>
+      <div class="resumo"><div><b>${esc(pt.nome)}</b><span>${pt.prox ? `faltam ${pt.prox[0] - S.xp} pontos para ${esc(pt.prox[1])}` : "patente máxima"}</span></div><div><b>${feitas} de 13</b><span>ilhas exploradas</span></div><div><b>${D.ordem.reduce((a, id) => a + Math.min(D.fundo[id].length, S.fundo[id] || 0), 0)} de ${D.fundoItens.length}</b><span>níveis de mergulho</span></div><div><b>${Object.entries(S.ach).reduce((a, [id, l]) => a + l.length, 0)} de ${Object.values(D.achados).reduce((a, o) => a + Object.keys(o).length, 0)}</b><span>achados nas ilhas</span></div><div><b>${plural(sq, "dia", "dias")}</b><span>de sequência (um dia de folga não zera)</span></div><div><b>${total}</b><span>respostas no total</span></div></div>
       <div class="dupla"><div class="col"><section class="painel"><h3>Onde você está firme e onde escorrega</h3><table class="calor"><thead><tr><th></th>${["Alíquota", "Base", "Crédito", "Pecul."].map(x => `<th>${x}</th>`).join("")}</tr></thead><tbody>${D.regimes.map(r => `<tr><th><a href="#ilha-${r.id}">${esc(D.curto(r.id))}</a></th>${dm.map(d => { const v = Estado.dim(r.id, d), n = S.m[r.id + "." + d]; return `<td class="n${n ? Math.max(1, nv(v)) : 0}">${n ? Math.round(v * 100) : ""}</td>`; }).join("")}</tr>`).join("")}</tbody></table><p class="dica">Quadro vazio é o que ainda não foi testado. O número sobe com acertos repetidos.</p></section>
       ${S.prova.length ? `<section class="painel"><h3>Últimas provas</h3><ul class="provas">${S.prova.slice(-6).reverse().map(p => { const l = Math.max(0, Math.round(p.liq / p.n * 100)); return `<li><span>${p.d.slice(8)}/${p.d.slice(5, 7)} · ${{ ce: "C/E", mc: "A a E", mix: "Mista" }[p.tipo]} · ${p.n} questões</span><i><i style="width:${l}%"></i></i><b>${l}%</b></li>`; }).join("")}</ul></section>` : ""}</div>
       <div class="col"><section class="painel"><h3>Pares que você mais confunde</h3>${par.length ? `<ul class="conf">${par.map(([p, n]) => `<li><span class="mini">${ilhaCor(p[0])}${ilhaCor(p[1])}</span><span><b>${esc(D.curto(p[0]))} × ${esc(D.curto(p[1]))}</b><small>${plural(Math.round(n), "troca", "trocas")}</small></span><button class="bt pq" data-a="${p[0]}" data-b="${p[1]}">Duelar</button></li>`).join("")}</ul>` : "<p>Nada por enquanto. As trocas que você fizer nos treinos aparecem aqui, com um duelo pronto para desfazer.</p>"}</section>
-      <section class="painel"><h3>Ajustes</h3><label class="lig"><input type="checkbox" id="csom" ${S.cfg.som ? "checked" : ""}> Sons</label><label class="lig"><input type="checkbox" id="cvoz" ${S.cfg.voz ? "checked" : ""}> Ler as perguntas em voz alta</label>
+      <section class="painel"><h3>Ajustes</h3><label class="lig"><input type="checkbox" id="csom" ${S.cfg.som ? "checked" : ""}> Sons</label><label class="lig"><input type="checkbox" id="cvoz" ${S.cfg.voz ? "checked" : ""}> Ler as perguntas em voz alta</label><label class="lig"><input type="checkbox" id="c3d" ${S.cfg.vivo !== false ? "checked" : ""}> Cenas em 3D ao vivo</label><p class="dica">Desligue se o aparelho esquentar ou travar. As ilhas viram imagem.</p>
         <p class="dica">${{ conta: "Progresso salvo na sua conta do Claude e neste aparelho.", falhou: "Não deu para salvar na conta agora. Está salvo neste aparelho.", local: "Progresso salvo só neste aparelho." }[Estado.nuvem]}</p>
         <details><summary>Levar o progresso para outro aparelho</summary><p>Copie o código daqui e cole lá. Nada se perde: os dois progressos são somados.</p><textarea id="cod" rows="3" aria-label="Código do progresso" spellcheck="false"></textarea><div class="acoes"><button class="bt pq" id="exp">Gerar e copiar</button><button class="bt pq cl" id="imp">Usar o código colado</button></div></details>
         <details><summary>Apagar tudo</summary><p>Apaga pontos, domínio e revisões. Não dá para desfazer.</p><button class="bt pq per" id="zer">Apagar meu progresso</button></details>
-        <p class="dica">Conteúdo conferido em ${D.versao}: LC 214/2025 com as LCs 227/2026 e 242/2026.</p></section></div></div>`;
+        <p class="dica">Conteúdo conferido em ${D.versao} no texto oficial da LC 214/2025, com as LCs 227/2026 e 242/2026.</p></section></div></div>`;
     $$("[data-a]").forEach(b => b.onclick = () => jogaDuelo(Banco.duelo(b.dataset.a, b.dataset.b)));
-    $("#csom").onchange = e => { S.cfg.som = e.target.checked; Estado.grava(); Som.toca("certo"); }; $("#cvoz").onchange = e => { S.cfg.voz = e.target.checked; Estado.grava(); Som.fala("Leitura ligada."); };
+    $("#csom").onchange = e => { S.cfg.som = e.target.checked; Estado.grava(); Som.toca("certo"); }; $("#c3d").onchange = e => { S.cfg.vivo = e.target.checked; Estado.grava("ajuste"); }; $("#cvoz").onchange = e => { S.cfg.voz = e.target.checked; Estado.grava(); Som.fala("Leitura ligada."); };
     $("#exp").onclick = async () => { const c = $("#cod"); c.value = Estado.exporta(); c.select(); try { await navigator.clipboard.writeText(c.value); avisa("Código copiado."); } catch (e) { avisa("Código gerado. Copie o texto selecionado."); } };
     $("#imp").onclick = () => { if (Estado.importa($("#cod").value)) { avisa("Progresso somado."); progresso(); } else avisa("Esse código não parece completo. Copie de novo no outro aparelho."); };
     let c = false; $("#zer").onclick = e => { if (!c) { c = true; e.target.textContent = "Toque de novo para apagar"; return; } Estado.zera(); avisa("Progresso apagado."); progresso(); };

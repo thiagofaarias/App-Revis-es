@@ -125,8 +125,59 @@ def barco():
     bola(1.55, -.6, .28, .0001, "#ffffff")
 
 
+def mergulho():
+    cil(0, 0, 0, 1.7, .3, "#e8cf98", r2=1.55, bev=.1, rug=.9)
+    with novos() as b:
+        caixa(0, 0, 0, 1.7, 1.1, .7, "#9a5b2e", bev=.06)
+        for x in (-.62, .62): caixa(x, 0, -.01, .15, 1.16, .73, "#ffc93c", metal=.5, rug=.3, bev=.02)
+        for i in range(10): bola(-.55 + (i % 5) * .27, -.2 + (i // 5) * .36, .76, .17, ["#ffe066", "#ffffff", "#ffd43b"][i % 3], metal=.25, rug=.25, emis=.2)
+        with novos() as t:
+            o = cil(0, 0, 0, .58, 1.7, "#b06c38", rot=(0, 90, 0), centro=True, v=36); o.scale = (.8, 1, 1)
+            for x in (-.62, .62): cil(x, 0, 0, .6, .15, "#ffc93c", rot=(0, 90, 0), centro=True, metal=.5, rug=.3).scale = (.8, 1, 1)
+        g = t.poe(0, .52, 1.2); g.rotation_euler = (math.radians(-62), 0, 0)
+    b.poe(-.15, 0, .28)
+    for x, y, z, r in ((1.0, -.3, 1.2, .2), (1.25, -.1, 1.75, .27), (.95, 0, 2.35, .16), (1.3, .1, 2.75, .22)): bola(x, y, z, r, "#aef0f5", alfa=.45, rug=.05)
+    for j in range(3): placa([(-.08, 0), (.08, 0), (.13, .7), (0, 1.3 + .25 * j), (-.12, .7)], -1.25 + j * .2, .5, .25, .05, ["#2f9e6b", "#51b87f"][j % 2], rot=(90, 0, j * 40), bev=0, rug=.8)
+
+
+def lab():
+    caixa(0, 0, 0, 3.0, 1.5, .25, "#8a5a35", bev=.08); z = .27
+    for h, c in ((.55, "#1c7ed6"), (.4, "#ffd43b"), (.7, "#2fb344")): caixa(-.7, 0, z, 1.05, 1.0, h, c, bev=.07); z += h + .03
+    caixa(.65, 0, .27, 1.05, 1.0, .55, "#1c7ed6", bev=.07); caixa(.95, -.1, 1.25, 1.05, 1.0, .4, "#ff922b", rot=(0, 14, -14), bev=.07)
+    caixa(0, -.95, .1, 2.6, .14, .14, "#39424e", bev=.05); bola(.55, -1.0, .17, .23, "#e5383b")
+
+
+def tempo():
+    caixa(0, 0, 0, 3.3, 1.3, .22, "#0e5a5e", bev=.08)
+    for i, h in enumerate((.45, .6, .85, 1.1, 1.4, 2.2)): caixa(-1.3 + i * .52, .05, .24, .42, .62, h, "#ffb000" if i < 5 else "#e5383b", bev=.05)
+    cil(-.75, -.35, 2.15, .62, .16, "#ffffff", rot=(84, 0, 0), centro=True, bev=.05); anel(-.75, -.4, 2.15, .62, .08, "#1c6fd6", rot=(84, 0, 0))
+    caixa(-.75, -.5, 2.13, .08, .05, .42, "#10303a", bev=.01); caixa(-.6, -.5, 2.1, .34, .05, .08, "#10303a", bev=.01)
+
+
+def casos():
+    cil(0, .1, 0, 1.2, .2, "#86c85c", r2=1.1, bev=.07, rug=.85); cil(0, .1, .1, .11, 2.9, "#8a5a35")
+    for z, s, c in ((2.35, 1, "#e5383b"), (1.7, -1, "#1c6fd6"), (1.05, 1, "#2fb344")):
+        placa([(-.55 * s, -.26), (.85 * s, -.26), (1.25 * s, 0), (.85 * s, .26), (-.55 * s, .26)][::s], 0, -.06, z, .16, c, bev=.03); caixa(.15 * s, -.17, z - .06, .8, .04, .11, "#ffffff", bev=.02)
+
+
+def lacunas():
+    for s in (-1, 1):
+        caixa(.78 * s, 0, .5, 1.5, .2, 2.0, "#fff8ea", rot=(-14, 0, 9 * s), bev=.05); caixa(.8 * s, .13, .44, 1.62, .1, 2.12, "#1c6fd6", rot=(-14, 0, 9 * s), bev=.06)
+        for i, w in enumerate((1.1, 1.1, .5 if s > 0 else 1.1, 1.1, .8)):
+            if s > 0 and i == 2: continue
+            caixa(.78 * s - (1.1 - w) / 2, -.16 + .085 * i - .2, 2.08 - i * .34, w, .05, .11, "#9db0b7", rot=(-14, 0, 9 * s), bev=.02)
+    caixa(1.0, -.75, 1.05, 1.15, .22, .42, "#ffd43b", rot=(-14, -10, 9), bev=.07); caixa(1.0, -.9, 1.17, .7, .05, .11, "#10303a", rot=(-14, -10, 9), bev=.02)
+
+
+def entra():
+    caixa(-.62, .12, .35, 1.35, .14, 1.95, "#e5383b", rot=(-10, -13, 0), bev=.12); caixa(.62, -.12, .35, 1.35, .14, 1.95, "#2fb344", rot=(-10, 13, 0), bev=.12)
+    for a in (45, -45): caixa(-.86, -.12, 1.32, .75, .09, .17, "#ffffff", rot=(-10, a - 13, 0), bev=.03)
+    placa([(-.36, .02), (-.23, .15), (-.08, -.02), (.26, .36), (.39, .23), (-.08, -.28)], .92, -.36, 1.42, .1, "#ffffff", rot=(80, 13, 0))
+
+
 ICONES = dict(duelo=duelo, triagem=triagem, auditoria=auditoria, cancela=cancelaic, prova=prova, revisao=revisao,
-              quadro=quadro, relampago=relampago, reconstruir=reconstruir, carimbo=carimbo, barco=barco)
+              quadro=quadro, relampago=relampago, reconstruir=reconstruir, carimbo=carimbo, barco=barco,
+              mergulho=mergulho, lab=lab, tempo=tempo, casos=casos, lacunas=lacunas, entra=entra)
 
 if __name__ == "__main__":
     a = sys.argv[1:]; res = 420
