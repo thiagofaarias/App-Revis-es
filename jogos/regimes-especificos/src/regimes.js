@@ -36,7 +36,7 @@ D.regimes = [
     forn: ["Credita nas próprias aquisições", "art. 302"],
     pega: ["Tarifa de conta corrente fica fora do regime", "art. 184"] },
   pistas: [
-    ["aliq", "aliq", "Totem 10,85% até 12,50%", "Aqui não existe redução sobre a alíquota de referência. A lei fixa a soma do IBS e da CBS.", "art. 233"],
+    ["aliq", "aliq", "Totem 10,85% até 12,50%", "Aqui não existe redução sobre a alíquota de referência. A lei fixa a soma do IBS e da CBS, com desconto enquanto o serviço também pagar ISS.", "art. 233"],
     ["escada", "aliq", "Escada de moedas", "2027 e 2028: 10,85. 2029: 11,00. 2030: 11,15. 2031: 11,30. 2032: 11,50. 2033 em diante: 12,50.", "art. 233"],
     ["base", "base", "Fatia verde na balança", "A base é a receita com deduções, como a despesa de captação. O que sobra é a margem do banco.", "arts. 185 a 192"],
     ["cred", "cred", "Meia cancela", "Empresa do regime regular credita tarifa, seguro e o juro que passar da Selic. Previdência complementar não dá crédito.", "arts. 194, 198, 223 e 226"],
@@ -47,7 +47,7 @@ D.regimes = [
   mnem: "Gente 60, pet 30, funeral anda junto da gente.",
   dna: {
     aliq: ["Redução de 60%", "Alíquota de referência com redução de 60%, uniforme no país", "art. 237"],
-    base: ["Mensalidade menos o que o plano gastou", "Prêmios e contraprestações menos indenizações pagas, cancelamentos e intermediação", "art. 235"],
+    base: ["Mensalidade menos o que o plano gastou", "Prêmios, contraprestações e rendimento das reservas, menos indenizações pagas, cancelamentos, intermediação e taxa de administração", "art. 235"],
     cred: ["no", "Vedado, salvo a empresa que paga plano aos empregados por acordo ou convenção coletiva", "art. 238"],
     forn: ["Credita nas próprias aquisições", "art. 302"],
     pega: ["Plano de pet tem redução de só 30%", "art. 243"] },
@@ -69,7 +69,7 @@ D.regimes = [
     forn: ["Credita nas próprias aquisições", "art. 302"],
     pega: ["Fantasy sport também entra", "art. 244, parágrafo único"] },
   pistas: [
-    ["aliq", "aliq", "Totem CHEIA", "É a soma das alíquotas de referência, sem redução nenhuma. Nas outras ilhas sempre muda alguma coisa.", "art. 246"],
+    ["aliq", "aliq", "Totem CHEIA", "É a soma das alíquotas de referência, sem redução nenhuma. Quase todas as outras ilhas mudam alguma coisa.", "art. 246"],
     ["base", "base", "Fichas na balança, taça do lado de fora", "Do total arrecadado saem os prêmios pagos e as destinações obrigatórias por lei. O que fica é a base.", "art. 245"],
     ["cred", "cred", "Cancela fechada", "Apostador não credita, nem se for empresa.", "art. 247"],
     ["pega", "pega", "Telão do craque", "Loteria, bet, turfe, sweepstake e também o fantasy sport entram no regime.", "art. 244"] ] },
@@ -89,13 +89,13 @@ D.regimes = [
     ["base", "base", "Casinha na balança", "Na venda, o redutor de ajuste (em regra, o que custou o imóvel) abate a base. Ele não serve para o aluguel.", "arts. 257 e 258"],
     ["redutor", "base", "Tesoura", "Redutor social: R$ 100 mil na casa nova, R$ 30 mil no lote e R$ 600 por mês no aluguel residencial. Os valores são corrigidos pelo IPCA.", "arts. 259 e 260"],
     ["cred", "cred", "Cancela aberta", "O capítulo não proíbe o crédito de quem compra ou aluga. Cuidado com a transição: imóvel de incorporação no regime especial não dá crédito (art. 485).", "arts. 47 e 304"],
-    ["pega", "pega", "Seta ATÉ 90 DIAS", "Aluguel residencial de até 90 dias ininterruptos sai daqui e segue as regras de hotelaria.", "art. 253"] ] },
+    ["pega", "pega", "Seta ATÉ 90 DIAS", "Aluguel residencial de até 90 dias ininterruptos, feito por locador do regime regular, sai daqui e segue as regras de hotelaria.", "art. 253"] ] },
 
 { id: "coop", nome: "Cooperativas", ilha: "Ilha do Celeiro", cor: "#2b8a3e", arts: "arts. 271 e 272",
   lema: "Quem assina o livro entra na roda, e dentro da roda é zero.",
   mnem: "Roda fechada: dentro é zero, e a mochila de créditos passa para a cooperativa.",
   dna: {
-    aliq: ["Zero", "Alíquota zero entre a cooperativa optante e o associado", "art. 271"],
+    aliq: ["Zero", "Alíquota zero entre a cooperativa optante e o associado; na volta, ele precisa ser do regime regular", "art. 271"],
     base: ["Operação com o associado", "O zero vale para o que circula entre associado e cooperativa", "art. 271, I e II"],
     cred: ["yes", "O associado do regime regular transfere seus créditos à cooperativa", "art. 272"],
     forn: ["Associado passa a mochila de créditos", "art. 272"],
@@ -105,7 +105,7 @@ D.regimes = [
     ["aliq", "aliq", "Totem 0%", "Feita a opção, é alíquota zero nas operações entre associado e cooperativa.", "art. 271"],
     ["roda", "base", "Roda de associados", "Vale nos dois sentidos: o associado fornece à cooperativa e ela fornece ao associado do regime regular.", "art. 271, I e II"],
     ["mochila", "cred", "Mochila de créditos", "O associado do regime regular pode transferir à cooperativa os créditos do que usou para produzir.", "art. 272"],
-    ["base", "base", "Saca de milho", "Associado fora do regime regular: só a cooperativa agropecuária vende com zero, e tem de anular os créditos.", "art. 271, § 1º, II"] ] },
+    ["base", "base", "Saca de milho", "Associado fora do regime regular: só a cooperativa agropecuária vende com zero, só bem material, e tem de anular os créditos.", "art. 271, § 1º, II"] ] },
 
 { id: "bar", nome: "Bares e restaurantes", ilha: "Ilha do Boteco", cor: "#d9382f", arts: "arts. 273 a 276",
   lema: "Prato e suco feitos na casa: 40 de redução. Álcool fica do lado de fora.",
@@ -114,7 +114,7 @@ D.regimes = [
     aliq: ["Redução de 40%", "Redução de 40% sobre a alíquota", "art. 275"],
     base: ["Conta sem a gorjeta", "Valor da operação sem gorjeta de até 15% e sem a parte retida pelo aplicativo de entrega", "art. 274"],
     cred: ["no", "Vedado a quem compra a refeição", "art. 276"],
-    forn: ["Segue a regra geral", "art. 304"],
+    forn: ["Segue a regra geral", "art. 307"],
     pega: ["Bebida alcoólica fica fora, mesmo preparada ali", "art. 273, § 2º, III"] },
   pistas: [
     ["aliq", "aliq", "Totem −40%", "Bares, restaurantes e lanchonetes entram no clube dos 40.", "art. 275"],
@@ -138,23 +138,23 @@ D.regimes = [
     ["base", "base", "Cama na balança", "A base é o valor da operação: a diária ou o ingresso. A comida do hotel segue as regras do boteco.", "art. 280"],
     ["forn", "cred", "Carrinho verde", "O hotel credita nas compras dele: colchão, energia, roupa de cama.", "art. 282"],
     ["cred", "cred", "Cancela fechada", "A empresa que hospeda um funcionário não credita. Exceção nova: companhia aérea que hospeda por obrigação legal.", "art. 283"],
-    ["pega", "pega", "Calendário ATÉ 90 DIAS", "O aluguel residencial de temporada, de até 90 dias seguidos, vem da ilha dos imóveis para cá.", "art. 253"] ] },
+    ["pega", "pega", "Calendário ATÉ 90 DIAS", "O aluguel residencial de até 90 dias seguidos, com locador do regime regular, vem da ilha dos imóveis para cá.", "art. 253"] ] },
 
 { id: "transp", nome: "Transporte coletivo", ilha: "Ilha do Terminal", cor: "#0b7285", arts: "arts. 284 a 287",
   lema: "Entre cidades: 40 com crédito. Trilho e barca da cidade: 100 sem crédito para ninguém.",
   mnem: "Viajou, 40 e credita. Ficou na cidade sobre trilho ou água, 100 e não credita.",
   dna: {
     aliq: ["Redução de 40% ou de 100%", "40% entre cidades e no aéreo regional; 100% em trem e barca urbanos", "arts. 285 a 287"],
-    base: ["Valor da passagem", "Valor da operação", "art. 304"],
+    base: ["Valor da passagem", "Valor da operação", "arts. 12 e 307"],
     cred: ["cond", "Entre cidades credita; trem e barca urbanos e passagem de avião regional não", "arts. 284, 285 e 287"],
     forn: ["Entre cidades credita; trem e barca urbanos não", "arts. 285 e 286"],
-    pega: ["Só transporte público; ônibus urbano não é daqui", "art. 284, § 4º"] },
+    pega: ["Ônibus urbano não é daqui: é isento", "art. 157"] },
   pistas: [
-    ["onibus", "aliq", "Ônibus −40%", "Rodoviário, trem e barco entre municípios ou entre estados: redução de 40%.", "art. 286"],
+    ["onibus", "aliq", "Ônibus −40%", "Rodoviário, trem e barco entre municípios ou entre estados: redução de 40%. Ônibus semiurbano ou metropolitano não entra: é isento (art. 157).", "art. 286"],
     ["trem", "aliq", "Trem urbano −100%", "Ferroviário e hidroviário urbano, semiurbano e metropolitano: redução de 100%.", "art. 285"],
     ["cred", "cred", "Meia cancela", "No ônibus interestadual, a empresa que compra a passagem credita. No trem urbano, ninguém credita: nem quem vende, nem quem compra.", "arts. 284 a 286"],
     ["aereo", "pega", "Avião regional", "Redução de 40%. Desde a LC 242, a partir de 2027, vale para a empresa que voa principalmente para Nordeste, Amazônia Legal e cidades regionais. O passageiro não credita.", "art. 287"],
-    ["pega", "pega", "Barca urbana", "Anda junto com o trem urbano: 100% e sem crédito. O ônibus urbano não é desta ilha, está nos regimes diferenciados.", "arts. 157 e 285"] ] },
+    ["pega", "pega", "Barca urbana", "Anda junto com o trem urbano: 100% e sem crédito. O ônibus urbano não é desta ilha: é isento.", "arts. 157 e 285"] ] },
 
 { id: "agencia", nome: "Agências de turismo", ilha: "Ilha da Mala", cor: "#d6336c", arts: "arts. 288 a 291",
   lema: "Paga só sobre o que fica com ela, com a alíquota do hotel. E o cliente credita.",
@@ -195,7 +195,7 @@ D.regimes = [
     aliq: ["Paga normal e pode ter reembolso", "Não há redução nem isenção automática", "art. 298"],
     base: ["Recibo do que já foi pago", "Valores de IBS e CBS pagos nas compras da missão", "art. 298"],
     cred: ["ree", "Não é crédito: é reembolso do que foi pago", "art. 298"],
-    forn: ["Segue a regra geral", "art. 304"],
+    forn: ["Segue a regra geral", "art. 307"],
     pega: ["Exige reciprocidade e aprovação do Itamaraty", "art. 298"] },
   pistas: [
     ["aliq", "aliq", "Totem DEVOLVE", "Não é isenção nem alíquota zero. O imposto é pago e poderá ser reembolsado.", "art. 298"],
@@ -207,7 +207,7 @@ D.centro = { id: "centro", nome: "Regras comuns", ilha: "Ilha Central", cor: "#4
   lema: "O que vale para mais de uma ilha.",
   mnem: "BSP: Banco, Saúde e Prognósticos apuram por mês e guardam base negativa por 5 anos.",
   pistas: [
-    ["cf", "pega", "O livro aberto", "A Constituição autoriza os regimes específicos e deixa a lei afastar o crédito de quem compra em quatro deles: financeiros, imóveis, planos de saúde e prognósticos.", "CF, art. 156-A, § 6º"],
+    ["cf", "pega", "O livro aberto", "A Constituição autoriza os regimes específicos e deixa a lei afastar o crédito de quem compra. O inciso II faz isso com banco, imóvel, saúde e prognósticos. O IV, com hotel, bar, agência, SAF e avião regional.", "CF, art. 156-A, § 6º, II e IV"],
     ["mensal", "base", "Calendário do MÊS", "Banco, plano de saúde e apostas têm período de apuração mensal.", "art. 300"],
     ["cinco", "base", "Geladeira dos 5 ANOS", "Nesses três, a base negativa fica guardada por até 5 anos, sem correção, para abater das bases positivas seguintes.", "art. 301"] ] };
 D.fora = { id: "fora", nome: "Fora dos regimes específicos", ilha: "Fora do arquipélago", cor: "#5b6b75" };
@@ -296,7 +296,7 @@ D.duelos = [
   ["Regime opcional", "a", "Art. 271, § 3º."],
   ["Recolhimento mensal unificado", "b", "Art. 293."],
   ["Junta IRPJ, CSLL e contribuição previdenciária", "b", "Art. 293."],
-  ["Alíquota zero entre associados", "a", "Art. 271."],
+  ["Alíquota zero entre associado e cooperativa", "a", "Art. 271."],
   ["Regime de caixa", "b", "Art. 293, § 1º."],
   ["Soma 4 + 1 + 1", "b", "Art. 293, § 4º."],
   ["Transferência dos créditos do associado", "a", "Art. 272."],

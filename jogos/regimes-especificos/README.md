@@ -58,4 +58,4 @@ cd blender && python exporta.py ../assets
 
 ## Conteúdo
 
-Artigos 172 a 307 conferidos no texto oficial da LC 214/2025, com as redações das LCs 227/2026 e 242/2026. A alíquota de 28% e o valor de R$ 1,50 por litro usados nas contas são hipóteses de estudo, não estão na lei. O art. 285 cita o trem metropolitano entre os 100% reduzidos, enquanto o art. 157 isenta metroviário e trens urbanos: a sobreposição está anotada no nível correspondente.
+Artigos 172 a 307 conferidos no texto oficial da LC 214/2025, com as redações das LCs 227/2026 e 242/2026. As citações da Constituição (art. 156-A, § 6º) não puderam ser abertas em site oficial. A alíquota de 28% e o valor de R$ 1,50 por litro usados nas contas são hipóteses de estudo, não estão na lei. O art. 285 cita o trem metropolitano entre os 100% reduzidos, enquanto o art. 157 isenta metroviário e trens urbanos: a sobreposição está anotada no nível correspondente.
