@@ -207,7 +207,7 @@ D.centro = { id: "centro", nome: "Regras comuns", ilha: "Ilha Central", cor: "#4
   lema: "O que vale para mais de uma ilha.",
   mnem: "BSP: Banco, Saúde e Prognósticos apuram por mês e guardam base negativa por 5 anos.",
   pistas: [
-    ["cf", "pega", "O livro aberto", "A Constituição autoriza os regimes específicos e deixa a lei afastar o crédito de quem compra. O inciso II faz isso com banco, imóvel, saúde e prognósticos. O IV, com hotel, bar, agência, SAF e avião regional.", "CF, art. 156-A, § 6º, II e IV"],
+    ["cf", "pega", "O livro aberto", "A Constituição deixa a lei afastar o crédito de quem compra. Inciso II: banco, imóvel, saúde e prognósticos. Inciso IV: hotel, bar, agência, SAF e avião regional.", "CF, art. 156-A, § 6º, II e IV"],
     ["mensal", "base", "Calendário do MÊS", "Banco, plano de saúde e apostas têm período de apuração mensal.", "art. 300"],
     ["cinco", "base", "Geladeira dos 5 ANOS", "Nesses três, a base negativa fica guardada por até 5 anos, sem correção, para abater das bases positivas seguintes.", "art. 301"] ] };
 D.fora = { id: "fora", nome: "Fora dos regimes específicos", ilha: "Fora do arquipélago", cor: "#5b6b75" };
