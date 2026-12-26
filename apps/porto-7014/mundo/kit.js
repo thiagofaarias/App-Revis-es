@@ -28,18 +28,18 @@ window.Kit = (() => {
   vidroMat.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace("#include <opaque_fragment>", `float fv=pow(1.-abs(dot(normalize(vViewPosition),normal)),2.2); diffuseColor.a=clamp(diffuseColor.a+fv*.55,0.,.92);\n#include <opaque_fragment>`); };
 
   /* ---- letreiros: todos no mesmo atlas ---- */
-  const AT = 2048, tela = document.createElement("canvas"); tela.width = tela.height = AT; const cx = tela.getContext("2d", { willReadFrequently: false });
+  const AT = 2048, AH = 4096, tela = document.createElement("canvas"); tela.width = AT; tela.height = AH; const cx = tela.getContext("2d", { willReadFrequently: false });
   const atlas = new CanvasTexture(tela); atlas.colorSpace = SRGBColorSpace; atlas.anisotropy = 8; let ax = 2, ay = 2, al = 0; const cacheT = {};
   const letraMat = new MeshStandardMaterial({ map: atlas, transparent: true, roughness: .5, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, alphaTest: .02 });
   function letreiro(txt, prop, c, fundo) {
     const k = [txt, prop.toFixed(2), c, fundo].join("|"); if (cacheT[k]) return cacheT[k];
-    const linhas = String(txt).split("\n"); let h = linhas.length > 1 ? 104 : 88; if (prop > 4.4) h *= .82; let w = Math.min(1000, h * prop); if (ax + w > AT - 2) { ax = 2; ay += al + 4; al = 0; }
-    if (ay + h > AT) { console.warn("atlas cheio", txt); ay = 2; }
+    const linhas = String(txt).split("\n"); let h = linhas.length > 1 ? 104 : 80; if (prop > 4.4) h *= .82; let w = Math.min(1000, h * prop); if (ax + w > AT - 2) { ax = 2; ay += al + 4; al = 0; }
+    if (ay + h > AH) { console.warn("atlas cheio", txt); ay = 2; }
     if (fundo) { cx.fillStyle = cor(fundo); cx.fillRect(ax, ay, w, h); }
     cx.fillStyle = cor(c); cx.textAlign = "center"; cx.textBaseline = "middle"; let f = h / linhas.length * .8; const fam = `"Unbounded","Lexend",sans-serif`;
     cx.font = `700 ${f}px ${fam}`; const larg = Math.max(...linhas.map(l => cx.measureText(l).width)); if (larg > w * .92) { f *= w * .92 / larg; cx.font = `700 ${f}px ${fam}`; }
     linhas.forEach((l, i) => cx.fillText(l, ax + w / 2, ay + h * (i + .5) / linhas.length + f * .05));
-    const r = [ax / AT, 1 - (ay + h) / AT, (ax + w) / AT, 1 - ay / AT]; ax += w + 4; al = Math.max(al, h); atlas.needsUpdate = true; return cacheT[k] = r;
+    const r = [ax / AT, 1 - (ay + h) / AH, (ax + w) / AT, 1 - ay / AH]; Kit.uso = (ay + h) / AH; ax += w + 4; al = Math.max(al, h); atlas.needsUpdate = true; return cacheT[k] = r;
   }
 
   const _q = new Quaternion(), _e = new Euler(), _m = new Matrix4(), _p = new Vector3(), _s = new Vector3(), _c = new Color();

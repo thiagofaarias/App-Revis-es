@@ -3,7 +3,7 @@ window.Mar = {
   cria(ilhas) {
     const { Mesh, CircleGeometry, ShaderMaterial, Vector4 } = T3, M = Motor, n = ilhas.length;
     const m = new ShaderMaterial({
-      uniforms: { ...M.u, uIlhas: { value: ilhas.map(i => new Vector4(...i)) }, uDens: { value: .0026 } },
+      uniforms: { ...M.u, uIlhas: { value: ilhas.map(i => new Vector4(...i)) }, uDens: { value: .0021 } },
       vertexShader: `varying vec3 vP; void main(){ vec4 p=modelMatrix*vec4(position,1.); vP=p.xyz; gl_Position=projectionMatrix*viewMatrix*p; }`,
       fragmentShader: M.CEU_GLSL + `
         varying vec3 vP; uniform float uT,uDens; uniform sampler2D uRuido; uniform vec3 uFundo,uRaso,uNevoa; uniform vec4 uIlhas[${n}];

@@ -1,8 +1,8 @@
 /* Monta o porto: 15 docas em três andares, o tubo por onde a carga viaja, a cidade ao fundo e o trânsito. */
 window.Porto = (() => {
   const { Vector3, Group, Mesh, InstancedMesh, Matrix4, Quaternion, Color, CatmullRomCurve3, TubeGeometry, CylinderGeometry, MeshStandardMaterial, Object3D, MathUtils } = T3, { Peca, OURO, ACO } = Kit, PI = Math.PI;
-  const P = { docas: [], por: {}, RAIO: 10.6 }, PASSO = 30, ALT = [0, 5.5, 11];
-  const lugar = i => { const f = i / 5 | 0, k = i % 5, x = (f === 1 ? 2 - k : k - 2) * PASSO; return new Vector3(x + (f === 1 ? 0 : 0), ALT[f] + (i === 7 ? 1.2 : 0), 33 - f * 34 - Math.abs(k - 2) * 1.6); };
+  const P = { docas: [], por: {}, RAIO: 10.6 }, PASSO = [23.6, 26.6, 30.5], ALT = [0, 5.5, 11];
+  const lugar = i => { const f = i / 5 | 0, k = i % 5, x = (f === 1 ? 2 - k : k - 2) * PASSO[f]; return new Vector3(x, ALT[f] + (i === 7 ? 1.2 : 0), 31 - f * 33 - Math.abs(k - 2) * 1.8); };
   const ang = (n, i) => (n < 2 ? 0 : (i / (n - 1) - .5) * Math.min(236, 27 * (n - 1))) * PI / 180;   // objetos em arco na frente da doca
 
   function base(d, n) {
@@ -16,7 +16,7 @@ window.Porto = (() => {
     /* anel de progresso: um segmento por ideia aprendida */
     d.segs = new InstancedMesh(new T3.RoundedBoxGeometry(1, .18, .34, 1, .06), new MeshStandardMaterial({ roughness: .3 }), n); const o = new Object3D(), tot = 2 * PI * .74, w = tot / n; for (let i = 0; i < n; i++) { const a = -tot / 2 + (i + .5) * w; o.position.set(Math.sin(a) * (R - .62), .1, Math.cos(a) * (R - .62)); o.rotation.y = a; o.scale.set((R - .62) * w * .9, 1, 1); o.updateMatrix(); d.segs.setMatrixAt(i, o.matrix); d.segs.setColorAt(i, new Color("#cfdcdc")); } d.g.add(d.segs);
     /* jardim que aparece com o domínio */
-    const j = new Peca(); [[-9, -2.2], [9, -2.2], [-8.4, -4.4], [8.4, -4.4], [-7.2, -6.2], [7.2, -6.2]].forEach(([x, z], i) => { j.cl(.62, .5, .5, "branco", { x, z }); palma(j, x, .45, z, 1.7 + (i % 3) * .5, i); }); d.jardim = j.fim(d.mat); d.jardim.visible = false; d.g.add(d.jardim);
+    const j = new Peca(); [138, 222, 152, 208, 166, 194].map(a => [Math.sin(a * PI / 180) * 9, Math.cos(a * PI / 180) * 9]).forEach(([x, z], i) => { j.cl(.62, .5, .5, "branco", { x, z }); palma(j, x, .45, z, 1.7 + (i % 3) * .5, i); }); d.jardim = j.fim(d.mat); d.jardim.visible = false; d.g.add(d.jardim);
   }
   function palma(p, x, y, z, h, s = 0) {
     const cx = x + Math.sin(s * 2) * .35, cz = z + Math.cos(s * 2) * .25; p.tb([[x, y, z], [(x + cx) / 2 + .08, y + h * .55, (z + cz) / 2], [cx, y + h, cz]], .1, "madeira", { seg: 6, r: .8 });
@@ -53,7 +53,7 @@ window.Porto = (() => {
     [["coral", "sol"], ["azul", "branco"], ["sol", "verde"], ["rosa", "branco"], ["turq", "laranja"]].forEach(([a, b], i) => { const g = vela(a, b); g.scale.setScalar(1.25); Motor.cena.add(g); barcos.push({ g, r: 20 + i * 5, f: i * 1.7, x: [-34, 30, -58, 58, 0][i], z: [58, 62, 74, 78, 92][i], v: .05 + i * .006 }); });
     const navio = new Peca(); navio.ex([[-13, 2.2], [14, 2.8], [11.6, -1.2], [-12, -1.2]], 5, "petro", { b: .5 }).cx(25, .5, 5.7, "coral", { y: 2, b: .15 }).cx(3.6, 5.4, 4.6, "branco", { x: -10, y: 2.4, b: .3 }).cx(3.7, .8, 4.7, "ceu", { x: -10, y: 6.1, b: .1, l: .5, r: .1 }); const K = ["coral", "sol", "turq", "azul", "rosa", "folha", "laranja"]; for (let i = 0; i < 7; i++) for (let j = 0; j < 2 + (i * 5) % 2; j++) for (let k = 0; k < 2; k++) navio.cx(2.3, 1.6, 2.2, K[(i * 3 + j * 2 + k) % 7], { x: -6.4 + i * 2.5, y: 2.5 + j * 1.66, z: -1.2 + k * 2.4, b: .06 });
     const n1 = navio.fim(mat), n2 = n1.clone(); Motor.cena.add(n1, n2); n2.scale.setScalar(.8);
-    const dr = new Peca(); dr.es(.5, "branco", { sy: .5, r: .2 }).cx(2.6, .1, .16, "grafite", { y: .05 }).cx(.16, .1, 2.6, "grafite", { y: .05 }).cx(1.1, .75, .9, "coral", { y: -1.2, b: .08 }).es(.14, "sol", { y: -.2, z: .4, l: 3 }); [[1.3, 0], [-1.3, 0], [0, 1.3], [0, -1.3]].forEach(([x, z]) => dr.cl(.5, .5, .04, "ceu", { x, z, y: .16, l: .3 })); const dg = dr.fim(mat).children[0].geometry, nd = 12, D = new InstancedMesh(dg, mat, nd), o = new Object3D(); D.castShadow = true; D.frustumCulled = false; Motor.cena.add(D);
+    const dr = new Peca(); dr.es(.5, "branco", { sy: .5, r: .2 }).cx(2.6, .1, .16, "grafite", { y: .05 }).cx(.16, .1, 2.6, "grafite", { y: .05 }).cx(1.1, .75, .9, "coral", { y: -1.2, b: .08 }).es(.14, "sol", { y: -.2, z: .4, l: 3 }); [[1.3, 0], [-1.3, 0], [0, 1.3], [0, -1.3]].forEach(([x, z]) => dr.to(.44, .05, "branco", { x, z, y: .16, rx: 90 }).cx(.8, .03, .09, "grafite", { x, z, y: .16, ry: x * 40 + z * 70, b: 0 })); const dg = dr.fim(mat).children[0].geometry, nd = 9, D = new InstancedMesh(dg, mat, nd), o = new Object3D(); D.castShadow = true; D.frustumCulled = false; Motor.cena.add(D);
     const passo = (dt, t) => {
       barcos.forEach(b => { const a = b.f + t * b.v; b.g.position.set(b.x + Math.cos(a) * b.r, -.7 + Math.sin(t * 1.1 + b.f) * .16, b.z + Math.sin(a) * b.r * .35); b.g.rotation.y = -a - PI / 2 * 1 + PI; b.g.rotation.z = Math.sin(t * .8 + b.f) * .05; });
       n1.position.set(((t * 2.2 + 60) % 300) - 150, -.5 + Math.sin(t * .4) * .1, 70); n2.position.set(150 - ((t * 1.7 + 40) % 300), -.5, -64); n2.rotation.y = PI;
@@ -81,7 +81,7 @@ window.Porto = (() => {
   P.jaPinta = () => P.docas.forEach(d => d.pecas.forEach(p => { p.vida = p.alvo; p.mat.u.uVida.value = p.vida; }));
   P.mostra = (id, k) => { const d = P.por[id]; if (d && d.pecas[k]) d.pecas[k].alvo = 1; };
   /* enquadramentos */
-  P.vista = { geral: r => { const a = r ?? Motor.w / Motor.h; return a > 1.1 ? { x: 0, y: 6, z: -4, guina: .1, mergulho: .5, dist: Math.max(112, 128 / Math.min(1.75, a) * 1.55), tempo: 1 } : { x: 0, y: 6, z: 2, guina: .1, mergulho: .74, dist: 170, tempo: 1 }; },
+  P.vista = { geral: r => { const a = r ?? Motor.w / Motor.h; return a > 1.1 ? { x: 0, y: 7, z: -1, guina: .06, mergulho: .43, dist: Math.max(134, 252 / Math.min(2, a)), tempo: 1 } : { x: 0, y: 6, z: 2, guina: .08, mergulho: .74, dist: Math.min(215, 150 / Math.max(.45, a)), tempo: 1 }; },
     doca: (id, o = {}) => { const d = P.por[id]; return { x: d.pos.x, y: d.pos.y + 4, z: d.pos.z, guina: .28, mergulho: .36, dist: 40, tempo: .8, ...o }; },
     cena: (id, k, o = {}) => { const d = P.por[id], p = d.pecas[k]; return { x: d.pos.x + Math.sin(p.a) * 7.2, y: d.pos.y + 1.75, z: d.pos.z + Math.cos(p.a) * 7.2, guina: p.a * .86 + .16, mergulho: .2, dist: 10.5, tempo: .7, ...o }; } };
   return P;

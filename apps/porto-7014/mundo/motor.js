@@ -5,8 +5,8 @@ window.Motor = (() => {
 
   /* Duas horas do dia. O app acompanha o tema: claro é manhã, escuro é fim de tarde. */
   const HORAS = {
-    manha: { alto: "#1b8fe0", meio: "#6fc9f2", baixo: "#fdf0d2", sol: "#fff1cf", luz: 3.5, ceu: "#bfe6ff", chao: "#2fb6b0", amb: .55, dir: [-.55, .62, .52], fundo: "#04688f", raso: "#1fd0c0", nevoa: "#d8eef2", lamp: .55, nuvem: .62, exp: 1.02 },
-    tarde: { alto: "#0f5673", meio: "#e58a5c", baixo: "#ffc67a", sol: "#ffb069", luz: 2.5, ceu: "#7fb0c4", chao: "#0f6f74", amb: .42, dir: [-.78, .27, .4], fundo: "#043f55", raso: "#12a39c", nevoa: "#e9a578", lamp: 1.9, nuvem: .5, exp: 1.0 }
+    manha: { alto: "#1b8fe0", meio: "#6fc9f2", baixo: "#fdf0d2", sol: "#fff1cf", luz: 3.5, ceu: "#bfe6ff", chao: "#2fb6b0", amb: .55, dir: [-.55, .62, .52], fundo: "#04688f", raso: "#1fd0c0", nevoa: "#cfebf3", lamp: .55, nuvem: .62, exp: 1.02, cor: 1.16, amp: .54 },
+    tarde: { alto: "#1668ab", meio: "#74b9dd", baixo: "#ffb98c", sol: "#ffd2a4", luz: 3.1, ceu: "#9fd0ea", chao: "#1b8f92", amb: .62, dir: [-.74, .36, .46], fundo: "#04506e", raso: "#16b3aa", nevoa: "#f3c9ae", lamp: 1.7, nuvem: .56, exp: 1.0, cor: 1.24, amp: .72 }
   };
 
   /* ruído em ladrilho: 4 canais, usado pelo mar e pelas nuvens */
@@ -68,7 +68,7 @@ window.Motor = (() => {
   M.hora = nome => {
     const h = HORAS[nome] || HORAS.manha, u = M.u; M.horaAtual = nome;
     u.uAlto.value.set(h.alto); u.uMeio.value.set(h.meio); u.uBaixo.value.set(h.baixo); u.uSol.value.set(h.sol); u.uDirSol.value.set(...h.dir).normalize(); u.uNuvem.value = h.nuvem; u.uNevoa.value.set(h.nevoa); u.uFundo.value.set(h.fundo); u.uRaso.value.set(h.raso); u.uLamp.value = h.lamp;
-    M.sol.color.set(h.sol); M.sol.intensity = h.luz; M.hemi.color.set(h.ceu); M.hemi.groundColor.set(h.chao); M.hemi.intensity = h.amb; M.cena.fog.color.set(h.nevoa); M.cena.environmentIntensity = nome === "tarde" ? .5 : .52; M.exp = h.exp;
+    M.sol.color.set(h.sol); M.sol.intensity = h.luz; M.hemi.color.set(h.ceu); M.hemi.groundColor.set(h.chao); M.hemi.intensity = h.amb; M.cena.fog.color.set(h.nevoa); M.cena.environmentIntensity = h.amp; M.cor = h.cor; M.exp = h.exp;
     ambiente(); M.sombraSuja = 3;
   };
 
@@ -89,12 +89,12 @@ window.Motor = (() => {
     mDesce = passo(`uniform float corte; vec3 p(vec2 o){ vec3 c=min(texture2D(t,v+o*px).rgb,vec3(24.)); if(corte>0.){ float l=max(c.r,max(c.g,c.b)); c*=smoothstep(corte,corte+.9,l);} return c; }
       void main(){ vec3 c=p(vec2(0.))*.25; c+=(p(vec2(-1.,-1.))+p(vec2(1.,-1.))+p(vec2(-1.,1.))+p(vec2(1.,1.)))*.125; c+=(p(vec2(-2.,0.))+p(vec2(2.,0.))+p(vec2(0.,-2.))+p(vec2(0.,2.)))*.0625; gl_FragColor=vec4(c,1.); }`, { corte: { value: 0 } });
     mSobe = passo(`uniform sampler2D b; uniform float f; void main(){ vec3 c=texture2D(t,v).rgb*.25; c+=(texture2D(t,v+px*vec2(1.,0.)).rgb+texture2D(t,v+px*vec2(-1.,0.)).rgb+texture2D(t,v+px*vec2(0.,1.)).rgb+texture2D(t,v+px*vec2(0.,-1.)).rgb)*.125; c+=(texture2D(t,v+px).rgb+texture2D(t,v-px).rgb+texture2D(t,v+px*vec2(1.,-1.)).rgb+texture2D(t,v+px*vec2(-1.,1.)).rgb)*.0625; gl_FragColor=vec4(texture2D(b,v).rgb+c*f,1.); }`, { b: { value: null }, f: { value: .85 } });
-    mFim = passo(`uniform sampler2D b; uniform float exp,forca,escuro;
+    mFim = passo(`uniform sampler2D b; uniform float exp,forca,escuro,cor;
       vec3 neutro(vec3 c){ float s=.8-.04, d=.15; float x=min(c.r,min(c.g,c.b)); float o=x<.08?x-6.25*x*x:.04; c-=o; float p=max(c.r,max(c.g,c.b)); if(p<s) return c; float dd=1.-s; float np=1.-dd*dd/(p+dd-s); c*=np/p; float g=1.-1./(d*(p-np)+1.); return mix(c,vec3(np),g); }
       vec3 srgb(vec3 c){ return mix(c*12.92,1.055*pow(max(c,vec3(0.)),vec3(1./2.4))-.055,step(.0031308,c)); }
       float h(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
-      void main(){ vec3 c=texture2D(t,v).rgb+texture2D(b,v).rgb*forca; c*=exp; float l=dot(c,vec3(.2126,.7152,.0722)); c=max(mix(vec3(l),c,1.1),0.); c=neutro(c);
-        vec2 q=v-.5; c*=1.-dot(q,q)*.26; c=srgb(c); c=mix(c,vec3(.02,.09,.11),escuro); c+=(h(v*917.)-.5)/255.; gl_FragColor=vec4(c,1.); }`, { b: { value: null }, exp: { value: 1 }, forca: { value: .3 }, escuro: { value: 0 } });
+      void main(){ vec3 c=texture2D(t,v).rgb+texture2D(b,v).rgb*forca; c*=exp; float l=dot(c,vec3(.2126,.7152,.0722)); c=max(mix(vec3(l),c,cor),0.); c=neutro(c);
+        vec2 q=v-.5; c*=1.-dot(q,q)*.26; c=srgb(c); c=mix(c,vec3(.02,.09,.11),escuro); c+=(h(v*917.)-.5)/255.; gl_FragColor=vec4(c,1.); }`, { b: { value: null }, exp: { value: 1 }, forca: { value: .3 }, escuro: { value: 0 }, cor: { value: 1.1 } });
   }
   const alvo = (w, h, o = {}) => new WebGLRenderTarget(Math.max(2, w | 0), Math.max(2, h | 0), { type: HalfFloatType, depthBuffer: false, ...o });
   function dimensiona() {
@@ -117,7 +117,7 @@ window.Motor = (() => {
     let e = rt.texture, W = rt.width, H = rt.height;
     mips.forEach((m, i) => { mDesce.uniforms.t.value = e; mDesce.uniforms.px.value.set(1 / W, 1 / H); mDesce.uniforms.corte.value = i ? 0 : 1.02; roda(mDesce, m.d); e = m.d.texture; W = m.d.width; H = m.d.height; });
     for (let i = mips.length - 2; i >= 0; i--) { mSobe.uniforms.t.value = e; mSobe.uniforms.px.value.set(1 / W, 1 / H); mSobe.uniforms.b.value = mips[i].d.texture; roda(mSobe, mips[i].s); e = mips[i].s.texture; W = mips[i].s.width; H = mips[i].s.height; }
-    mFim.uniforms.t.value = rt.texture; mFim.uniforms.b.value = e; mFim.uniforms.exp.value = M.exp; mFim.uniforms.forca.value = .2; mFim.uniforms.escuro.value = M.escuro || 0; roda(mFim, null);
+    mFim.uniforms.t.value = rt.texture; mFim.uniforms.b.value = e; mFim.uniforms.exp.value = M.exp; mFim.uniforms.forca.value = .2; mFim.uniforms.cor.value = M.cor || 1.1; mFim.uniforms.escuro.value = M.escuro || 0; roda(mFim, null);
   }
 
   /* qualidade automática: mede o ritmo real e ajusta sem o aluno perceber */
@@ -146,8 +146,9 @@ window.Motor = (() => {
   M.inicia = (canvas, { hora = "manha", qualidade = "auto" } = {}) => {
     M.r = new WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });   // lança erro se não houver WebGL 2
     M.r.shadowMap.enabled = true; M.r.shadowMap.type = PCFSoftShadowMap; M.r.shadowMap.autoUpdate = false; M.r.info.autoReset = true;
-    M.cena = new Scene(); M.cena.fog = new FogExp2("#d8eef2", .0026); M.cam = new PerspectiveCamera(32, 1, .5, 900); M.ruido = ruido();
+    M.cena = new Scene(); M.cena.fog = new FogExp2("#d8eef2", .0016); M.cam = new PerspectiveCamera(32, 1, .5, 900); M.ruido = ruido();
     M.sol = new DirectionalLight(0xffffff, 3); M.sol.shadow.bias = -.0004; M.sol.shadow.radius = 3; M.hemi = new HemisphereLight(0xffffff, 0x88aaaa, .5); M.cena.add(M.sol, M.sol.target, M.hemi);
+    M.frente = new DirectionalLight("#fff6ea", .85); M.cena.add(M.frente, M.frente.target);   // luz suave que acompanha a câmera e tira os objetos da sombra
     M.CEU_GLSL = CEU_GLSL; montaCeu(); criaPos(); M.hora(hora); M.qualidade(qualidade);
     new ResizeObserver(dimensiona).observe(canvas.parentElement); M.pronto = true;
     canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); pausa = true; }); canvas.addEventListener("webglcontextrestored", () => { pausa = false; M.hora(M.horaAtual); sombras(); dimensiona(); });
