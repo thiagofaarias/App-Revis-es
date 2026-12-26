@@ -23,10 +23,10 @@ window.Estado = (() => {
     r.cfg = { ...n.cfg }; r.t = n.t; return r;
   }
 
-  function grava() {
+  function grava(tipo) {
     S.t = Date.now();
     try { localStorage.setItem(CHAVE, JSON.stringify(S)); } catch (e) { /* sem armazenamento local */ }
-    ouvintes.forEach(f => f());
+    ouvintes.forEach(f => f(tipo));
     if (remoto) { clearTimeout(pend); pend = setTimeout(envia, 1800); }
   }
   async function envia() {

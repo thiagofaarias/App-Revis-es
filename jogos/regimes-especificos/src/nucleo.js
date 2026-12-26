@@ -85,7 +85,7 @@ function avisa(t) { const a = $("#aviso"); a.textContent = t; a.classList.add("o
 const Jogo = {
   aoSair: null,
   abre(html, classe = "") { $("#aviso").classList.remove("on"); const j = $("#jogo"); j.hidden = false; j.className = classe; j.innerHTML = html; j.scrollTop = 0; document.body.classList.add("jogando"); return j; },
-  fecha() { const j = $("#jogo"); if (j.hidden) return; Som.cala(); clearInterval(Jogo.rel); j.hidden = true; j.innerHTML = ""; document.body.classList.remove("jogando"); const f = Jogo.aoSair; Jogo.aoSair = null; if (f) f(); window.rota(); }
+  fecha() { const j = $("#jogo"); if (j.hidden) return; Som.cala(); clearInterval(Jogo.rel); j.hidden = true; j.innerHTML = ""; window.Vivo && Vivo.sai(); document.body.classList.remove("jogando"); const f = Jogo.aoSair; Jogo.aoSair = null; if (f) f(); window.rota(); }
 };
 const topoJogo = (titulo, extra = "") => `<div class="jtopo"><button class="x" data-sair data-t="escape" aria-label="Sair do treino">✕</button><b>${esc(titulo)}</b>${extra}</div>`;
 document.addEventListener("click", e => { if (e.target.closest("[data-sair]")) Jogo.fecha(); });

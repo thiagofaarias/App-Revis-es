@@ -11,10 +11,13 @@
     tela.className = "tmapa";
     tela.innerHTML = `<div class="mar" id="mar"><div class="arq" id="arq">${D.ordem.map(id => { const r = D.por[id], e = Estado.explorada(id), dom = Math.round(Estado.dominio(id) * 100); return `<a class="ilha${id === px.alvo ? " alvo" : ""}" id="m-${id}" href="#ilha-${id}" style="--c:${r.cor}" aria-label="${esc(r.nome)}, ${e ? "domínio " + dom + "%" : "ainda não explorada"}">${ilhaImg(id)}<span class="rot"><b>${esc(D.curto(id))}</b>${e ? `<i class="med"><i style="width:${dom}%"></i></i>` : ""}</span></a>`; }).join("")}<img class="barco" id="barco" src="${IMG("ic-barco")}" alt="" hidden></div></div>
       <aside class="guia">${capi("ola")}<div><p>${esc(px.diz)}</p><button class="bt" id="px" data-t="enter">${esc(px.botao)}</button></div></aside>`;
-    $("#px").onclick = px.vai; arruma(px.alvo);
+    $("#px").onclick = px.vai;
+    const mar = $("#mar"); vivo3 = window.Vivo && Vivo.apto() ? (mar.classList.add("ao-vivo"), Vivo.mapa(mar, px.alvo, id => { location.hash = "ilha-" + id; })) : null;
+    if (vivo3) $("#arq").onclick = e => { const a = e.target.closest(".ilha"); if (a) { e.preventDefault(); vivo3.abre(a.id.slice(2)); } }; else arruma(px.alvo);
   }
+  let vivo3 = null;
   function arruma(alvo) {
-    const a = $("#arq"); if (!a) return; const W = a.clientWidth, L = W >= 900 ? POS.largo : W >= 560 ? POS.medio : POS.fino, passo = W * L.alt; let H = 0;
+    const a = $("#arq"); if (!a || vivo3) return; const W = a.clientWidth, L = W >= 900 ? POS.largo : W >= 560 ? POS.medio : POS.fino, passo = W * L.alt; let H = 0;
     for (const id in L.ids) { const [x, l] = L.ids[id], el = $("#m-" + id); el.style.width = L.w + "%"; el.style.left = x + "%"; el.style.top = l * passo + "px"; el.style.zIndex = Math.round(l * 10) + 1; H = Math.max(H, l * passo + W * L.w / 100 * .78); }
     a.style.height = H + 34 + "px";
     const al = alvo || (arruma.alvo), b = $("#barco"); arruma.alvo = al;
@@ -114,6 +117,7 @@
 
   let aba = "";
   window.rota = () => {
+    window.Vivo && $("#jogo").hidden && Vivo.sai();
     const h = location.hash.slice(1) || "mapa", m = h.match(/^ilha-(\w+)$/);
     if (m && D.por[m[1]] && D.por[m[1]].pistas) { history.replaceState(null, "", "#mapa"); if (aba !== "mapa") { aba = "mapa"; mapa(); marca(); } return explorar(m[1]); }
     aba = { mapa, treinos, quadro, progresso }[h] ? h : "mapa"; ({ mapa, treinos, quadro, progresso })[aba](); marca();
@@ -121,6 +125,6 @@
   function marca() { $$("[data-aba]").forEach(a => a.dataset.aba === aba ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")); document.body.dataset.tela = aba; placar(); }
   let ult = "";
   addEventListener("hashchange", () => { const j = $("#jogo"); if (!j.hidden) { j.hidden = true; j.innerHTML = ""; clearInterval(Jogo.rel); document.body.classList.remove("jogando"); } rota(); if (location.hash !== ult) { scrollTo(0, 0); ult = location.hash; } });
-  Estado.ouve(tipo => { placar(); if (tipo !== "nuvem" && $("#jogo").hidden && aba === "mapa") mapa(); });
+  Estado.ouve(tipo => { placar(); if (tipo !== "nuvem" && tipo !== "ajuste" && $("#jogo").hidden && aba === "mapa") mapa(); });
   Estado.carrega(); rota();
 })();

@@ -3,7 +3,8 @@
   const FASES = ["aliq", "base", "cred", "pega"];
 
   /* Palco: imagem da ilha com zoom até um ponto e pintura ao redor dos pontos já descobertos. */
-  function palco(id, cont) {
+  function palco(id, cont, op = {}) {
+    const vivo = window.Vivo && Vivo.ilha(cont, id, op); if (vivo) return vivo;
     cont.innerHTML = `<div class="cena"><img class="maq" src="${IMG("i-" + id + "-m")}" alt="" draggable="false"><img class="cor" src="${IMG("i-" + id)}" alt="Ilha de ${esc(D.nome(id))}" draggable="false"><div class="pontos"></div></div>`;
     const cena = $(".cena", cont), cor = $(".cor", cont), pts = $(".pontos", cont), pintados = [];
     let raioFinal = 0;
@@ -47,7 +48,7 @@
     const r = D.por[id], P = r.pistas, ja = Estado.explorada(id), S = Estado.s;
     const j = Jogo.abre(topoJogo(r.ilha) + `<div class="palco" id="palco"></div><section class="cartao" id="cartao" aria-live="polite"></section>`, "tilha");
     j.style.setProperty("--c", r.cor);
-    const pal = palco(id, $("#palco")), cart = $("#cartao"), vistas = new Set((S.vis[id] || []).filter(x => x !== "fim"));
+    const pal = palco(id, $("#palco"), { pronta: ja, falhou: () => explorar(id) }), cart = $("#cartao"), vistas = new Set((S.vis[id] || []).filter(x => x !== "fim"));
     let atual = -1;
     P.forEach(p => { if (vistas.has(p[0])) pal.pinta(pal.pos(p[0]), true); });
     if (ja) pal.tudo();
@@ -99,7 +100,7 @@
     const r = D.por[id];
     const j = Jogo.abre(topoJogo("Reconstruir: " + D.curto(id)) + `<div class="palco" id="palco"></div><section class="cartao" id="cartao" aria-live="polite"></section>`, "tilha");
     j.style.setProperty("--c", r.cor);
-    const pal = palco(id, $("#palco")), cart = $("#cartao"); let f = 0, erros = 0;
+    const pal = palco(id, $("#palco"), { falhou: () => reconstruir(id, primeira) }), cart = $("#cartao"); let f = 0, erros = 0;
     const perg = { aliq: "Que alíquota vai no totem?", base: "O que vai na balança?", cred: "Como fica a cancela de quem compra?", pega: "Qual é a peculiaridade desta ilha?" };
     function passo() {
       if (f >= FASES.length) return pronto();

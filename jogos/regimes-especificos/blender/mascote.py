@@ -12,9 +12,11 @@ def subd(o, n=2):
 
 def braco(ombro, mao):
     o, m = Vector(ombro), Vector(mao); d = m - o; meio = (o + m) / 2
-    cil(*meio, .17, d.length, PELO, r2=.14, centro=True, bev=.05, rug=.8)
-    c = bpy.context.object; c.rotation_euler = d.to_track_quat("Z", "Y").to_euler()
-    bola(*m, .19, PELO, rug=.8); bola(*o, .19, "#17406d", rug=.7)
+    with novos() as n:
+        cil(*meio, .17, d.length, PELO, r2=.14, centro=True, bev=.05, rug=.8)
+        c = bpy.context.object; c.rotation_euler = d.to_track_quat("Z", "Y").to_euler()
+        bola(*m, .19, PELO, rug=.8); bola(*o, .19, "#17406d", rug=.7)
+    vivo("bracoD" if ombro[0] > 0 else "bracoE", n.objs, o)
 
 
 def capi(pose):
@@ -65,6 +67,13 @@ def capi(pose):
     elif pose == "pensa":
         braco((-.72, -.1, 1.45), (-.3, -.85, 1.42)); braco((.72, -.1, 1.45), (1.05, -.7, 1.5))
         cil(1.1, -.78, 1.72, .05, .5, "#8a4b1f", rot=(0, 12, 0), centro=True); anel(1.2, -.8, 2.22, .3, .05, "#ffd43b", rot=(90, 0, 0), metal=.4); cil(1.2, -.8, 2.22, .28, .03, "#dff4ff", rot=(90, 0, 0), centro=True, alfa=.3, rug=.05)
+    if pose == "mergulho":
+        braco((.72, -.1, 1.45), (1.25, -.6, 1.15)); braco((-.72, -.1, 1.45), (-1.25, -.6, 1.15))
+        for s in (-1, 1): anel(.33 * s, -.62, zc + .2, .25, .06, "#ffb000", rot=(90, 0, 0)); cil(.33 * s, -.62, zc + .2, .24, .05, "#c9f2ff", rot=(90, 0, 0), centro=True, alfa=.25, rug=.05)
+        caixa(0, -.08, zc + .13, 1.32, 1.05, .14, "#ffb000", bev=.05)
+        cil(.74, -.3, zc + .3, .07, 1.3, "#e5383b", centro=True); cil(.74, -.3, zc + .92, .085, .22, "#ffffff", centro=True)
+        cil(-.32, .82, .6, .22, .95, "#ffd43b", bev=.1); cil(.32, .82, .6, .22, .95, "#ffd43b", bev=.1)
+        for s in (-1, 1): vivo("pe" + "DE"[s < 0], [placa([(-.2, 0), (.2, 0), (.36, .85), (0, 1.0), (-.36, .85)], .38 * s, -.3, .08, .08, "#ff5a3c", rot=(180, 0, 0), bev=.03)], (.38 * s, -.3, .08))
     if pose == "ola":
         with novos() as p:
             caixa(0, 0, 0, .62, .08, .8, "#8a5a35", bev=.04); caixa(0, -.05, .05, .52, .03, .66, "#ffffff", bev=.01); caixa(0, -.06, .72, .24, .06, .1, "#adb5bd", metal=.5)

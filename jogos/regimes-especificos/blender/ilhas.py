@@ -19,16 +19,20 @@ def combustiveis():
         caixa(x, .58, CH + .3, .34, .04, .2, "#ffffff", bev=.01)
         anel(x + .3, .7, CH + .55, .14, .03, "#2a2f36", rot=(0, 90, 0))
     # incidência única: o grande 1x em cima da cobertura
-    cil(.3, .5, CH + 3.02, .72, .2, "#ffffff", rot=(90, 0, 0), centro=True)
-    cil(.3, .44, CH + 3.02, .63, .2, "#ff7a1a", rot=(90, 0, 0), centro=True)
-    texto("1×", .3, .28, CH + 3.02, .72, "#ffffff")
+    with novos() as nv:
+        cil(.3, .5, CH + 3.02, .72, .2, "#ffffff", rot=(90, 0, 0), centro=True)
+        cil(.3, .44, CH + 3.02, .63, .2, "#ff7a1a", rot=(90, 0, 0), centro=True)
+        texto("1×", .3, .28, CH + 3.02, .72, "#ffffff")
+    vivo("um", nv.objs, (.3, .47, CH + 3.02))
     pista("incid", .3, .3, CH + 3.0)
-    caminhao_tanque(-1.7, -.6, "#e5383b", 0, CH + .04, .95)
+    vivo("caminhao", caminhao_tanque(-1.7, -.6, "#e5383b", 0, CH + .04, .95))
     totem("R$/L", "#e8590c", tam=.74, sub="por unidade")
     # base = quantidade: jarra medidora com combustível
     z = balanca()
     cil(-2.75, -2, z, .36, .95, "#e8f7ff", rug=.05, alfa=.25)
-    cil(-2.75, -2, z + .03, .31, .62, "#ffb000", rug=.15, emis=.15)
+    with novos() as nv:
+        cil(-2.75, -2, z + .03, .31, .62, "#ffb000", rug=.15, emis=.15)
+    vivo("litros", nv.objs, (-2.75, -2, z + .03))
     for i in range(4):
         caixa(-2.6, -2.36, z + .2 + i * .17, .2 if i % 2 else .13, .03, .03, "#d9480f", bev=0)
     cancela("cond")

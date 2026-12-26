@@ -23,6 +23,12 @@ window.Som = (() => {
     zoom: () => sopro(.3, 900, 350, .05),
     carimbo: () => { nota(92, 0, .16, "square", .16); sopro(.09, 1600, 300, .22); },
     vitoria: () => [523, 659, 784, 1047].forEach((f, i) => nota(f, i * .1, i === 3 ? .5 : .16)),
+    pulo: () => { nota(330, 0, .1, "sine", .1); nota(560, .07, .14, "sine", .09); },
+    moeda: () => { nota(1319, 0, .07, "square", .04); nota(1760, .06, .22, "square", .035); },
+    buzina: () => { nota(392, 0, .13, "sawtooth", .05); nota(494, 0, .13, "sawtooth", .04); nota(392, .19, .2, "sawtooth", .05); nota(494, .19, .2, "sawtooth", .04); },
+    bolha: () => [420, 620, 900].forEach((f, i) => nota(f, i * .07, .09, "sine", .06)),
+    mergulho: () => { sopro(.9, 1800, 160, .2); [300, 420, 560, 760].forEach((f, i) => nota(f, .5 + i * .09, .1, "sine", .05)); },
+    bau: () => { nota(196, 0, .12, "square", .05); [784, 988, 1175].forEach((f, i) => nota(f, .14 + i * .08, .2, "triangle", .09)); },
     tique: () => nota(1200, 0, .03, "square", .03)
   };
   return {

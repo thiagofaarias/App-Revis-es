@@ -15,6 +15,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 FONTE = None
 RESPOSTAS = []      # objetos escondidos na versão "maquete em branco"
 PISTAS = {}         # nome da pista -> ponto 3D (vira coordenada 2D no jogo)
+VIVOS = {}          # nome -> eixo (empty) de um conjunto que se mexe no 3D ao vivo
 _MATS = {}
 
 SINAL = dict(no="#e5383b", yes="#2fb344", cond="#f7a917", ree="#3d7be0")
@@ -52,7 +53,7 @@ def mat(cor, rug=.5, metal=0., emis=0., alfa=1., coat=.15):
 def limpa():
     global FONTE
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    _MATS.clear(); RESPOSTAS.clear(); PISTAS.clear()
+    _MATS.clear(); RESPOSTAS.clear(); PISTAS.clear(); VIVOS.clear()
     FONTE = bpy.data.fonts.load(os.path.join(AQUI, "Fredoka-Bold.ttf"))
 
 
@@ -157,6 +158,24 @@ class novos:
         return grupo(self.objs, *a, **k)
 
 
+def vivo(nome, alvo, pivo=None):
+    """Marca um grupo (ou uma lista de peças, com o ponto de giro) para se mexer no 3D ao vivo."""
+    if not isinstance(alvo, bpy.types.Object):
+        e = bpy.data.objects.new("v", None); bpy.context.collection.objects.link(e)
+        e.location = pivo
+        for o in alvo:
+            if o.parent is None:
+                o.parent = e; o.location = Vector(o.location) - Vector(pivo)
+        alvo = e
+    VIVOS[nome] = alvo
+    return alvo
+
+
+def ao_vento(objs, base, alt, forca=1.):
+    for o in objs:
+        o["vento"] = [float(base), float(alt), float(forca)]
+
+
 def pista(nome, x, y, z):
     PISTAS[nome] = Vector((x, y, z))
 
@@ -215,43 +234,53 @@ CH = .5
 
 # ------------------------------------------------------------------ natureza
 def arvore(x, y, e=1., cor="#3fa34d", z=CH):
-    cil(x, y, z, .09 * e, .6 * e, "#8a5a35", r2=.06 * e, rug=.8)
-    for dx, dy, dz, r in ((0, 0, .95, .42), (.22, -.08, .75, .3), (-.24, .02, .78, .3), (.02, .12, 1.22, .28)):
-        bola(x + dx * e, y + dy * e, z + dz * e, r * e, cor, sub=3, rug=.75, coat=0)
+    with novos() as _n:
+        cil(x, y, z, .09 * e, .6 * e, "#8a5a35", r2=.06 * e, rug=.8)
+        for dx, dy, dz, r in ((0, 0, .95, .42), (.22, -.08, .75, .3), (-.24, .02, .78, .3), (.02, .12, 1.22, .28)):
+            bola(x + dx * e, y + dy * e, z + dz * e, r * e, cor, sub=3, rug=.75, coat=0)
+    ao_vento(_n.objs, z, 1.5 * e, 1.)
 
 
 def pinheiro(x, y, e=1., cor="#2f8f5b", z=CH):
-    cil(x, y, z, .08 * e, .4 * e, "#7b4f2e")
-    for i, (r, h) in enumerate(((.5, .7), (.4, .6), (.28, .55))):
-        cil(x, y, z + (.3 + i * .4) * e, r * e, h * e, cor, r2=.02, v=24, rug=.75, coat=0)
+    with novos() as _n:
+        cil(x, y, z, .08 * e, .4 * e, "#7b4f2e")
+        for i, (r, h) in enumerate(((.5, .7), (.4, .6), (.28, .55))):
+            cil(x, y, z + (.3 + i * .4) * e, r * e, h * e, cor, r2=.02, v=24, rug=.75, coat=0)
+    ao_vento(_n.objs, z, 1.7 * e, .7)
 
 
 def palmeira(x, y, e=1., z=.28, giro=0):
-    p = None
-    for i in range(7):
-        cil(x + .035 * i * i * .35 * e, y, z + i * .24 * e, (.1 - i * .006) * e, .27 * e, "#b07b48", r2=(.08 - i * .006) * e, v=16, bev=.01, rug=.8)
-    tx, tz = x + .035 * 36 * .35 * e, z + 7 * .24 * e
-    for k in range(8):
-        a = math.radians(k * 45 + giro)
-        pts = [(0, -.02), (.3, -.14), (.7, -.13), (1.05, 0), (.7, .13), (.3, .14), (0, .02)]
-        f = placa([(p[0] * e, p[1] * e) for p in pts], tx, y, tz, .03, "#36a35a", rot=(0, 24, 0), bev=.01, rug=.7)
-        f.rotation_euler = (0, math.radians(26), a)
-    for k in range(3):
-        a = k * 2.1
-        bola(tx + .1 * e * math.cos(a), y + .1 * e * math.sin(a), tz - .08 * e, .08 * e, "#7a4a22", sub=2)
+    with novos() as _n:
+        p = None
+        for i in range(7):
+            cil(x + .035 * i * i * .35 * e, y, z + i * .24 * e, (.1 - i * .006) * e, .27 * e, "#b07b48", r2=(.08 - i * .006) * e, v=16, bev=.01, rug=.8)
+        tx, tz = x + .035 * 36 * .35 * e, z + 7 * .24 * e
+        for k in range(8):
+            a = math.radians(k * 45 + giro)
+            pts = [(0, -.02), (.3, -.14), (.7, -.13), (1.05, 0), (.7, .13), (.3, .14), (0, .02)]
+            f = placa([(p[0] * e, p[1] * e) for p in pts], tx, y, tz, .03, "#36a35a", rot=(0, 24, 0), bev=.01, rug=.7)
+            f.rotation_euler = (0, math.radians(26), a)
+        for k in range(3):
+            a = k * 2.1
+            bola(tx + .1 * e * math.cos(a), y + .1 * e * math.sin(a), tz - .08 * e, .08 * e, "#7a4a22", sub=2)
+    ao_vento(_n.objs, z, 2.2 * e, 1.3)
 
 
 def arbusto(x, y, e=1., cor="#57b85a", z=CH):
-    for dx, r in ((-.16, .18), (.02, .24), (.2, .17)):
-        bola(x + dx * e, y, z + r * .7 * e, r * e, cor, sub=3, rug=.8, coat=0)
+    with novos() as _n:
+        for dx, r in ((-.16, .18), (.02, .24), (.2, .17)):
+            bola(x + dx * e, y, z + r * .7 * e, r * e, cor, sub=3, rug=.8, coat=0)
+    ao_vento(_n.objs, z, .6 * e, .6)
 
 
 def flores(x, y, n=5, cor="#ff6b8b", seed=0, esp=.35):
-    r = random.Random(seed)
-    for _ in range(n):
-        a, b = x + r.uniform(-esp, esp), y + r.uniform(-esp, esp) * .7
-        cil(a, b, CH, .015, .14, "#3f9a4d", v=8, bev=0)
-        bola(a, b, CH + .17, .055, cor, sub=2)
+    with novos() as _n:
+        r = random.Random(seed)
+        for _ in range(n):
+            a, b = x + r.uniform(-esp, esp), y + r.uniform(-esp, esp) * .7
+            cil(a, b, CH, .015, .14, "#3f9a4d", v=8, bev=0)
+            bola(a, b, CH + .17, .055, cor, sub=2)
+    ao_vento(_n.objs, CH, .2, .5)
 
 
 def pedra(x, y, e=1., z=.28):
@@ -265,9 +294,11 @@ def caminho(pts, larg=.7, cor="#f3e3c0", z=CH):
 
 
 def pessoa(x, y, z=CH, corpo="#ff7a59", pele="#e0a47c", e=1., cabelo="#3b2a22"):
-    cil(x, y, z, .15 * e, .42 * e, corpo, r2=.10 * e, v=24, bev=.04)
-    bola(x, y, z + .55 * e, .145 * e, pele, sub=3)
-    bola(x, y + .02 * e, z + .60 * e, .15 * e, cabelo, sub=3, esc=(1, 1, .75))
+    with novos() as n:
+        cil(x, y, z, .15 * e, .42 * e, corpo, r2=.10 * e, v=24, bev=.04)
+        bola(x, y, z + .55 * e, .145 * e, pele, sub=3)
+        bola(x, y + .02 * e, z + .60 * e, .15 * e, cabelo, sub=3, esc=(1, 1, .75))
+    return vivo("pes%d" % sum(k.startswith("pes") for k in VIVOS), n.objs, (x, y, z))
 
 
 # ------------------------------------------------------------------ gramática
@@ -307,7 +338,7 @@ def cancela(estado, x=2.35, y=-2.1, giro=0):
         for i in range(6):
             caixa(-.1 - (i + .5) * comp / 6, 0, -.09, comp / 6, .12, .18, cor if i % 2 == 0 else "#ffffff", bev=.015)
         cil(.0, 0, 0, .17, .3, "#39424e", rot=(90, 0, 0), centro=True)
-    g = n.poe(x + .85, y - .34, CH + .74); g.rotation_euler = (0, math.radians(ang), 0)
+    g = n.poe(x + .85, y - .34, CH + .74); g.rotation_euler = (0, math.radians(ang), 0); vivo("braco", g)
     RESPOSTAS.extend(n.objs)
     # disco com o símbolo
     with novos() as s:
@@ -366,6 +397,7 @@ def bandeira(x, y, z, h, cor, larg=.8, alt=.5, listra=None):
     o.location = (x + .03, y, z + h - alt - .08)
     _fim(o, cor, bev=0)
     s = o.modifiers.new("s", "SOLIDIFY"); s.thickness = .03
+    o["pano"] = [x + .03, larg]
     if listra:
         bola(x + .03 + larg * .5, y - .06, z + h - alt / 2 - .08, alt * .27, listra, esc=(1, .2, 1), sub=3)
 
@@ -409,7 +441,11 @@ def caminhao_tanque(x, y, cor, rotz=0, z=CH, e=1.):
     return n.poe(x, y, z, rotz, e)
 
 
-def moedas(x, y, z, n, r=.2, cor="#ffc93c"):
+def moedas(x, y, z, n, r=.2, cor="#ffc93c", nome=None):
+    if nome:
+        with novos() as g:
+            t = moedas(x, y, z, n, r, cor)
+        vivo(nome, g.objs, (x, y, z)); return t
     for i in range(n):
         cil(x + .015 * math.sin(i * 2.3), y + .015 * math.cos(i * 1.7), z + i * .075, r, .07, cor, metal=.55, rug=.28, v=32, bev=.012)
     return z + n * .075

@@ -317,6 +317,30 @@ textarea,select{width:100%;border:2px solid var(--linha);border-radius:12px;back
 #aviso{position:fixed;left:50%;bottom:26px;transform:translate(-50%,90px);background:var(--ink);color:#fff;border-radius:14px;padding:12px 20px;font-weight:600;z-index:90;opacity:0;transition:.25s;pointer-events:none;width:max-content;max-width:calc(100% - 32px)}
 #aviso.on{opacity:1;transform:translate(-50%,0)}
 
+/* 3D ao vivo */
+.tela3d{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;opacity:0;transition:opacity .45s;touch-action:none;cursor:grab}
+.tela3d:active{cursor:grabbing}
+.pronta>.tela3d,.ao-vivo>.tela3d{opacity:1}
+.cena.viva{position:absolute;inset:0;width:auto;aspect-ratio:auto;transition:none;overflow:hidden}
+.cena.viva .espera{position:absolute;inset:0;margin:auto;width:min(94%,900px);height:auto;transition:opacity .4s}
+.cena.pronta .espera{opacity:0;pointer-events:none}
+.cena.viva .pontos{pointer-events:none;overflow:hidden}
+.cena.viva .ponto{left:0;top:0;pointer-events:auto}
+.b3s{position:absolute;right:12px;top:12px;display:grid;gap:8px;z-index:4}
+.b3{width:46px;height:46px;border:0;border-radius:14px;background:rgb(255 248 234/.94);color:var(--ink);display:grid;place-items:center;box-shadow:0 3px 0 rgb(4 50 58/.3)}
+.b3 svg{width:25px;fill:currentColor}
+.gira{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);margin:0;background:rgb(9 60 68/.72);color:#fff;border-radius:20px;padding:5px 14px;font-weight:600;font-size:.92rem;white-space:nowrap;pointer-events:none;transition:opacity .4s}
+.girou .gira,.perto .gira{opacity:0}
+.mar.ao-vivo{position:relative;height:calc(100dvh - 62px);padding:0;overflow:hidden}
+.ao-vivo .arq{position:absolute;inset:0;width:100%;pointer-events:none;overflow:hidden}
+.ao-vivo .ilha{left:0;top:0;pointer-events:auto;opacity:0}
+.ao-vivo .ilha .isl,.ao-vivo .barco{display:none}
+.ao-vivo .rot{position:static;transform:none}
+.ao-vivo .ilha:hover .rot{background:#fff}
+.ao-vivo .alvo:hover .rot{background:#ffd43b}
+.ao-vivo .ilha:focus-visible{outline-offset:3px;border-radius:14px}
+.voando .rot,.voando .b3s{opacity:0;transition:opacity .2s}
+
 @media(max-width:899px){
  .topo{flex-wrap:nowrap;gap:10px;padding-block:6px}
  .topo h1{font-size:1.1rem;margin-right:auto}
