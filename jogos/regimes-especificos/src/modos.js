@@ -31,7 +31,7 @@
   /* ---------- casos ---------- */
   window.casos = () => {
     const S = Estado.s;
-    Jogo.abre(topoJogo("Casos") + `<div class="final largo"><h2>Escolha um caso</h2><p>Uma história, três ou quatro decisões. A câmera mostra na ilha onde está a regra.</p><div class="pares">${D.casos.map((c, i) => `<button data-i="${i}">${ilhaCor(c.r)}<b>${esc(c.t)}</b><small>${S.caso[c.id] === undefined ? esc(D.nome(c.r)) : S.caso[c.id] === c.p.length ? "Resolvido sem erro" : `${S.caso[c.id]} de ${c.p.length} decisões certas`}</small></button>`).join("")}</div></div>`, "tfim");
+    Jogo.abre(topoJogo("Casos") + `<div class="final largo"><h2>Escolha um caso</h2><p>Uma história, três ou quatro decisões. A câmera mostra na ilha onde está a regra.</p><div class="pares ilhasgrid">${D.casos.map((c, i) => `<button data-i="${i}">${ilhaCor(c.r)}<b>${esc(c.t)}</b><small>${S.caso[c.id] === undefined ? esc(D.nome(c.r)) : S.caso[c.id] === c.p.length ? "Resolvido sem erro" : `${S.caso[c.id]} de ${c.p.length} decisões certas`}</small></button>`).join("")}</div></div>`, "tfim");
     $(".pares").onclick = e => { const b = e.target.closest("button"); if (b) jogaCaso(D.casos[+b.dataset.i].id); };
   };
   window.jogaCaso = (id, de = 0) => {

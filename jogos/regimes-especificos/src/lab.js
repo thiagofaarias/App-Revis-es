@@ -118,7 +118,7 @@
 
   window.laboratorio = () => {
     const S = Estado.s;
-    Jogo.abre(topoJogo("Laboratório") + `<div class="final largo"><h2>Que conta você quer desmontar?</h2><p>Mexa nos controles e a pilha de blocos responde. Cada bancada tem um palpite e três missões.</p><div class="pares">${LABS.map((l, i) => { const f = Math.max(0, (S.lab[l.id] || 0) - 1); return `<button data-i="${i}">${ilhaCor(l.r)}<b>${esc(l.t)}</b><small>${esc(l.s)}</small><span class="tres-m" aria-label="${f} de 3 missões">${[0, 1, 2].map(k => `<i class="${k < f ? "on" : ""}"></i>`).join("")}</span></button>`; }).join("")}</div></div>`, "tfim");
+    Jogo.abre(topoJogo("Laboratório") + `<div class="final largo"><h2>Que conta você quer desmontar?</h2><p>Mexa nos controles e a pilha de blocos responde. Cada bancada tem um palpite e três missões.</p><div class="pares ilhasgrid">${LABS.map((l, i) => { const f = Math.max(0, (S.lab[l.id] || 0) - 1); return `<button data-i="${i}">${ilhaCor(l.r)}<b>${esc(l.t)}</b><small>${esc(l.s)}</small><span class="tres-m" aria-label="${f} de 3 missões">${[0, 1, 2].map(k => `<i class="${k < f ? "on" : ""}"></i>`).join("")}</span></button>`; }).join("")}</div></div>`, "tfim");
     $(".pares").onclick = e => { const b = e.target.closest("button"); if (b) abreLab(LABS[+b.dataset.i].id); };
   };
 

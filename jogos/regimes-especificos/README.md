@@ -4,34 +4,58 @@ Jogo de estudo sobre os regimes específicos do IBS e da CBS (LC 214/2025, arts.
 
 Toda ilha repete a mesma gramática visual, no mesmo lugar: totem ao fundo à esquerda (alíquota), balança à frente à esquerda (base), cancela à frente à direita (crédito de quem compra) e a peculiaridade ao fundo à direita.
 
+As cenas rodam em 3D ao vivo (three.js com modelos feitos no Blender). Sem WebGL, ou com o 3D desligado em Progresso, tudo continua jogável com as imagens renderizadas.
+
+## Camadas do jogo
+
+| Camada | O que faz |
+|---|---|
+| Ilha | Pistas numeradas, reconstrução de memória e achados escondidos nos objetos |
+| Mergulho | 81 níveis embaixo das ilhas, um assunto e uma pergunta por nível |
+| Laboratório | 10 simuladores: os controles mudam a conta, que aparece em blocos |
+| Linha do tempo | Percentuais de 2027 a 2033, ano por ano |
+| Casos | 12 histórias com três ou quatro decisões encadeadas |
+| Treinos | Letra da lei, duelo, triagem, cancela, sim ou não, auditoria, revisão, relâmpago e prova |
+
 ## Pastas
 
 | Caminho | O que tem |
 |---|---|
-| `src/regimes.js` | Fichas, pistas e duelos |
-| `src/questoes.js` | Questões C/E e A a E, triagem e crédito |
+| `src/regimes.js`, `pistas.js` | Fichas, pistas e duelos |
+| `src/questoes.js`, `avancadas.js` | Questões C/E e A a E, triagem e crédito |
+| `src/fundo.js`, `mais.js`, `casos.js` | Mergulho, achados, cartões, lacunas, linha do tempo e casos |
+| `src/lab.js` | Simuladores e missões |
 | `src/auditoria.js` | Gerador de documentos fiscais com valores sorteados |
-| `src/estado.js` | Domínio, revisão espaçada, confusões e sincronização |
-| `src/ilha.js`, `sessao.js`, `treinos.js`, `telas.js` | Telas e modos |
-| `blender/` | Cenas 3D em Python (ilhas, mascote, ícones) e conversão para WebP |
-| `testes/` | Validação do conteúdo e robô que joga todos os modos |
+| `src/estado.js`, `nucleo.js` | Progresso, revisão espaçada, sincronização e banco de itens |
+| `src/vivo.js`, `movimentos.js`, `cenas.js`, `three.js` | Motor 3D, animações e cenas |
+| `src/ilha.js`, `fundura.js`, `modos.js`, `sessao.js`, `treinos.js`, `telas.js` | Telas e modos |
+| `blender/` | Modelos, imagens e ícones em Python; `exporta.py` gera os `assets/m-*.js` |
+| `testes/` | Conteúdo, robô que joga todos os modos, cenas 3D e sincronização |
 
 ## Comandos
 
 ```bash
-node testes/conteudo.mjs
-node empacotar.mjs
-node testes/jogar.cjs 390
+node testes/conteudo.mjs && node empacotar.mjs
 ```
+
+```bash
+node testes/jogar.cjs 390 && node testes/cena.cjs && node testes/nuvem.cjs
+```
+
+`jogar.cjs` aceita a parte (`ilhas`, `modos` ou `novos`) e `cena.cjs` aceita 1, 2 ou 3, para rodar em paralelo.
 
 `empacotar.mjs` cria `dist/site` (vários arquivos) e `dist/arquipelago-dos-regimes.html` (arquivo único, abre sem internet).
 
-Para refazer as imagens (precisa de `pip install bpy pillow`):
+Para refazer as imagens e os modelos (precisa de `pip install bpy pillow`):
 
 ```bash
 cd blender && python ilhas.py ../render --res 1500 --amostras 64 && python mascote.py ../render && python icones.py ../render-ic --res 420 && python imagens.py ../render ../render-ic
 ```
 
-## Conteúdo ainda a conferir no texto oficial
+```bash
+cd blender && python exporta.py ../assets
+```
 
-A conferência foi feita em fontes secundárias e material de estudo, porque o site do Planalto não abria no ambiente de desenvolvimento. Vale reler no texto consolidado: art. 238, parágrafo único (plano dos empregados), art. 283, parágrafo único, e art. 287 (LC 242/2026), art. 485, § 4º (transição da incorporação), art. 175, § 1º e art. 243.
+## Conteúdo
+
+Artigos 172 a 307 conferidos no texto oficial da LC 214/2025, com as redações das LCs 227/2026 e 242/2026. A alíquota de 28% e o valor de R$ 1,50 por litro usados nas contas são hipóteses de estudo, não estão na lei. O art. 285 cita o trem metropolitano entre os 100% reduzidos, enquanto o art. 157 isenta metroviário e trens urbanos: a sobreposição está anotada no nível correspondente.
