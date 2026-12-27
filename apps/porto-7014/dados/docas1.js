@@ -180,7 +180,7 @@ window.DOCAS = [
     q: ["Qual destas aparece como contribuinte sem qualquer condição?", "A cooperativa", "O templo", "A entidade de assistência social", "Inciso V: “a cooperativa”, e ponto."] },
   { t: "Cada estabelecimento por si, todos por um", p: ["filiais"],
     x: "**Autonomia**: cada estabelecimento do mesmo titular é autônomo. Escritura, documenta e apura o seu.\n**Responsabilidade**: pelo crédito tributário respondem __todos os estabelecimentos do titular__.\nO **veículo** usado no comércio ambulante ou na captura de pescado também é estabelecimento autônomo.",
-    d: ["A apuração pode ser compensada entre estabelecimentos da mesma empresa no Estado (art. 24 e 25).", "Imóvel rural em mais de um município: jurisdição daquele com a sede ou, na falta, a maior área. Em dois estados: a parte baiana é autônoma (art. 14)."],
+    d: ["Os saldos dos estabelecimentos do mesmo dono podem ser compensados dentro do Estado (art. 26).", "Imóvel rural em mais de um município baiano: vale o município da maior área. Em dois estados: a parte baiana é autônoma (art. 14)."],
     m: "Conta separada, dívida da família.", c: "“Cada filial responde só pelos seus débitos” é falso.", b: "Lei 7.014/96, arts. 14 e 6º, § 2º",
     q: ["Filial de Itabuna deixou débito de ICMS. A matriz em Salvador:", "Responde também, por ser do mesmo titular", "Não responde, porque os estabelecimentos são autônomos", "Responde só se tiver assinado o débito", "Autonomia é para apurar. Pelo crédito respondem todos."] },
   { t: "Contribuinte e responsável", p: ["crachas"],

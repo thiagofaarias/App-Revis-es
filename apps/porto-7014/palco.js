@@ -13,12 +13,12 @@ window.Palco = (() => {
   /* mira("cena", id, k) | mira("doca", id) | mira("porto") | mira("perto", id) | mira("bancada") */
   P.mira = (tipo, ...x) => { ultima = [tipo, ...x]; if (P.ok) aponta(false); };
   function aponta(ja) {
-    if (!ultima) return; const [tipo, id, k] = ultima, a = area(), o = desloca(a); P.modo = tipo; Porto.foco = null; Camera.limite = null;
-    if (tipo === "cena") { Porto.foco = [Porto.por[id], k]; Camera.limiteD = [6, 34]; Camera.minM = .06; Camera.vai({ ...Porto.vista.cena(id, k), ...o, dist: cabe(4.6, 4.1, a, 8.4, 25) }, ja); }
+    if (!ultima) return; const [tipo, id, k] = ultima, a = area(), o = desloca(a); P.fundo = a.y + a.h / 2; P.modo = tipo; Porto.foco = null; Camera.limite = null;
+    if (tipo === "cena") { Porto.foco = [Porto.por[id], k]; Camera.limiteD = [6, 34]; Camera.minM = .06; Camera.vai({ ...Porto.vista.cena(id, k), ...o, dist: cabe(6, 4.9, a, 10.2, 27) }, ja); }
     if (tipo === "doca") { Camera.limiteD = [22, 110]; Camera.minM = .16; Camera.vai({ ...Porto.vista.doca(id), ...o, dist: cabe(25, 17, a, 36, 96) }, ja); }
     if (tipo === "carga") { const d = Porto.por[id]; Camera.limiteD = [22, 110]; Camera.vai({ x: d.pos.x, y: d.pos.y + 4.6, z: d.pos.z + 2, guina: -.22, mergulho: .24, ...o, dist: cabe(22, 16, a, 34, 92), tempo: .95 }, ja); }
-    if (tipo === "bancada") { Camera.limiteD = [16, 60]; Camera.minM = .1; const n = Vida.bancada.cols ? Vida.bancada.cols.length : 3; Camera.vai({ x: 0, y: 4.1, z: 66, guina: .16, mergulho: .24, ...o, dist: cabe(Math.max(9, n * 3.4 + 2), 12.5, a, 21, 58), tempo: .8 }, ja); }
-    if (tipo === "porto") { Camera.limite = [84, 60]; Camera.limiteD = [40, 215]; Camera.minM = .3; const larga = a.w / a.h > 1.15; Camera.vai(larga ? { ...Porto.vista.geral(), ...o, y: 8, dist: cabe(152, 82, a, 128, 210) } : { ...Porto.vista.doca(id || "incid", { mergulho: .62, guina: .06 }), ...o, dist: cabe(38, 40, a, 60, 128) }, ja); if (larga) { Camera.limite = [60, 46]; } }
+    if (tipo === "bancada") { Camera.limiteD = [16, 60]; Camera.minM = .1; const n = Vida.bancada.cols ? Vida.bancada.cols.length : 3; Camera.vai({ x: 0, y: 3.5, z: 66, guina: .16, mergulho: .24, ...o, dist: cabe(Math.max(9, n * 3.4 + 2), 13.6, a, 21, 60), tempo: .8 }, ja); }
+    if (tipo === "porto") { Camera.limite = [84, 60]; Camera.limiteD = [40, 230]; Camera.minM = .3; const larga = a.w / a.h > 1.15; Camera.vai(larga ? { ...Porto.vista.geral(), ...o, y: 8, dist: cabe(158, 88, a, 128, 225) } : { ...Porto.vista.doca(id || "incid", { mergulho: .62, guina: .06 }), ...o, dist: cabe(50, 52, a, 70, 150) }, ja); if (larga) { Camera.limite = [60, 46]; } }
   }
   P.refaz = () => P.ok && aponta(false);
 
@@ -26,7 +26,7 @@ window.Palco = (() => {
   P.rotulos = l => { rots.forEach(r => r.el.remove()); rots = l; l.forEach(r => camada.append(r.el)); };
   const _o = {};
   function andaRot() {
-    if (!rots.length) return; for (const r of rots) { if (r.f) r.f(r); Motor.projeta(r.v, _o); const some = _o.z > 1 || _o.x < -90 || _o.x > Motor.w + 90 || _o.y < -40 || _o.y > Motor.h + 40; if (some !== r.some) { r.el.style.visibility = some ? "hidden" : ""; r.some = some; } if (!some) r.el.style.transform = `translate3d(${_o.x.toFixed(1)}px,${_o.y.toFixed(1)}px,0) translate(-50%,${r.anc || "-50%"})`; }
+    if (!rots.length) return; for (const r of rots) { if (r.f) r.f(r); Motor.projeta(r.v, _o); const some = _o.z > 1 || _o.x < -90 || _o.x > Motor.w + 90 || _o.y < (P.modo === "porto" ? 56 : -40) || _o.y > (P.modo === "porto" ? P.fundo - 46 : Motor.h + 40); if (some !== r.some) { r.el.style.visibility = some ? "hidden" : ""; r.some = some; } if (!some) r.el.style.transform = `translate3d(${_o.x.toFixed(1)}px,${_o.y.toFixed(1)}px,0) translate(-50%,${r.anc || "-50%"})`; }
   }
 
   /* ---- gestos ---- */

@@ -9,7 +9,7 @@
   /* ---- tela da doca ---- */
   window.telaDoca = id => {
     const d = DP[id], f = Estado.feitas(id), n = d.cenas.length, prox = proximaIdeia(id), dom = Math.round(Estado.dominio(id) * 100), perg = Banco.doca(id).filter(q => q.k.startsWith("q:")).length;
-    Palco.semGente(); Palco.mira("doca", id); if (Palco.ok) Palco.rotulos(d.cenas.map((c, k) => { const p = Porto.por[id].pecas[k], v = new T3.Vector3(); p.s.getWorldPosition(v); v.y += 3; const e = document.createElement("button"); e.className = "nrot" + (f.includes(k) ? " ok" : ""); e.style.cssText = d.tons; e.tabIndex = -1; e.setAttribute("aria-hidden", "true"); e.textContent = k + 1; e.onclick = () => vai(`aula-${id}-${k + 1}`); return { v, el: e, anc: "-100%" }; }));
+    Palco.semGente(); Palco.mira("doca", id); if (Palco.ok) Palco.rotulos(d.cenas.map((c, k) => { const p = Porto.por[id].pecas[k], v = new T3.Vector3(); p.s.getWorldPosition(v); v.y += 2.2; const e = document.createElement("button"); e.className = "nrot" + (f.includes(k) ? " ok" : ""); e.style.cssText = d.tons; e.tabIndex = -1; e.setAttribute("aria-hidden", "true"); e.textContent = k + 1; e.onclick = () => vai(`aula-${id}-${k + 1}`); return { v, el: e, anc: "-100%" }; }));
     Painel.mostra({
       tons: d.tons, classe: "doca", topo: topoDoca(d, anel(dom / 100, dom)),
       corpo: `<h2>${esc(d.nome)}</h2><p class="lema">${rico(d.frase)}</p><p class="meta">${esc(d.arts)} · ${f.length} de ${plural(n, "ideia", "ideias")}</p>
@@ -25,16 +25,15 @@
   /* ---- aula ---- */
   const passos = (d, k) => `<div class="passos" aria-hidden="true">${d.cenas.map((_, i) => `<i class="${i === k ? "eu" : Estado.feitas(d.id).includes(i) ? "ok" : ""}"></i>`).join("")}</div>`;
   const topoAula = (d, k) => `<button class="redondo" data-ir="doca-${d.id}" data-t="escape" aria-label="Voltar à doca">${ic("volta")}</button><div class="onde"><b>${esc(d.nome)}</b>${passos(d, k)}</div><span class="cont">${k + 1}/${d.cenas.length}</span>`;
-  const bases = b => esc(b).replace(/art\. (\d+)(?:º)?(-[A-Z])?/g, (m, n, l) => { const c = n + (l || ""); return /LC|CF|CTN|STF|STJ|Conv|Res/.test(b.split(m)[0].split(";").pop()) || !LEIS[c] ? m : `<a href="#art-${c}">${m}</a>`; }); window.bases = bases;
   const conta = {};                                             // quantas ideias novas nesta visita, para intercalar lembranças
   window.telaAula = (id, k) => {
     const d = DP[id], c = d.cenas[k]; if (!c) return vai("doca-" + id); Palco.rotulos([]); if (Palco.ok) Vida.semCarga(); Palco.mira("cena", id, k); Palco.capi(id, k, "aponta"); ler(false);
     function ler(volta) {
       Palco.humor("aponta"); Painel.mostra({
         tons: d.tons, classe: "aula", topo: topoAula(d, k),
-        corpo: `<h2>${esc(c.t)}</h2><div class="texto">${paras(c.x)}</div><p class="macete"><b>Para lembrar</b>${rico(c.m)}</p>${c.d && c.d.length ? `<details class="fundo"><summary>${ic("mais")}Ir mais fundo</summary><ul>${c.d.map(x => `<li>${rico(x)}</li>`).join("")}</ul><p class="alerta"><b>Na prova</b>${rico(c.c)}</p><p class="base">${bases(c.b)}</p></details>` : ""}`,
+        corpo: `<h2>${esc(c.t)}</h2><div class="texto">${paras(c.x)}</div><p class="macete"><b>Para lembrar</b>${rico(c.m)}</p>${`<details class="fundo"><summary>${ic("mais")}Ir mais fundo</summary>${c.d && c.d.length ? `<ul>${c.d.map(x => `<li>${rico(x)}</li>`).join("")}</ul>` : ""}<p class="alerta"><b>Na prova</b>${rico(c.c)}</p>${baseHTML(c.b)}<div class="tutor-aqui"></div></details>`}`,
         pe: `<button class="bt" id="tst" data-t="enter">${volta ? "Tentar de novo" : "Entendi, me testa"}</button>${"speechSynthesis" in window ? `<button class="bt cl so" id="ouvir" aria-label="Ouvir a explicação">${ic("som")}</button>` : ""}`
-      }, p => { $("#tst").onclick = () => { Som.cala(); testa(); }; if ($("#ouvir")) $("#ouvir").onclick = () => Som.fala(c.t + ". " + c.x + " Para lembrar: " + c.m, true); $("details", p) && ($("details", p).ontoggle = () => { Palco.refaz(); if (!Estado.s.fim["f" + id + k] && $("details", p).open) { Estado.s.fim["f" + id + k] = 1; Estado.s.xp += 3; Estado.grava(); } }); });
+      }, p => { $("#tst").onclick = () => { Som.cala(); testa(); }; if ($("#ouvir")) $("#ouvir").onclick = () => Som.fala(c.t + ". " + c.x + " Para lembrar: " + c.m, true); $(".fundo", p) && ($(".fundo", p).ontoggle = e => { if (e.target !== $(".fundo", p)) return; if (e.target.open) Tutor.monta($(".tutor-aqui", p), { arts: artsDe(c.b), ideia: c.t + ". " + liso(c.x), sug: ["Explica com um exemplo do dia a dia", "Compara com o que a banca confunde"] }); Palco.refaz(); if (!Estado.s.fim["f" + id + k] && $(".fundo", p).open) { Estado.s.fim["f" + id + k] = 1; Estado.s.xp += 3; Estado.grava(); } }); });
       if (!volta && Estado.s.cfg.voz) Som.fala(c.t + ". " + c.x);
     }
     function testa() {

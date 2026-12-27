@@ -88,9 +88,9 @@ window.Vida = (() => {
     B.g = new Group(); B.g.add(p.fim(Kit.material())); B.g.position.copy(B.pos); Motor.cena.add(B.g);
     const geo = new RoundedBoxGeometry(1, 1, 1, 3, .045); for (let i = 0; i < NB; i++) { const m = new Mesh(geo, new MeshStandardMaterial({ roughness: .32, metalness: .02 })); m.castShadow = m.receiveShadow = true; m.visible = false; B.g.add(m); B.blocos.push({ m, h: 0, H: 0, y: 0, Y: 0, x: 0, X: 0, c: new Color() }); }
   };
-  /* colunas = [{ nome, blocos: [{ v, cor, t }] }]; a altura é proporcional ao maior total */
-  V.mostraBlocos = cols => {
-    if (!B.g) return; const tot = Math.max(1e-6, ...cols.map(c => c.blocos.reduce((s, b) => s + Math.max(0, b.v), 0))), larg = Math.min(3, 12.5 / cols.length - .5), passo = larg + .75; let i = 0; B.rot = []; B.cols = [];
+  /* colunas = [{ nome, blocos: [{ v, cor, t }] }]; a altura é proporcional ao maior total, ou ao teto */
+  V.mostraBlocos = (cols, teto = 0) => {
+    if (!B.g) return; const tot = Math.max(1e-6, teto, ...cols.map(c => c.blocos.reduce((s, b) => s + Math.max(0, b.v), 0))), larg = Math.min(3, 12.5 / cols.length - .5), passo = larg + .75; let i = 0; B.rot = []; B.cols = [];
     cols.forEach((c, j) => { const x = (j - (cols.length - 1) / 2) * passo; let y = .1; c.blocos.forEach(b => { if (i >= NB) return; const q = B.blocos[i++], H = Math.max(0, b.v) / tot * 7.4; q.usa = H > .001; q.X = x; q.L = larg; q.H = H; q.Y = y; q.c.set(b.cor); if (!q.m.visible && q.usa) { q.x = x; q.h = 0; q.y = y; q.m.material.color.copy(q.c); } y += H + (H ? .05 : 0); B.rot.push({ q, t: b.t, v: b.v }); }); B.cols.push({ x, y, nome: c.nome, tot: c.tot }); });
     for (; i < NB; i++) { B.blocos[i].H = 0; B.blocos[i].usa = false; } B.on = true;
   };

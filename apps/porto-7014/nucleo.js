@@ -40,6 +40,29 @@ function escolhe(l, n, { mistura = false } = {}) {
 }
 const abertas = () => DOCAS.filter(d => Estado.feitas(d.id).length).map(d => d.id);
 
+/* ---- da base legal ao texto: "arts. 2º, II, “b”, e 17, III" vira a lista de caminhos dentro da lei ---- */
+const LEIS = {}; (window.LEI || []).forEach(a => { LEIS[a[0]] = a; });
+function caminhos(b) {
+  const r = []; String(b).split(";").forEach(p => { p = p.replace(/^\s*Lei 7\.014\/96,\s*/, "").trim(); if (!/^arts?\./.test(p)) return; const varios = p.startsWith("arts."); let atual = null, par = false;
+    p.replace(/^arts?\.\s*/, "").replace(/ e (\d)/g, ", $1").replace(/ (e|a) /g, ", ").split(",").map(t => t.trim()).filter(Boolean).forEach((t, i) => {
+      const m = t.match(/^(\d{1,2})(?:º)?(-[A-Z])?$/); if (m && (!i || varios && !(par && +m[1] < 10 && LEIS[atual[0]] && LEIS[atual[0]][3].some(d => d[1] === `§ ${m[1]}º${m[2] || ""}`)))) { const c = m[1] + (m[2] || ""); par = false; if (LEIS[c]) r.push(atual = [c]); else atual = [c]; return; }
+      par = /^§§/.test(t) || par && !!m; if (atual) atual.push(m ? "§ " + t : t.replace(/^§+\s*/, "§ ")); }); });
+  return r;
+}
+const nomeArt = c => { const [n, l] = c.split("-"); return "art. " + n + (+n < 10 ? "º" : "") + (l ? "-" + l : ""); }, artsDe = b => [...new Set(caminhos(b).map(c => c[0]))];
+/* pega o dispositivo citado com o que o cerca: pais, irmãos citados e até seis filhos */
+function trecho(cam) {
+  const [c, ...ps] = cam, a = LEIS[c], t = nomeArt(c), fica = [[0, t[0].toUpperCase() + t.slice(1), a[1]]], norma = x => (x || "").toLowerCase().replace(/[“”"()\s.]/g, "").replace(/ª|º/g, "").replace(/^par[aá]grafoúnico$/, "pú"); let dentro = a[3], antes = a[3], filhos = [];
+  for (const p of ps) {
+    const q = norma(p); let l = null, i = -1; for (const z of p[0] === "§" ? [a[3]] : [dentro, antes, a[3]]) { i = z.findIndex(d => norma(d[1]) === q); if (i >= 0) { l = z; break; } } if (!l) continue;
+    const n = l[i][0]; let f = i + 1; while (f < l.length && l[f][0] > n) f++; fica.push(l[i]); antes = l; dentro = filhos = l.slice(i + 1, f);
+  }
+  if (fica.length > 1) fica.push(...filhos.slice(0, 6)); return fica;
+}
+function baseHTML(b) {
+  const l = caminhos(b).slice(0, 3); return `<div class="base"><span>${esc(b)}</span>${l.length ? `<details class="nalei"><summary>Ver na lei</summary><div class="letra">${l.map(c => trecho(c).map(([n, r, t]) => `<p class="n${n}"><b>${esc(r)}</b> ${esc(t)}</p>`).join("")).join("<hr>")}</div></details>` : ""}</div>`;
+}
+
 const POSTOS = [[0, "Marujo"], [300, "Estivador"], [900, "Conferente"], [2200, "Prático"], [4500, "Capitão"], [8000, "Mestre do porto"]];
 const posto = (xp = Estado.s.xp) => { let i = 0; POSTOS.forEach((p, j) => { if (xp >= p[0]) i = j; }); return { nome: POSTOS[i][1], i, prox: POSTOS[i + 1] || null }; };
 

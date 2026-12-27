@@ -134,7 +134,7 @@ window.Motor = (() => {
   let ult = 0, id = 0, pausa = false;
   function quadro(agora) {
     id = requestAnimationFrame(quadro); if (pausa || document.hidden) { ult = agora; return; }
-    const cru = Math.min(.5, (agora - ult) / 1000); ult = agora; mede(cru); const dt = M.dt = Math.min(.05, cru); M.t += dt; M.u.uT.value = M.t;
+    const cru = Math.max(0, Math.min(.5, (agora - ult) / 1000)); ult = agora; mede(cru); const dt = M.dt = Math.min(.05, cru); M.t += dt; M.u.uT.value = M.t;
     M.passos.forEach(f => f(dt, M.t));
     M.r.shadowMap.needsUpdate = M.sombraSuja > 0 || (M.sombraViva && M.nivel > 0); if (M.sombraSuja > 0) M.sombraSuja--;
     desenha(M.outra || M.cena, M.outraCam || M.cam);
@@ -146,7 +146,7 @@ window.Motor = (() => {
   M.inicia = (canvas, { hora = "manha", qualidade = "auto" } = {}) => {
     M.r = new WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });   // lança erro se não houver WebGL 2
     M.r.shadowMap.enabled = true; M.r.shadowMap.type = PCFSoftShadowMap; M.r.shadowMap.autoUpdate = false; M.r.info.autoReset = true;
-    M.cena = new Scene(); M.cena.fog = new FogExp2("#d8eef2", .0016); M.cam = new PerspectiveCamera(32, 1, .5, 900); M.ruido = ruido();
+    M.cena = new Scene(); M.cena.fog = new FogExp2("#d8eef2", .00115); M.cam = new PerspectiveCamera(32, 1, .5, 900); M.ruido = ruido();
     M.sol = new DirectionalLight(0xffffff, 3); M.sol.shadow.bias = -.0004; M.sol.shadow.radius = 3; M.hemi = new HemisphereLight(0xffffff, 0x88aaaa, .5); M.cena.add(M.sol, M.sol.target, M.hemi);
     M.frente = new DirectionalLight("#fff6ea", .85); M.cena.add(M.frente, M.frente.target);   // luz suave que acompanha a câmera e tira os objetos da sombra
     M.CEU_GLSL = CEU_GLSL; montaCeu(); criaPos(); M.hora(hora); M.qualidade(qualidade);
