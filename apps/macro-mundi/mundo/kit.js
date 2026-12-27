@@ -5,12 +5,12 @@ window.Kit = (() => {
   const cor = c => COR[c] || c;
 
   /* ---- material único dos sólidos: atributo aM = (rugosidade, metal, luz, tipo de superfície) ---- */
-  /* tipos: 0 pintura, 1 madeira, 2 folhagem, 3 pedra e reboco, 4 metal escovado, 5 tecido, 6 grama, 7 piso da praça */
+  /* tipos: 0 pintura, 1 madeira, 2 folhagem, 3 pedra e reboco, 4 metal escovado, 5 tecido, 6 grama, 7 piso da praça, 8 janela (acende quente à noite) */
   const SUPERFICIE = `
     vec3 relevo(vec3 p,vec3 n,float h,float f){ vec3 sx=dFdx(p),sy=dFdy(p); vec3 r1=cross(sy,n),r2=cross(n,sx); float d=dot(sx,r1)*f; vec3 g=sign(d)*(dFdx(h)*r1+dFdy(h)*r2); return normalize(abs(d)*n-g); }
     float hs(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
     void superficie(inout vec3 c){
-      gRug=0.; gAlt=0.; gForca=0.; vec3 dn=abs(normalize(cross(dFdx(vL),dFdy(vL)))); vec2 uv=dn.y>.62?vL.xz:dn.x>dn.z?vL.zy:vL.xy; float px=length(fwidth(uv)), pe=smoothstep(.05,.006,px); if(pe<=0.&&vTx<6.5) return;
+      gRug=0.; gAlt=0.; gForca=0.; if(vTx>7.5) return; vec3 dn=abs(normalize(cross(dFdx(vL),dFdy(vL)))); vec2 uv=dn.y>.62?vL.xz:dn.x>dn.z?vL.zy:vL.xy; float px=length(fwidth(uv)), pe=smoothstep(.05,.006,px); if(pe<=0.&&vTx<6.5) return;
       vec4 a=texture2D(uRuido,uv*.31), b=texture2D(uRuido,uv*1.9);
       if(vTx<.5){ gRug=(b.r-.5)*.22*pe; c*=1.+(a.g-.5)*.10*pe; gAlt=b.g; gForca=.0012*pe; }
       else if(vTx<1.5){ float w=texture2D(uRuido,vec2(uv.x*.9,uv.y*.10)).r, f=texture2D(uRuido,vec2(uv.x*7.,uv.y*.35)).g; float an=sin((uv.x*13.+w*16.)); c*=mix(1.,(.80+.40*w)*(.90+.10*an)*(.84+.32*f),pe); gRug=(f-.5)*.3*pe; gAlt=f+an*.2; gForca=.006*pe; }
@@ -40,7 +40,7 @@ ${SUPERFICIE}`)
         .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\nif(gForca>.001) normal=relevo(-vViewPosition,normal,gAlt*gForca,faceDirection);")
         .replace("#include <roughnessmap_fragment>", "float roughnessFactor=clamp(vM.x+gRug,.04,1.);").replace("#include <metalnessmap_fragment>", "float metalnessFactor=vM.y;")
         .replace("#include <emissivemap_fragment>", `
-          float corte=uVida*(uAlt+1.2)-.6-vL.y-.2*sin(vL.x*3.+vL.z*4.+uT*2.); float cris=uVida>=1.?0.:smoothstep(.12,-.12,corte); vec3 corLuz=diffuseColor.rgb;
+          float corte=uVida*(uAlt+1.2)-.6-vL.y-.2*sin(vL.x*3.+vL.z*4.+uT*2.); float cris=uVida>=1.?0.:smoothstep(.12,-.12,corte); vec3 corLuz=vTx>7.5?mix(diffuseColor.rgb,vec3(1.,.66,.30),smoothstep(.2,.8,uLamp)):diffuseColor.rgb;
           diffuseColor.rgb=mix(diffuseColor.rgb,uCristal*.34,cris); roughnessFactor=mix(roughnessFactor,.16,cris); metalnessFactor=mix(metalnessFactor,.05,cris);
           totalEmissiveRadiance+=corLuz*vM.z*(1.-cris)*(.35+uLamp);
           float fr=pow(1.-abs(dot(normalize(vViewPosition),normal)),2.4);
@@ -108,7 +108,7 @@ ${SUPERFICIE}`)
       _e.set((o.rx || 0) * Math.PI / 180, (o.ry || 0) * Math.PI / 180, (o.rz || 0) * Math.PI / 180, "YXZ"); _q.setFromEuler(_e); _m.compose(_p.set(o.x || 0, o.y || 0, o.z || 0), _q, _s.set(1, 1, 1)); if (this.base) _m.premultiply(this.base); g.applyMatrix4(_m); this.textos.push([g, "#ffffff", {}]); return this; }
     /* pessoa de verdade: guarda o lugar, e o sistema de gente a desenha ali com roupa, rosto e movimento */
     alguem(o = {}, e = 1) { _e.set(0, (o.g || 0) * Math.PI / 180, 0); _q.setFromEuler(_e); _m.compose(_p.set(o.x || 0, o.y || 0, o.z || 0), _q, _s.set(e, e, e)); if (this.base) _m.premultiply(this.base); const h = { o, m: _m.clone(), q: null }; (this.gente = this.gente || []).push(h); return h; }
-    placa(t, w, h, c, o = {}) { const { cor: ct, ...r } = o, e = h < .3 ? .1 : .14; this.cx(w, h, e, c, { b: Math.min(.05, h * .1), ...r }); const a = (o.ry || 0) * Math.PI / 180, k = e / 2 + .008, cy = (o.y || 0) + h * .53; return this.tx(t, w * .94, h * .86, { x: (o.x || 0) + Math.sin(a) * k, y: cy, z: (o.z || 0) + Math.cos(a) * k, ry: o.ry, cor: ct }); }
+    placa(t, w, h, c, o = {}) { if (this.piso && !this.base && !o.rx && (o.y || 0) < this.piso[0] && (o.y || 0) > -.02 && Math.hypot(o.x || 0, (o.z || 0) - .06) < this.piso[1]) o = { ...o, y: this.piso[0] + (Math.hypot(o.x || 0, o.z || 0) + w * .3 > this.piso[1] - .16 ? .032 : .004) }; const { cor: ct, ...r } = o, e = h < .3 ? .1 : .14; this.cx(w, h, e, c, { b: Math.min(.05, h * .1), ...r }); const a = (o.ry || 0) * Math.PI / 180, k = e / 2 + .008, cy = (o.y || 0) + h * .53; return this.tx(t, w * .94, h * .86, { x: (o.x || 0) + Math.sin(a) * k, y: cy, z: (o.z || 0) + Math.cos(a) * k, ry: o.ry, cor: ct }); }
     parte(x = 0, y = 0, z = 0) { const p = new Peca(); p.pos = [x, y, z]; this.partes.push(p); return p; }
     fim(mat, opt = {}) {
       const g = new Group(); if (this.pos) g.position.set(...this.pos);
@@ -124,7 +124,7 @@ ${SUPERFICIE}`)
     l.forEach(([g, c, o, tx = 0]) => {
       const n = g.attributes.position.count, na = g.attributes.normal.array; P.set(g.attributes.position.array, v * 3); if (U && g.attributes.uv) U.set(g.attributes.uv.array, v * 2); _c.set(c);
       const r = Math.round((o.r ?? .42) * 255), m = Math.round((o.m || 0) * 255), e = Math.round(Math.min(6, o.l || 0) / 6 * 255), R = _c.r * 65535, G = _c.g * 65535, B = _c.b * 65535;
-      for (let i = 0; i < n; i++) { const j = (v + i) * 4, q = i * 3; N[j] = na[q] * 32767; N[j + 1] = na[q + 1] * 32767; N[j + 2] = na[q + 2] * 32767; C[j] = R; C[j + 1] = G; C[j + 2] = B; C[j + 3] = 65535; if (A) { A[j] = r; A[j + 1] = m; A[j + 2] = e; A[j + 3] = tx * 20; } }
+      for (let i = 0; i < n; i++) { const j = (v + i) * 4, q = i * 3; N[j] = na[q] * 32767; N[j + 1] = na[q + 1] * 32767; N[j + 2] = na[q + 2] * 32767; C[j] = R; C[j + 1] = G; C[j + 2] = B; C[j + 3] = 65535; if (A) { A[j] = r; A[j + 1] = m; A[j + 2] = e; A[j + 3] = (o.vt ? o.vt[i] : tx) * 20; } if (o.vc) for (let w = 0; w < 3; w++) C[j + w] = o.vc[i * 3 + w] * 65535; }
       if (g.index) { const a = g.index.array; for (let i = 0; i < a.length; i++) I[k++] = a[i] + v; } else for (let i = 0; i < n; i++) I[k++] = i + v; v += n; g.dispose();
     });
     const r = new BufferGeometry(); r.setAttribute("position", new BufferAttribute(P, 3)); r.setAttribute("normal", new BufferAttribute(N, 4, true)); r.setAttribute("color", new BufferAttribute(C, 4, true)); if (U) r.setAttribute("uv", new BufferAttribute(U, 2)); if (A) r.setAttribute("aM", new BufferAttribute(A, 4, true)); r.setIndex(new BufferAttribute(I, 1)); return r;

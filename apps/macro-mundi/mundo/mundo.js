@@ -30,7 +30,7 @@ window.Mundo = (() => {
     for (let i = 0; i < n; i++) {
       const l = lista[i]; await avanca(.38 + (i + 1) / (n + 1) * .6);
       const d = { ...l, i, pos: alvo[i].pos, g: new Group(), mat: Kit.material(), pecas: [], cor: l.cor }; d.g.position.copy(d.pos); Motor.cena.add(d.g); P.docas.push(d); P.por[l.id] = d;
-      base(d, l.cenas.length); const m = new Peca(); d.anima = (window.Marcos && Marcos[l.id] ? Marcos[l.id](m, l.cor) : (m.cx(3, 5, 3, l.cor), null)) || null; d.marco = m.fim(d.mat); d.marco.position.set(0, .04, -2.2); d.g.add(d.marco);
+      base(d, l.cenas.length); const m = new Peca(); d.anima = (window.Marcos && Marcos[l.id] ? Marcos[l.id](m, l.cor) : (m.cx(3, 5, 3, l.cor), null)) || null; d.marco = m.fim(d.mat); d.marco.position.set(0, .04, -2.2); d.g.add(d.marco); if (m.mudas && window.Flora) m.mudas.forEach(([k, v, s, cor], i) => Flora.planta(k, d.pos.x + v.x, d.pos.y + .04 + v.y, d.pos.z - 2.2 + v.z, s, i * 1.7, cor, { d, v }));
       l.cenas.forEach((c, k) => {
         const a = ang(l.cenas.length, k), q = new Peca(), mat = Kit.material({ vida: 0, alt: 3 }), an = (window.Pecas && Pecas[c.p[0]] ? Pecas[c.p[0]] : q2 => { (P.faltam = P.faltam || new Set()).add(c.p[0]); q2.cx(1.4, 1.4, 1.4, l.cor); })(q, l.cor, ...c.p.slice(1)) || null; const g = q.fim(mat); const s = new Group(); s.add(g); s.position.set(S(a) * 7.9, .3, C(a) * 7.9); s.rotation.y = a; d.g.add(s); d.pecas.push({ s, g, mat, an, a, vida: 0, alvo: 0 });
       });
@@ -38,7 +38,7 @@ window.Mundo = (() => {
     if (window.Vida) Vida.cria(); Kit.limpaCache();
     Motor.passos.push((dt, t) => {
       const c = Camera.centro, dist = Camera.m.dist.x, perto = dist < 62, longe = Mapa.suave(95, 460, dist); P.docas.forEach(d => { const q = Math.hypot(d.pos.x - c.x, d.pos.z - c.z);
-        d.g.visible = !(perto && q > 230); const e = .92 + longe * (d.escala || 2.7); d.marco.scale.setScalar(e); d.marco.position.z = -2.2 * (1 - longe); d.marco.position.y = .04;
+        d.g.visible = !(perto && q > 230); Flora.porte = longe; const e = .92 + longe * (d.escala || 2.7); d.marco.scale.setScalar(e); d.marco.position.z = -2.2 * (1 - longe); d.marco.position.y = .04;
         if (d.anima && !Motor.calmo && (q < 50 || (Motor.t * 60 | 0) % 2 === d.i % 2)) d.anima(t); const some = q > 46 && perto || dist > 230; d.pecas.forEach((p, k) => { p.s.visible = !some; if (p.vida !== p.alvo) { p.vida += Math.sign(p.alvo - p.vida) * Math.min(Math.abs(p.alvo - p.vida), dt * .75); p.mat.u.uVida.value = p.vida; }
         const f = P.foco && P.foco[0] === d && P.foco[1] === k; p.f = MathUtils.damp(p.f || 0, f ? 1 : 0, 5, dt); if (q < 26 && !some && !Motor.calmo) { p.g.rotation.y = S(t * .7 + k) * .16 * (.3 + p.f); p.g.position.y = p.f * (.16 + S(t * 1.5) * .06); if (p.an) p.an(t, p.f); } p.g.scale.setScalar(1 + p.f * .14); p.mat.u.uAceso.value = p.f * .35; }); });
       Motor.sombraViva = perto || (Motor.t * 60 | 0) % 6 === 0;
