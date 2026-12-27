@@ -1,19 +1,56 @@
 """Peças que não pertencem a uma ilha: Capi, barco, bichos, nuvens, baús e o recife do mergulho."""
 from pecas import *
 from pecas import _blob
-from mascote import capi
-from icones import barco as _barco
+from detalhes import *
+from veiculos import carro
 
 PASSO, NIVEIS = 3.6, 8                     # o jogo usa os mesmos números (ver mergulho em cenas.js)
 raio = lambda k: 4.5 - .27 * k
 
 
+def casco(cor1, cor2, cor3):
+    """casco em cavernas: cada seção é um U, da quilha às bordas"""
+    sec = [(-1.95, .62, .42, .98), (-1.7, .70, .08, .92), (-1.0, .78, -.16, .84), (0, .80, -.20, .82), (.9, .72, -.14, .88), (1.5, .50, .06, 1.0), (1.95, .24, .40, 1.16), (2.2, .03, .80, 1.30)]
+    def U(x, w, k, g, t): a = t * math.pi / 2; return (x, w * math.sin(a) ** .72, k + (g - k) * (1 - math.cos(a)) ** 1.05)
+    for t0, t1, c, ex in ((0, .62, cor1, 0), (.62, .72, cor3, .012), (.72, 1, cor2, 0)):
+        for s in (-1, 1):
+            n = 7; vs, fs = [], []
+            for x, w, k, g in sec:
+                for i in range(n): q = U(x, w + ex, k, g, t0 + (t1 - t0) * i / (n - 1)); vs.append((q[0], q[1] * s, q[2]))
+            for j in range(len(sec) - 1):
+                for i in range(n - 1): f = (j * n + i, (j + 1) * n + i, (j + 1) * n + i + 1, j * n + i + 1); fs.append(f if s < 0 else f[::-1])
+            me = bpy.data.meshes.new("ca"); me.from_pydata(vs, [], fs); me.update(); o = bpy.data.objects.new("ca", me); bpy.context.collection.objects.link(o)
+            o.data.materials.append(mat(c, rug=.35, coat=.5)); m = o.modifiers.new("s", "SOLIDIFY"); m.thickness = .05
+            for f in me.polygons: f.use_smooth = True
+    x, w, k, g = sec[0]; placa([(U(x, w, k, g, i / 8)[1], U(x, w, k, g, i / 8)[2]) for i in range(9)] + [(-U(x, w, k, g, i / 8)[1], U(x, w, k, g, i / 8)[2]) for i in range(8, 0, -1)], x + .02, 0, 0, .06, cor2, rot=(90, 0, 90), bev=.01)
+    for s in (-1, 1):
+        for (x0, w0, _, g0), (x1, w1, _, g1) in zip(sec, sec[1:]): L = math.dist((x0, w0, g0), (x1, w1, g1)); caixa((x0 + x1) / 2, s * (w0 + w1) / 2, (g0 + g1) / 2 - .02, L * 1.04, .09, .05, "#a8703f", rot=(0, -math.degrees(math.asin((g1 - g0) / L)), s * math.degrees(math.atan2(w1 - w0, x1 - x0))), bev=.015, rug=.6)
+
+
 def barco():
-    _barco()
-
-
-def mergulhador():
-    capi("mergulho")
+    casco("#e8483a", "#ffffff", "#ffd43b")
+    for i in range(9): y = -.6 + i * .15; L = 3.1 - abs(y) * 1.5; caixa(-.25, y, .10, L, .14, .05, ["#c98f55", "#bd8449", "#d49c64"][i % 3], bev=.008, rug=.8)
+    for x in (-1.15, 1.05): caixa(x, 0, .42, .34, 1.4 if x < 0 else 1.05, .06, "#a8703f", bev=.015, rug=.7)
+    cil(-.55, 0, .12, .065, 3.1, "#8a5a35", r2=.045, rug=.7); bola(-.55, 0, 3.24, .075, "#ffd43b", sub=3, metal=.4); cil(.10, -.02, 1.12, .035, 1.5, "#8a5a35", rot=(0, 90, 0), centro=True, rug=.7)
+    # vela estufada
+    def vela(pts0, pts1, cor, nome=None, n=9, m=7, dy=0):
+        vs, fs = [], []
+        for i in range(n + 1):
+            v = i / n; a = Vector(pts0[0]).lerp(Vector(pts0[1]), v); b = Vector(pts1[0]).lerp(Vector(pts1[1]), v)
+            for j in range(m + 1): u = j / m; q = a.lerp(b, u); q.y += -.30 * math.sin(u * math.pi) ** .8 * math.sin(min(1, v * 1.25 + .1) * math.pi) + dy; vs.append(tuple(q))
+        for i in range(n):
+            for j in range(m): k = i * (m + 1) + j; fs.append((k, k + 1, k + m + 2, k + m + 1))
+        me = bpy.data.meshes.new("ve"); me.from_pydata(vs, [], fs); me.update(); o = bpy.data.objects.new("ve", me); bpy.context.collection.objects.link(o); o.data.materials.append(mat(cor, rug=.9, coat=0)); [setattr(f, "use_smooth", True) for f in me.polygons]; q = o.modifiers.new("s", "SOLIDIFY"); q.thickness = .02; return o
+    with novos() as v:
+        vela(((-.48, 0, 1.2), (-.50, 0, 3.05)), ((.82, 0, 1.18), (-.46, 0, 3.04)), "#fff6de"); vela(((-.485, 0, 1.75), (-.492, 0, 2.15)), ((.45, 0, 1.75), (.17, 0, 2.15)), "#e8483a", dy=-.012, n=4)
+    vivo("vela", v.objs, (-.55, 0, 1.1)); ao_vento(v.objs, 1.1, 2.2, .5)
+    for a, b in (((-.55, 0, 3.15), (2.1, 0, 1.25)), ((-.55, 0, 3.15), (-1.9, 0, .98))): d = Vector(b) - Vector(a); c = (Vector(a) + Vector(b)) / 2; o = cil(c.x, c.y, c.z, .011, d.length, "#e9e2cf", centro=True, v=6, bev=0); o.rotation_euler = d.to_track_quat("Z", "Y").to_euler()
+    with novos() as f: caixa(-.67, 0, 3.0, .28, .015, .17, "#2f9e44", bev=0)
+    ao_vento(f.objs, 2.5, .6, 1.)
+    boia_salva(-.1, -.835, .60, .17); caixa(-1.5, .28, .14, .42, .38, .34, "#b0713d", bev=.03, rug=.8); caixa(-1.5, .28, .29, .44, .40, .045, "#8a5a35", bev=.01, rug=.8); anel(-1.45, -.3, .19, .14, .035, "#e9dcb8", rug=.9); anel(-1.45, -.3, .24, .11, .035, "#e9dcb8", rug=.9)
+    with novos() as l: caixa(-2.05, 0, -.05, .1, .05, .95, "#8a5a35", bev=.02); cil(-1.75, 0, .95, .028, .7, "#8a5a35", rot=(0, 84, 0), centro=True, v=10, bev=0)
+    vivo("leme", l.objs, (-2.03, 0, .5))
+    with novos() as l: cil(2.02, 0, 1.28, .02, .3, "#39424e", v=8, bev=0); cil(2.02, 0, 1.5, .06, .13, "#fff3c4", v=14, bev=0, emis=1.6); cil(2.02, 0, 1.63, .075, .05, "#39424e", r2=.02, v=14, bev=0); cil(2.02, 0, 1.47, .07, .03, "#39424e", v=14, bev=0)
 
 
 def peixe(nome, c1, c2, x=0):
@@ -49,8 +86,7 @@ def fauna():
     with novos() as n:
         for x, y, z, r in ((-1.2, 0, 0, .7), (-.3, .1, .25, 1.0), (.75, -.05, .1, .82), (1.5, 0, -.05, .5), (.2, -.4, -.1, .7)): bola(x, y, z, r, "#ffffff", esc=(1, .9, .72), rug=1, coat=0)
     vivo("nuvem", n.poe(0, 18, 0))
-    with novos() as c: carro(0, 0, "#7048e8", 0, 0, 1.0)
-    vivo("comprador", c.poe(6, 4, 0))
+    carro("comprador", 6, 4, "#7048e8", 0, 0, .95)
     with novos() as b:                    # baú da camada funda
         caixa(0, 0, 0, 1.3, .85, .55, "#9a5b2e", bev=.05)
         for x in (-.5, .5): caixa(x, 0, -.01, .12, .9, .58, "#ffc93c", metal=.5, rug=.3, bev=.02)
@@ -95,4 +131,4 @@ def recife():
             else: bola(x, y, z + .06, .24, "#8c96a3", esc=(1.2, 1, .7), rug=.95, coat=0, sub=2)
 
 
-COMUM = dict(barco=barco, mergulhador=mergulhador, fauna=fauna, recife=recife)
+COMUM = dict(barco=barco, fauna=fauna, recife=recife)

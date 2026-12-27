@@ -389,6 +389,14 @@ textarea,select{width:100%;border:2px solid var(--linha);border-radius:12px;back
 .arca:not(.aberta){filter:saturate(.75) brightness(.92)}
 
 /* achados */
+.balao{position:absolute;left:0;top:0;z-index:5;width:max-content;max-width:min(270px,64vw);background:#fff;color:var(--ink);border-radius:18px;padding:10px 15px 11px;box-shadow:0 5px 0 rgb(4 50 58/.22),0 10px 26px rgb(4 50 58/.24);line-height:1.34;pointer-events:none;--p:0px}
+.balao[hidden]{display:none}
+.balao::after{content:"";position:absolute;left:calc(50% + var(--p));bottom:-10px;width:22px;height:22px;margin-left:-11px;background:#fff;border-radius:0 0 7px 0;transform:rotate(45deg) skew(8deg,8deg);z-index:-1}
+.balao.on b{animation:sobe .22s ease-out}
+.balao b{font:600 1.02rem/1.15 Fredoka,sans-serif;color:var(--c);margin-right:.4em}
+.balao small{color:var(--ink2);font-weight:600;font-size:.8rem}
+.balao p{margin:.22em 0 0;font-size:.98rem}
+.balao cite{display:block;margin-top:.2em;font-size:.8rem}
 .ach-n{position:absolute;left:12px;top:12px;z-index:4;border:0;border-radius:14px;min-height:46px;padding:0 15px;font-weight:700;background:rgb(255 248 234/.94);box-shadow:0 3px 0 rgb(4 50 58/.3)}
 .ach-n.pisca{animation:pisca .5s 2}
 @keyframes pisca{50%{background:#ffd43b;transform:scale(1.09)}}

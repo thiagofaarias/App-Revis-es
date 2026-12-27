@@ -99,7 +99,7 @@ def exporta(id, cena):
         while p is not None and p.name not in nos: p = p.parent
         return p.name if p is not None else ""
     resp = {o.name for o in pecas.RESPOSTAS}
-    grupos = {}; bv, bt = [], []
+    grupos = {}; bv, bt, verde = [], [], []
     contorno = None
     for o in list(bpy.data.objects):
         if o.type not in ("MESH", "FONT") or o.get("agua"): continue
@@ -132,7 +132,7 @@ def exporta(id, cena):
                 ids.append(mapa[ch])
             if espelha: ids.reverse()
             g["i"].extend(ids)
-            if alfa >= 1: bt.append(tuple(base + v for v in t.vertices))
+            if alfa >= 1: bt.append(tuple(base + v for v in t.vertices)); verde.append(bool(o.get('grama')) and nt.z > .8)
         g["q"] += len(mapa); bpy.data.meshes.remove(me)
     # sombra de contato: raios em volta da normal, no conjunto inteiro
     bvh = BVHTree.FromPolygons(bv, bt); nr = 20 if LEVE else 28; alc = 1.5
@@ -154,8 +154,17 @@ def exporta(id, cena):
             ao.append(cache[ch])
         g["ao"] = ao
     # saída
-    H = dict(n=[], pistas={k: [round(v.x, 3), round(v.z, 3), round(-v.y, 3)] for k, v in pecas.PISTAS.items()}, contorno=contorno)
+    H = dict(n=[], pistas={k: [round(v.x, 3), round(v.z, 3), round(-v.y, 3)] for k, v in pecas.PISTAS.items()}, contorno=contorno, rotas={k: [[round(x, 3), round(-y, 3)] for x, y in r] for k, r in pecas.ROTAS.items()})
     corpo = []; tv = tt = 0
+    if contorno and not LEVE:                        # chão por onde se anda (altura) e onde nasce grama
+        n, pa = 74, .15; alt = np.zeros((n, n), np.uint8); gr = np.zeros((n, n), np.uint8)
+        for i in range(n):
+            for j in range(n):
+                x, z = (i - (n - 1) / 2) * pa, (j - (n - 1) / 2) * pa; h = bvh.ray_cast(Vector((x, -z, .97)), Vector((0, 0, -1)), 2)
+                if h[0] is not None and h[0].z > -.05:
+                    alt[j, i] = max(0, min(255, round(h[0].z * 200)))
+                    if verde[h[2]]: q = bvh.ray_cast(Vector((x, -z, 9)), Vector((0, 0, -1)), 9.5); gr[j, i] = 255 if q[0] is not None and q[0].z - h[0].z < .02 else 120
+        H["chao"] = dict(n=n, p=pa)
     mats = {k: d["e"].matrix_world.copy() for k, d in nos.items()}; mats[""] = Matrix.Identity(4)
     ordem = sorted(nos, key=lambda k: sum(1 for _ in iter_pais(nos[k]["e"])))
     usados = {k[0] for k in grupos}
@@ -184,6 +193,7 @@ def exporta(id, cena):
             for s in (0, 8, 16): corpo.append((d >> s & 255).astype(np.uint8).tobytes())
             H["n"][-1]["g"].append(dict(v=len(P), i=len(I), o=[round(float(x), 5) for x in lo], e=round(esc, 6), vidro=int(vidro)))
             tv += len(P); tt += len(I) // 3
+    if "chao" in H: corpo += [alt.tobytes(), gr.tobytes()]
     h = json.dumps(H, separators=(",", ":")).encode()
     z = gzip.compress(len(h).to_bytes(4, "little") + h + b"".join(corpo), 9)
     print("OK", id, "vértices", tv, "triângulos", tt, "KB", round(len(z) / 1024 * 4 / 3), flush=True)

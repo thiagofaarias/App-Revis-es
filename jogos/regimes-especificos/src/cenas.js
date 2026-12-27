@@ -2,7 +2,7 @@
 (() => {
   const { T, V, lim, mix, suave, modelo, arma, tinta, mar, praia, ambiente, orbita, entra, acerta, naTela, cabe, geral } = Vivo, PI = Math.PI;
   const ANG0 = { no: 0, yes: 68, cond: 30, ree: 30 }, hora = () => Estado.s.cfg.hora || "dia";
-  const visivel = () => Vivo.apto();
+  const visivel = () => Vivo.apto(), SEGUE = { transp: { aereo: "aviao", pega: "barca" } }, FOCO = { saude: { fun: "carroF" }, transp: { onibus: "onibus", trem: "trem" } };
 
   /* pedacinhos de papel (ou bolhas) que voam e caem */
   function confete(s, n = 110, bolha = false) {
@@ -17,17 +17,33 @@
   const botoesHora = `<button class="b3" data-hora aria-label="Mudar a hora do dia">${'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.6"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>'}</button>`;
   const viraHora = A => { const h = { dia: "tarde", tarde: "noite", noite: "dia" }[hora()]; Estado.s.cfg.hora = h; Estado.grava("ajuste"); Som.toca("toque"); return h; };
 
+  /* ---------- grama de verdade: tufos instanciados onde o modelo diz que o chão é verde e está livre ---------- */
+  function capim(H, raiz, mat, nivel) {
+    const c = H.chao; if (!c || nivel < 2) return null; let r = 0, g = 0, b = 0, q = 0;
+    raiz.nos.chao.children.forEach(m => { const G = m.geometry; if (!G) return; const p = G.attributes.position, n = G.attributes.normal, k = G.attributes.cor; for (let i = 0; i < p.count; i += 2) if (p.getY(i) > .47 && p.getY(i) < .53 && n.getY(i) > .95) { const x = k.getX(i), y = k.getY(i), z = k.getZ(i); if (y > x * 1.12 && y > z * 1.4 && Math.hypot(p.getX(i), p.getZ(i)) > 1.5) { r += x; g += y; b += z; q++; } } }); if (!q) return null; r /= q; g /= q; b /= q;
+    const pos = [], nor = [], cor = [], mt = [], idx = [], L = nivel > 2 ? 6 : 4; for (let l = 0; l < L; l++) { const a = l * 2.4, d = .012 + l * .005, h = .055 + (l * 7 % 5) * .010, w = .0085, x = Math.cos(a) * d, z = Math.sin(a) * d, tx = Math.cos(a + 1.57), tz = Math.sin(a + 1.57), lx = Math.cos(a) * h * .45, lz = Math.sin(a) * h * .45, o = pos.length / 3; for (const [u, e] of [[0, 1], [0, -1], [.55, .8], [.55, -.8], [1, 0]]) { pos.push(x + tx * w * e + lx * u * u, h * u - .004, z + tz * w * e + lz * u * u); nor.push(lx * .8, 1, lz * .8); const k = .74 + .34 * u; cor.push(Math.min(1, r * k * (.94 + .12 * u)), Math.min(1, g * k), Math.min(1, b * k * .95), .72 + .28 * Math.min(1, u * 1.6)); mt.push(.9, 0, 0, u * u * .22); } idx.push(o, o + 1, o + 2, o + 1, o + 3, o + 2, o + 2, o + 3, o + 4, o + 2, o + 1, o, o + 2, o + 3, o + 1, o + 4, o + 3, o + 2); }
+    const G = new T.BufferGeometry(), A = T.BufferAttribute; G.setAttribute("position", new A(new Float32Array(pos), 3)); G.setAttribute("normal", new A(new Float32Array(nor), 3)); G.setAttribute("cor", new A(new Uint8Array(cor.map(x => x * 255)), 4, true)); G.setAttribute("mt", new A(new Uint8Array(mt.map(x => x * 255)), 4, true)); G.setIndex(idx);
+    const N = c.n, pts = [], por = nivel > 2 ? 7 : 3; let sem = 7; const rnd = () => (sem = (sem * 16807) % 2147483647) / 2147483647; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (c.verde[j * N + i] === 255) for (let k = 0; k < por; k++) pts.push([(i - (N - 1) / 2 + rnd() - .5) * c.p, (j - (N - 1) / 2 + rnd() - .5) * c.p]);
+    const im = new T.InstancedMesh(G, mat, pts.length), o = new T.Object3D(); pts.forEach(([x, z], i) => { o.position.set(x, .5, z); o.rotation.y = rnd() * 6.28; const e = .55 + rnd() * .75; o.scale.set(e, e * (.75 + rnd() * .6), e); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }); im.receiveShadow = true; im.castShadow = false; im.frustumCulled = false; im.raycast = () => {}; return im;
+  }
+  /* borboletas: vagueiam em volta das flores e somem à noite */
+  function borboletas(s, n, cores) {
+    const w = [0, 0, .022, .055, .062, .082, .098, .062, .102, .022, .062, -.004, .078, -.032, .060, -.066, .026, -.060], g = new T.BufferGeometry(), ps = [], ix = []; for (let i = 0; i < w.length; i += 2) ps.push(w[i], 0, -w[i + 1]); for (let i = 1; i < w.length / 2 - 1; i++) ix.push(0, i, i + 1); g.setAttribute("position", new T.BufferAttribute(new Float32Array(ps), 3)); g.setIndex(ix); g.computeVertexNormals(); const L = [];
+    for (let i = 0; i < n; i++) { const m = new T.MeshLambertMaterial({ color: cores[i % cores.length], side: T.DoubleSide, emissive: cores[i % cores.length], emissiveIntensity: .25 }), b = new T.Group(), a = new T.Mesh(g, m), c = new T.Mesh(g, m), eixo = new T.Group(); c.scale.x = -1; eixo.add(a, c); b.add(eixo); b.a = a; b.c = c; b.f = i * 2.3; s.add(b); L.push(b); }
+    return t => { const dia = geral.uNoite.value < .8; L.forEach(b => { b.visible = dia; const u = t * .22 + b.f, x = Math.sin(u) * 2.4 + Math.sin(u * 2.7 + b.f) * .7, z = 2.2 + Math.cos(u * .8 + b.f) * 1.1 + Math.sin(u * 3.1) * .3, y = .95 + Math.sin(u * 5) * .16 + Math.sin(u * 1.7) * .22; b.rotation.y = Math.atan2(x - b.position.x, z - b.position.z); b.position.set(x, y, z); const k = Math.abs(Math.sin(t * 9 + b.f)) * 1.25 - .15; b.a.rotation.z = k; b.c.rotation.z = -k; }); };
+  }
+
   /* ================= a ilha de perto ================= */
   function ilha(cont, id, op = {}) {
     if (!visivel()) return null;
-    cont.innerHTML = `<div class="cena viva"><img class="espera" src="${IMG("i-" + id + (op.pronta ? "" : "-m"))}" alt=""><div class="pontos"></div><div class="b3s"><button class="b3" data-centra aria-label="Voltar à vista inicial"><svg viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 1-7.4 5M4 3.5V9h5.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>${botoesHora}</div><p class="gira">Arraste para girar. Toque nos objetos.</p></div>`;
+    cont.innerHTML = `<div class="cena viva"><img class="espera" src="${IMG("i-" + id + (op.pronta ? "" : "-m"))}" alt=""><div class="pontos"></div><div class="balao" hidden></div><div class="b3s"><button class="b3" data-centra aria-label="Voltar à vista inicial"><svg viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 1-7.4 5M4 3.5V9h5.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>${botoesHora}</div><p class="gira">Arraste para girar. Toque nos objetos e nas pessoas.</p></div>`;
     const cena = $(".cena", cont), pts = $(".pontos", cena), r = D.por[id], cor = r.cor, est = r.dna ? r.dna.cred[0] : "no";
     const cam = new T.PerspectiveCamera(26, 1, 1, 400), A = ambiente(9.5), K = orbita(cam, { az: .35, el: .6, d: 30, al: V(0, .7, 0), balanco: .13, dmin: 11, dmax: 48 });
     const mat = tinta(), vid = tinta(mat.u, true), U = mat.u, toques = {}, conf = confete(A.s); U.uBrilho.value.set("#ffd43b"); U.uTudo.value = op.pronta ? 1e3 : -5;
-    let M = null, raiz = null, carro = null, moeda = null, l = [], fila = [], np = 0, onda = -1, fimOnda = null, passa = null, C = null, D0 = 30, T0 = 0, aberta = !!op.pronta;
+    let M = null, raiz = null, carro = null, moeda = null, l = [], fila = [], np = 0, onda = -1, fimOnda = null, passa = null, C = null, D0 = 30, T0 = 0, aberta = !!op.pronta, vida = null, transito = null, voa = null, relva = null, quem = null, qt = 0; const matDe = {}, bal = $(".balao", cena), cab = V(0, 0, 0);
     A.hora(hora()); A.s.add(mar(A.U));
     const vista = () => { D0 = cabe(cam, 6.7, 4.9) * 1.02; K.dmax = D0 * 1.5; K.dmin = D0 * .34; }, inicio = ja => { vista(); K.vai({ az: .35, el: .6, d: D0, al: V(0, .7, 0) }, ja); };
-    const Pt = n => M && M.pistas[n] ? V(...M.pistas[n]) : null;
+    const Pt = (n, parado) => { if (!M || !M.pistas[n]) return null; const no = !parado && raiz && SEGUE[id] && raiz.nos[SEGUE[id][n]]; if (no) { const p = V(0, 0, 0).setFromMatrixPosition(no.matrixWorld); return n === "aereo" ? p : p.add(V(0, .7, 0)); } return V(...M.pistas[n]); };
     const api = {
       vivo: true, cont, cena, pos: n => PISTAS[id][n] ? n : undefined,
       zoom(n, z = 1.75) {
@@ -37,30 +53,34 @@
         passa = n === "cred" && est ? { s: 0 } : null;
       },
       pinta(n, rapido) {
-        if (!M) { fila.push(() => api.pinta(n, rapido)); return; } const p = Pt(n); if (!p || np >= 8) return; if (U.uP.value.some(q => q.w > 0 && q.x === p.x && q.y === p.y && q.z === p.z)) return;
+        if (!M) { fila.push(() => api.pinta(n, rapido)); return; } const p = Pt(n, true); if (!p || np >= 8) return; if (U.uP.value.some(q => q.w > 0 && q.x === p.x && q.y === p.y && q.z === p.z)) return;
         const q = U.uP.value[np++]; q.set(p.x, p.y, p.z, rapido ? 2.3 : .02); if (rapido) return; q.sobe = 0; Som.toca("pinta"); conf.solta(p, [cor, "#ffd43b", "#ffffff"], 30);
       },
       tudo(fim) { if (!M) { fila.push(() => api.tudo(fim)); return; } if (aberta) { fim && fim(); return; } onda = CALMO.matches ? 1 : 0; fimOnda = fim; },
       pontos(lista, aoTocar) { l = lista; pts.innerHTML = lista.map((x, i) => `<button class="ponto ${x.classe || ""}" data-i="${i}" aria-label="${esc(x.rotulo)}"><span>${x.txt ?? i + 1}</span></button>`).join(""); pts.onclick = e => { const b = e.target.closest(".ponto"); if (b) aoTocar(+b.dataset.i); }; poe(); },
       festa() { conf.solta(V(0, 3, 0), [cor, "#ffd43b", "#ffffff", "#e5383b", "#2fb344"], 100, 1.7); }, toca, get pronto() { return !!M; }
     };
+    /* balão de fala preso à cabeça de quem foi tocado */
+    const diz = a => { const q = a.q, r0 = D.por[id]; quem = a; qt = 6.2; const f = q.capi ? (r0.dna ? r0.dna.cred[1] : r0.lema) : q.f, b = q.capi ? (r0.dna ? r0.dna.cred[2] : "") : q.b; bal.innerHTML = `<b>${esc(q.n)}</b><small>${esc(q.p)}</small><p>${esc(f)}</p>${b ? `<cite>${esc(b)}</cite>` : ""}`; bal.hidden = false; bal.classList.remove("on"); void bal.offsetWidth; bal.classList.add("on"); vida.fala(a); Som.toca("fala"); };
+    const poeBalao = dt => { if (!quem) return; qt -= dt; if (qt <= 0) { quem = null; bal.hidden = true; return; } quem.onde("cabeca", cab); cab.y += .30 * quem.esc; const o = naTela(cab, cam, C.w, C.h), w = bal.offsetWidth / 2 + 8, h = bal.offsetHeight, x = lim(o.x, w, C.w - w), y = Math.max(h + 66, o.y - 10); bal.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`; bal.style.setProperty("--p", lim(o.x - x, -w + 26, w - 26).toFixed(0) + "px"); };
     const poe = () => { if (!M || !C) return; const b = pts.children; for (let i = 0; i < b.length; i++) { const p = Pt(typeof l[i].p === "string" ? l[i].p : null) || V(0, 1, 0); if (!api.foco) p.y += l[i].p === "aliq" ? 1.05 : .5; const o = naTela(p, cam, C.w, C.h); b[i].style.transform = `translate(${o.x.toFixed(1)}px,${o.y.toFixed(1)}px)`; b[i].hidden = o.atras; } };
-    function toca(n) { const v = raiz && raiz.nos[n]; if (!v) return; toques[n] = performance.now(); Som.toca({ caminhao: "buzina", carro: "buzina", carro0: "buzina", carro1: "buzina", onibus: "buzina", trem: "buzina", barca: "buzina", porco: "moeda", gorjeta: "moeda", roleta: "tique", cao: "toque" }[n] || (/^m\d/.test(n) ? "moeda" : "pulo")); if (n === "braco" && !passa) passa = { s: 0, uma: true }; op.aoAchar && op.aoAchar(n); }
+    function toca(n, mudo) { n = n.replace(/_(c|r\d+)$/, ""); if (/^(ator|capi)/.test(n) || !raiz) return; const v = raiz.nos[n]; toques[n] = performance.now(); if (transito) transito.pressa(n); if (mudo) return; Som.toca({ caminhao: "buzina", carro: "buzina", carro0: "buzina", carro1: "buzina", onibus: "buzina", trem: "buzina", barca: "buzina", trator: "buzina", moto: "buzina", ambul: "buzina", carroF: "buzina", carrob: "buzina", carrop: "buzina", carro2: "buzina", porco: "moeda", gorjeta: "moeda", roleta: "tique", cao: "toque" }[n] || (/^m\d/.test(n) ? "moeda" : "pulo")); if (!v && !/^(pes|roda|bola|atleta)/.test(n)) return; if (n === "braco" && !passa) passa = { s: 0, uma: true }; op.aoAchar && op.aoAchar(n); }
     C = entra(cena, {
-      s: A.s, cam, aoMudar() { vista(); if (!api.foco) K.d = D0; else K.d = Math.min(K.d, D0); }, mexer: () => K.liga(cena, { toque(e) { const h = raiz && acerta(e, cena, cam, [raiz]); if (h) { let n = h.object.no; if (/^cab/.test(n)) n = "roda"; if (n !== "chao") toca(n); else if (h.point.y < .1) Som.toca("bolha"); } }, mexeu: () => cena.classList.add("girou") }),
+      s: A.s, cam, K, lente: { ao: .42, dof: .3, foco: 30, faixa: 8 }, aoMudar() { vista(); if (!api.foco) K.d = D0; else K.d = Math.min(K.d, D0); }, mexer: () => K.liga(cena, { toque(e) { const h = raiz && acerta(e, cena, cam, vida ? [raiz, ...vida.atores.map(a => a.g)] : [raiz]); if (h) { const a = h.object.ator; if (a && a.q && !a.q.ach) return diz(a); if (a && !a.jogador) { vida.fala(a); } let n = h.object.no; if (/^cab/.test(n)) n = "roda"; if (n !== "chao") toca(n); else if (h.point.y < .1) Som.toca("bolha"); } }, mexeu: () => cena.classList.add("girou") }),
       perdeu() { op.falhou && op.falhou(); },
       quadro(t, dt) {
+        if (raiz && api.foco && SEGUE[id] && SEGUE[id][api.foco]) { const p = Pt(api.foco); K.al.copy(p).multiplyScalar(.92); }
         K.quadro(t, dt);
         if (raiz) {
           const ag = performance.now(), q = n => toques[n] ? (ag - toques[n]) / 1000 : 1e9, mv = CALMO.matches ? 0 : t; T0 = mv;
-          MOVE.M[id](raiz.nos, mv, q); MOVE.gente(raiz.nos, mv);
-          for (const n in toques) { const s = q(n); if (s < 1 && !/^(roda|roleta|dado|m\d|braco|bola$|um|litros|espelho|porta)/.test(n)) MOVE.pulo(raiz.nos[n], s); }
-          if (passa) { passa.s += dt; const x = MOVE.cancela(carro, raiz.nos.braco, est, CALMO.matches ? 2.6 : passa.s, moeda); if (passa.uma && passa.s > 5.1) passa = null; void x; }
-          else if (raiz.nos.braco) { carro.visible = moeda.visible = false; raiz.nos.braco.rotation.z = mix(raiz.nos.braco.rotation.z, 0, Math.min(1, dt * 4)); }
+          const an = CALMO.matches ? 0 : dt; MOVE.M[id](raiz.nos, mv, q); if (transito) transito.quadro(an, api.foco && FOCO[id] ? FOCO[id][api.foco] : null, vida && vida.pedestre(transito.z || .75)); if (vida) vida.quadro(an); if (voa) voa(mv); poeBalao(dt);
+          for (const n in toques) { const s = q(n); if (s < 1.4 && raiz.nos[n] && !(transito && transito.de(n)) && !/^(roda|roleta|dado|m\d|braco|bola$|um|litros|espelho|porta)/.test(n)) MOVE.pulo(raiz.nos[n], s); }
+          if (passa) { passa.s += dt; const x = MOVE.cancela(carro, raiz.nos.braco, est, CALMO.matches ? 2.6 : passa.s, moeda, an); if (vida) vida.cancela(x, est); if (passa.uma && passa.s > 5.6) passa = null; }
+          else if (raiz.nos.braco) { if (vida) vida.cancela(null); carro.b.visible = moeda.visible = false; raiz.nos.braco.rotation.z = mix(raiz.nos.braco.rotation.z, 0, Math.min(1, dt * 4)); }
           for (const p of U.uP.value) if (p.sobe !== undefined) { p.sobe = Math.min(1, p.sobe + dt / .85); p.w = CALMO.matches ? 2.3 : 2.3 * (1 - (1 - p.sobe) ** 3); if (p.sobe >= 1) delete p.sobe; }
           U.uFaixa.value = onda >= 0 ? .9 : U.uP.value.some(p => p.sobe !== undefined) ? .8 : Math.max(0, U.uFaixa.value - dt * 2);
           if (onda >= 0) { onda = Math.min(1, onda + dt / 1.5); U.uTudo.value = -1 + 9 * suave(onda); if (onda >= 1) { onda = -1; aberta = true; U.uTudo.value = 1e3; const f = fimOnda; fimOnda = null; f && f(); } }
-          conf.quadro(dt); poe();
+          conf.quadro(dt); poe(); const lz = C.lente, k = Math.min(1, dt * 3); lz.foco = cam.position.distanceTo(K.al.clone().setY(.8)); lz.dof = mix(lz.dof, api.foco ? .85 : .30, k); lz.faixa = mix(lz.faixa, api.foco ? 3.2 : 7.5, k);
         }
       }
     });
@@ -68,8 +88,13 @@
     inicio(true);
     Promise.all([modelo("m-" + id), modelo("m-fauna")]).then(([m, f]) => {
       if (!cena.isConnected) return; M = m; raiz = guarda(arma(m, mat, vid)); A.s.add(raiz, praia(m.contorno, A.U)); if (raiz.nos.braco) raiz.nos.braco.ang0 = ANG0[est];
-      const cr = arma(f, tinta(), tinta({}, true), ["comprador"]); carro = cr.nos.comprador.base; carro.visible = false; A.s.add(carro);
+      /* o que anda leva a própria tinta: a cor dele depende de onde mora, não de onde passa */
+      const mats = n => { if (matDe[n]) return matDe[n]; const v = raiz.nos[n], p = v.base.position, u = { ...U, uAnc: { value: new T.Vector4(p.x, 0, p.z, 1) } }, a = tinta(u), b = tinta(u, true); v.traverse(o => { if (o.isMesh) o.material = o.material === vid ? b : a; }); const px = { set clippingPlanes(x) { a.clippingPlanes = b.clippingPlanes = x; }, get clippingPlanes() { return a.clippingPlanes; }, set clipShadows(x) { a.clipShadows = b.clipShadows = x; } }; return matDe[n] = px; };
+      transito = MOVE.transito(id, raiz.nos, m, mats); if (transito) { transito.prepara(); const tr = transito.vs.find(v => v.tr); transito.z = tr ? tr.tr.meioZ : id === "comb" ? .56 : -.15; }
+      (m.rotas && m.rotas.luz || []).slice(0, Vivo.LUZES).forEach(([x, z], i) => U.uLuz.value[i].set(x, 1.95, z)); relva = capim(m, raiz, mat, Lente.nivel); if (relva) A.s.add(relva); voa = borboletas(A.s, Lente.nivel > 1 ? 4 : 2, [cor, "#ffd43b", "#ffffff", "#74c0fc"]);
+      const mc = tinta(), cr = arma(f, mc, tinta({}, true), n => /^comprador/.test(n)); carro = new MOVE.Veiculo(cr.nos, "comprador", 1.3); carro.b.rotation.set(0, 0, 0); carro.b.visible = false; A.s.add(cr);
       moeda = new T.Mesh(new T.CylinderGeometry(.24, .24, .07, 28), new T.MeshStandardMaterial({ color: "#ffc93c", metalness: .5, roughness: .3 })); moeda.visible = false; moeda.castShadow = true; A.s.add(moeda);
+      Vida.povoa(id, { s: A.s, raiz, H: m, mat, U, cam, matDe, conf, toca: n => toca(n, true) }).then(v => { if (Vivo.atual === C) vida = v; }).catch(e => console.warn("elenco", e));
       cena.classList.add("pronta"); fila.splice(0).forEach(x => x()); if (!api.foco) { K.vai({ az: 1.25, el: .95, d: D0 * 1.35 }, true); inicio(); }
     }).catch(e => { if (Vivo.atual !== C) return; console.warn(e); Vivo.desliga(); op.falhou && op.falhou(); });
     return api;
@@ -150,7 +175,7 @@
         if (fu) { const k = lim(-y / 26, 0, 1); cf.copy(FUNDO[0]).lerp(FUNDO[1], Math.pow(k, .8)); A.s.background.copy(cf); if (!A.s.fog) A.s.fog = new T.Fog(cf, 9, 46); A.s.fog.color.copy(cf); A.s.fog.near = 11; A.s.fog.far = 46 - 12 * k; A.ceu.color.set("#bdf3f2").lerp(cf, k * .5); A.ceu.groundColor.set("#2f7f8c"); A.ceu.intensity = 1.75 - k * .05; A.sol.intensity = 1.6 * (1 - k * .6); A.U.uFundoC.value.copy(cf); luz.intensity = 13 + 47 * k; luz.position.copy(cam.position).lerp(K.al, .35).add(V(0, 1.4, 0)); A.sol.target.position.set(0, y, 0); A.sol.position.set(-9, y + 16, 9); }
         else if (ag || A.s.fog) { A.s.fog = null; A.hora("dia"); luz.intensity = 0; ag = 0; }
         if (!pronto) return;
-        if (raiz.visible = y > -7) { MOVE.M[id](raiz.nos, mv, () => 1e9); MOVE.gente(raiz.nos, mv); }
+        if (raiz.visible = y > -7) MOVE.M[id](raiz.nos, mv, () => 1e9);
         const p = nivel >= 0 ? lugar(nivel) : V(3.6, -.2, 5.6), az = nivel >= 0 ? ang(nivel) : .3, lado = V(Math.cos(az), 0, -Math.sin(az)), al = p.clone().addScaledVector(lado, -1.75).add(V(Math.sin(az) * 1.1, nivel >= 0 ? .55 + Math.sin(mv * 1.3) * .14 : 0, Math.cos(az) * 1.1)); capi.position.lerp(al, 1 - Math.exp(-dt * 1.9)); const dist = capi.position.distanceTo(al), nada = Math.min(1, dist * .5);
         capi.rotation.set(nada * .75 + Math.sin(mv) * .05, az + .42, Math.sin(mv * .9) * .06, "YXZ"); const br = Math.sin(mv * (2 + nada * 5)); capi.nos.bracoD.rotation.z = br * .22; capi.nos.bracoE.rotation.z = -br * .22; capi.nos.peD.rotation.x = Math.sin(mv * (3 + nada * 7)) * .35; capi.nos.peE.rotation.x = -Math.sin(mv * (3 + nada * 7)) * .35;
         if (fu && Math.random() < dt * 1.6) bol.solta(capi.position.clone().add(V(.35, 1.6, .2)), ["#fff"], 3, .5);

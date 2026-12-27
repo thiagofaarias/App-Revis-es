@@ -26,6 +26,7 @@ window.Som = (() => {
     pulo: () => { nota(330, 0, .1, "sine", .1); nota(560, .07, .14, "sine", .09); },
     moeda: () => { nota(1319, 0, .07, "square", .04); nota(1760, .06, .22, "square", .035); },
     buzina: () => { nota(392, 0, .13, "sawtooth", .05); nota(494, 0, .13, "sawtooth", .04); nota(392, .19, .2, "sawtooth", .05); nota(494, .19, .2, "sawtooth", .04); },
+    fala: () => [0, 1, 2, 3, 4].forEach(i => nota(250 + Math.random() * 170, i * .085, .08, "triangle", .06)),
     bolha: () => [420, 620, 900].forEach((f, i) => nota(f, i * .07, .09, "sine", .06)),
     mergulho: () => { sopro(.9, 1800, 160, .2); [300, 420, 560, 760].forEach((f, i) => nota(f, .5 + i * .09, .1, "sine", .05)); },
     bau: () => { nota(196, 0, .12, "square", .05); [784, 988, 1175].forEach((f, i) => nota(f, .14 + i * .08, .2, "triangle", .09)); },

@@ -15,6 +15,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 FONTE = None
 RESPOSTAS = []      # objetos escondidos na versão "maquete em branco"
 PISTAS = {}         # nome da pista -> ponto 3D (vira coordenada 2D no jogo)
+ROTAS = {}          # nome do veículo -> pontos (x, y) do caminho fechado que ele percorre
 VIVOS = {}          # nome -> eixo (empty) de um conjunto que se mexe no 3D ao vivo
 _MATS = {}
 
@@ -53,7 +54,7 @@ def mat(cor, rug=.5, metal=0., emis=0., alfa=1., coat=.15):
 def limpa():
     global FONTE
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    _MATS.clear(); RESPOSTAS.clear(); PISTAS.clear(); VIVOS.clear()
+    _MATS.clear(); RESPOSTAS.clear(); PISTAS.clear(); VIVOS.clear(); ROTAS.clear()
     FONTE = bpy.data.fonts.load(os.path.join(AQUI, "Fredoka-Bold.ttf"))
 
 
@@ -225,7 +226,7 @@ def ilha(seed=1, grama="#86c85c", areia="#f8dfa6", r=5.3):
     _agua(6.95, seed)
     e = _blob(r * 1.075, -.05, .06, "#ffffff", seed, var=.075, bev=.03, rug=.6); e["espuma"] = 1
     _blob(r, -.3, .28, areia, seed, var=.05, bev=.2, rug=.85, coat=0)
-    _blob(r * .91, .1, .5, grama, seed, var=.045, bev=.14, rug=.8, coat=0)
+    _blob(r * .91, .1, .5, grama, seed, var=.045, bev=.14, rug=.8, coat=0)["grama"] = 1
     return .5   # altura do chão
 
 
@@ -233,11 +234,20 @@ CH = .5
 
 
 # ------------------------------------------------------------------ natureza
+def tom(cor, k):
+    """mesma cor, mais clara (k>0) ou mais escura"""
+    c = [int(cor[i:i + 2], 16) for i in (1, 3, 5)]; return "#" + "".join("%02x" % max(0, min(255, round(v + (255 - v) * k if k > 0 else v * (1 + k)))) for v in c)
+
+
 def arvore(x, y, e=1., cor="#3fa34d", z=CH):
+    r = random.Random(int(x * 97 + y * 31)); g = r.random() * 6
     with novos() as _n:
-        cil(x, y, z, .09 * e, .6 * e, "#8a5a35", r2=.06 * e, rug=.8)
-        for dx, dy, dz, r in ((0, 0, .95, .42), (.22, -.08, .75, .3), (-.24, .02, .78, .3), (.02, .12, 1.22, .28)):
-            bola(x + dx * e, y + dy * e, z + dz * e, r * e, cor, sub=3, rug=.75, coat=0)
+        cil(x, y, z - .02, .115 * e, .16 * e, "#7d5130", r2=.075 * e, rug=.9, v=14); cil(x, y, z + .1 * e, .078 * e, .56 * e, "#8a5a35", r2=.052 * e, rug=.9, v=14, bev=0)
+        for k in range(3): a = g + k * 2.1; cil(x + .09 * e * math.cos(a), y + .09 * e * math.sin(a), z + .62 * e, .032 * e, .32 * e, "#8a5a35", r2=.02 * e, rot=(-math.degrees(math.sin(a)) * .6, math.degrees(math.cos(a)) * .6, 0), centro=True, v=8, bev=0)
+        bola(x, y, z + .98 * e, .40 * e, cor, sub=3, rug=.85, coat=0)
+        for k in range(5): a = g + k * 1.257; bola(x + .27 * e * math.cos(a), y + .27 * e * math.sin(a), z + (.80 + .09 * (k % 2)) * e, (.225 + .04 * r.random()) * e, tom(cor, -.12 + .06 * (k % 3)), sub=3, rug=.85, coat=0)
+        for k in range(4): a = g + .5 + k * 1.571; bola(x + .17 * e * math.cos(a), y + .17 * e * math.sin(a), z + (1.19 + .06 * (k % 2)) * e, (.19 + .03 * r.random()) * e, tom(cor, .10 + .05 * (k % 2)), sub=3, rug=.85, coat=0)
+        bola(x + .02 * e, y, z + 1.36 * e, .17 * e, tom(cor, .2), sub=3, rug=.85, coat=0)
     ao_vento(_n.objs, z, 1.5 * e, 1.)
 
 
@@ -251,78 +261,95 @@ def pinheiro(x, y, e=1., cor="#2f8f5b", z=CH):
 
 def palmeira(x, y, e=1., z=.28, giro=0):
     with novos() as _n:
-        p = None
-        for i in range(7):
-            cil(x + .035 * i * i * .35 * e, y, z + i * .24 * e, (.1 - i * .006) * e, .27 * e, "#b07b48", r2=(.08 - i * .006) * e, v=16, bev=.01, rug=.8)
-        tx, tz = x + .035 * 36 * .35 * e, z + 7 * .24 * e
-        for k in range(8):
-            a = math.radians(k * 45 + giro)
-            pts = [(0, -.02), (.3, -.14), (.7, -.13), (1.05, 0), (.7, .13), (.3, .14), (0, .02)]
-            f = placa([(p[0] * e, p[1] * e) for p in pts], tx, y, tz, .03, "#36a35a", rot=(0, 24, 0), bev=.01, rug=.7)
-            f.rotation_euler = (0, math.radians(26), a)
-        for k in range(3):
-            a = k * 2.1
-            bola(tx + .1 * e * math.cos(a), y + .1 * e * math.sin(a), tz - .08 * e, .08 * e, "#7a4a22", sub=2)
+        for i in range(8):
+            q = x + .012 * i * i * e; cil(q, y, z + i * .21 * e, (.105 - i * .006) * e, .235 * e, ["#a8733f", "#9a6838"][i % 2], r2=(.083 - i * .005) * e, v=14, bev=.012 * e, rug=.9)
+        cil(x, y, z - .03, .15 * e, .1 * e, "#9a6838", r2=.1 * e, v=14, rug=.9)
+        tx, tz = x + .012 * 64 * e, z + 8 * .21 * e
+        for k in range(9):                          # folha com nervura, dobrada em três trechos e franjada
+            a = math.radians(k * 40 + giro); c, s_ = math.cos(a), math.sin(a); ca = .1 if k % 2 else -.02; vs, fs = [], []
+            perf = [(0, .0, .03), (.3, .16 + ca, .13), (.62, .14 + ca, .16), (.92, -.06 + ca, .12), (1.14, -.36 + ca, .02)]
+            for d, h, w in perf:
+                for u, q in ((-1, -.05), (0, .0), (1, -.05)): vs.append((tx + (d * c - u * w * s_) * e, y + (d * s_ + u * w * c) * e, tz + (h + q * (w > .05)) * e))
+            for i in range(4):
+                for j in (0, 1): m = i * 3 + j; fs.append((m, m + 3, m + 4, m + 1))
+            me = bpy.data.meshes.new("fo"); me.from_pydata(vs, [], fs); me.update(); o = bpy.data.objects.new("fo", me); bpy.context.collection.objects.link(o); _fim(o, ["#36a35a", "#43b567", "#2f9350"][k % 3], bev=0, rug=.75, coat=0); m = o.modifiers.new("s", "SOLIDIFY"); m.thickness = .022 * e
+        for k in range(4): a = k * 1.571 + .4; bola(tx + .1 * e * math.cos(a), y + .1 * e * math.sin(a), tz - .07 * e, .075 * e, ["#7a4a22", "#8f9c3a"][k % 2], sub=2, rug=.6)
     ao_vento(_n.objs, z, 2.2 * e, 1.3)
 
 
 def arbusto(x, y, e=1., cor="#57b85a", z=CH):
     with novos() as _n:
-        for dx, r in ((-.16, .18), (.02, .24), (.2, .17)):
-            bola(x + dx * e, y, z + r * .7 * e, r * e, cor, sub=3, rug=.8, coat=0)
+        for dx, dy, r, k in ((-.17, .02, .18, -.1), (.02, .06, .245, 0), (.2, .0, .175, -.06), (-.06, -.1, .15, .08), (.1, -.1, .14, .14)): bola(x + dx * e, y + dy * e, z + r * .72 * e, r * e, tom(cor, k), sub=3, rug=.85, coat=0)
+        for k in range(5): a = k * 2.4; bola(x + .2 * e * math.cos(a), y - .1 * e + .1 * e * math.sin(a), z + (.22 + .05 * (k % 3)) * e, .026 * e, ["#ff8787", "#ffffff"][k % 2], sub=1, rug=.7)
     ao_vento(_n.objs, z, .6 * e, .6)
 
 
 def flores(x, y, n=5, cor="#ff6b8b", seed=0, esp=.35):
     with novos() as _n:
         r = random.Random(seed)
-        for _ in range(n):
-            a, b = x + r.uniform(-esp, esp), y + r.uniform(-esp, esp) * .7
-            cil(a, b, CH, .015, .14, "#3f9a4d", v=8, bev=0)
-            bola(a, b, CH + .17, .055, cor, sub=2)
+        for i in range(n + 3):
+            a, b = x + r.uniform(-esp, esp), y + r.uniform(-esp, esp) * .7; h = r.uniform(.11, .2); g = r.random() * 6; c = cor if i % 3 else tom(cor, .45)
+            cil(a, b, CH, .010, h, "#3f9a4d", v=6, bev=0)
+            for k in range(5): q = g + k * 1.257; bola(a + .034 * math.cos(q), b + .034 * math.sin(q), CH + h + .008, .026, c, esc=(1, 1, .55), sub=1, rug=.7)
+            bola(a, b, CH + h + .016, .018, "#ffd43b", sub=1); bola(a + .04, b, CH + .045, .035, "#4caf50", esc=(1.3, .5, .35), rot=(0, -35, g * 57), sub=1, rug=.8)
     ao_vento(_n.objs, CH, .2, .5)
 
 
 def pedra(x, y, e=1., z=.28):
-    bola(x, y, z + .08 * e, .22 * e, "#b9b6ae", esc=(1, .8, .65), rot=(0, 0, x * 50), sub=2, rug=.9, coat=0)
+    for dx, dy, q, c in ((0, 0, .22, "#b9b6ae"), (.2, -.08, .13, "#a7a49c"), (-.14, -.13, .09, "#c8c5bd")): bola(x + dx * e, y + dy * e, z + q * .35 * e, q * e, c, esc=(1, .8, .68), rot=(0, 0, x * 50 + q * 300), sub=2, rug=.95, coat=0)
 
 
 def caminho(pts, larg=.7, cor="#f3e3c0", z=CH):
+    r = random.Random(int(pts[0][0] * 10 + 3))
     for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
-        d = math.hypot(x1 - x0, y1 - y0); a = math.degrees(math.atan2(y1 - y0, x1 - x0))
-        caixa((x0 + x1) / 2, (y0 + y1) / 2, z - .02, d + larg * .5, larg, .06, cor, rot=(0, 0, a), rug=.85, coat=0)
+        d = math.hypot(x1 - x0, y1 - y0); a = math.atan2(y1 - y0, x1 - x0); g = math.degrees(a); L = d + larg * .5
+        caixa((x0 + x1) / 2, (y0 + y1) / 2, z - .02, L, larg, .055, tom(cor, -.10), rot=(0, 0, g), rug=.9, coat=0)
+        n = max(1, round(L / .34)); m = max(2, round(larg / .3))                              # lajotas em fiadas desencontradas
+        for i in range(n):
+            for j in range(m):
+                u, v = -L / 2 + (i + .5) * L / n, -larg / 2 + (j + .5) * larg / m; cx, cy = (x0 + x1) / 2 + u * math.cos(a) - v * math.sin(a), (y0 + y1) / 2 + u * math.sin(a) + v * math.cos(a)
+                caixa(cx, cy, z + .018, L / n - .03, larg / m - .035, .025, tom(cor, r.uniform(-.07, .16)), rot=(0, 0, g), bev=.007, rug=.9, coat=0)
+
+
+PESSOAS = False
 
 
 def pessoa(x, y, z=CH, corpo="#ff7a59", pele="#e0a47c", e=1., cabelo="#3b2a22"):
-    with novos() as n:
-        cil(x, y, z, .15 * e, .42 * e, corpo, r2=.10 * e, v=24, bev=.04)
-        bola(x, y, z + .55 * e, .145 * e, pele, sub=3)
-        bola(x, y + .02 * e, z + .60 * e, .15 * e, cabelo, sub=3, esc=(1, 1, .75))
-    return vivo("pes%d" % sum(k.startswith("pes") for k in VIVOS), n.objs, (x, y, z))
+    """No jogo as pessoas são articuladas e entram pelo elenco (src/vida.js); aqui só servem à imagem de reserva."""
+    if not PESSOAS: return
+    cil(x, y, z, .15 * e, .42 * e, corpo, r2=.10 * e, v=24, bev=.04); bola(x, y, z + .55 * e, .145 * e, pele, sub=3); bola(x, y + .02 * e, z + .60 * e, .15 * e, cabelo, sub=3, esc=(1, 1, .75))
 
 
 # ------------------------------------------------------------------ gramática
 def totem(txt, cor, x=-3.05, y=1.75, larg=2.1, alt=1.35, tam=.78, sub=None, tamsub=.31, pe=1.0, nome="aliq"):
-    """Outdoor da ALÍQUOTA."""
+    """Outdoor da ALÍQUOTA, com passarela, refletores e sapatas."""
     for s in (-1, 1):
-        cil(x + s * larg * .32, y + .06, CH, .075, pe + .3, "#5b6470", metal=.2)
+        px = x + s * larg * .32; cil(px, y + .06, CH, .075, pe + .3, "#5b6470", metal=.2); caixa(px, y + .06, CH - .02, .3, .3, .09, "#b9c0c7", bev=.02, rug=.9)
+        for k in range(4): cil(px + .1 * (1 if k % 2 else -1), y + .06 + .1 * (1 if k > 1 else -1), CH + .06, .014, .03, "#5b6470", v=6, bev=0)
+        caixa(px, y + .16, CH + pe - .28, .05, .3, .05, "#5b6470", rot=(0, 0, 0), bev=.01)
+    caixa(x, y - .16, CH + pe - .1, larg + .1, .2, .035, "#8a949e", bev=.008, metal=.3)
     caixa(x, y + .05, CH + pe, larg + .16, .16, alt + .16, "#ffffff", bev=.07)
-    caixa(x, y - .03, CH + pe + .08, larg, .12, alt, cor, bev=.05)
+    caixa(x, y - .03, CH + pe + .08, larg, .12, alt, cor, bev=.05); caixa(x, y - .085, CH + pe + .13, larg - .1, .02, alt - .1, tom(cor, .1), bev=.03)
+    for s in (-1, 0, 1):
+        lx = x + s * larg * .33; cil(lx, y - .15, CH + pe + alt + .19, .012, .26, "#39424e", rot=(62, 0, 0), centro=True, v=8, bev=0); caixa(lx, y - .28, CH + pe + alt + .2, .17, .09, .05, "#39424e", rot=(-26, 0, 0), bev=.012); caixa(lx, y - .285, CH + pe + alt + .188, .13, .06, .02, "#fff3c4", rot=(-26, 0, 0), bev=0, emis=1.)
     zc = CH + pe + .08 + alt / 2
     if sub:
-        texto(txt, x, y - .105, zc + .17, tam, "#ffffff")
-        texto(sub, x, y - .105, zc - alt * .30, tamsub, "#ffffff")
+        texto(txt, x, y - .115, zc + .17, tam, "#ffffff")
+        texto(sub, x, y - .115, zc - alt * .30, tamsub, "#ffffff")
     else:
-        texto(txt, x, y - .105, zc, tam, "#ffffff")
+        texto(txt, x, y - .115, zc, tam, "#ffffff")
     pista(nome, x, y - .1, zc)
 
 
 def balanca(x=-2.75, y=-2.0):
     """Balança da BASE; devolve a altura do prato, onde entra o objeto da ilha."""
-    caixa(x, y, CH, 1.5, 1.05, .16, "#39424e")
-    caixa(x, y, CH + .16, 1.3, .9, .1, "#cfd6dd", metal=.4, rug=.3)
+    for sx in (-1, 1):
+        for sy in (-1, 1): cil(x + .62 * sx, y + .4 * sy, CH - .02, .09, .06, "#23272c", v=18, bev=.012)
+    caixa(x, y, CH + .015, 1.5, 1.05, .145, "#39424e", bev=.06); caixa(x, y, CH + .062, 1.515, 1.065, .03, "#ffd43b", bev=.008)
+    caixa(x, y, CH + .16, 1.3, .9, .1, "#cfd6dd", metal=.4, rug=.3); caixa(x, y, CH + .252, 1.2, .8, .012, "#e6ebef", bev=.004, metal=.3, rug=.4)
     caixa(x, y - .56, CH + .02, .62, .1, .3, "#232a33", rot=(-18, 0, 0))
-    caixa(x, y - .62, CH + .08, .46, .04, .17, "#8ff0c8", rot=(-18, 0, 0), emis=.6, bev=.01)
+    caixa(x - .04, y - .62, CH + .12, .40, .04, .14, "#8ff0c8", rot=(-18, 0, 0), emis=.6, bev=.01)
+    for i in range(3): cil(x + .23, y - .625 + i * .018, CH + .11 + i * .055, .017, .02, ["#e5383b", "#ffd43b", "#51cf66"][i], rot=(72, 0, 0), centro=True, v=12, bev=0, emis=.3)
     pista("base", x, y, CH + .7)
     return CH + .26
 
@@ -330,14 +357,19 @@ def balanca(x=-2.75, y=-2.0):
 def cancela(estado, x=2.35, y=-2.1, giro=0):
     """Cancela do CRÉDITO: no=fechada, yes=aberta, cond=meio aberta, ree=reembolso."""
     cor = SINAL[estado]
-    caixa(x + 1.0, y, CH, .62, .5, 1.0, "#f4f6f8", bev=.08)
-    caixa(x + 1.0, y - .01, CH + 1.0, .7, .58, .12, "#39424e")
+    caixa(x + .95, y, CH - .02, .95, .85, .07, "#c3c9cf", bev=.02, rug=.9)
+    caixa(x + 1.0, y, CH + .04, .62, .5, .96, "#f4f6f8", bev=.08); caixa(x + 1.0, y, CH + .04, .635, .515, .13, "#39424e", bev=.03)
+    caixa(x + 1.0, y - .01, CH + 1.0, .7, .58, .12, "#39424e"); caixa(x + 1.0, y - .255, CH + .3, .38, .02, .5, tom("#f4f6f8", -.12), bev=.01); caixa(x + 1.14, y - .27, CH + .5, .03, .02, .1, "#5b6470", bev=.004)
+    for i in range(4): caixa(x + 1.0, y - .268, CH + .36 + i * .035, .22, .01, .012, "#5b6470", bev=0)
+    bola(x + .72, y - .16, CH + 1.16, .055, cor, esc=(1, 1, 1.1), sub=2, emis=.9); cil(x + .72, y - .16, CH + 1.1, .06, .035, "#23272c", v=16, bev=.006)
+    cil(x - 1.72, y - .34, CH, .045, .62, "#39424e", v=14, bev=.01); caixa(x - 1.72, y - .34, CH + .6, .18, .12, .05, "#39424e", bev=.012); caixa(x - 1.72, y - .34, CH - .01, .22, .22, .05, "#c3c9cf", bev=.012, rug=.9)
     ang = {"no": 0, "yes": 68, "cond": 30, "ree": 30}[estado]
     with novos() as n:
         comp = 2.5
         for i in range(6):
             caixa(-.1 - (i + .5) * comp / 6, 0, -.09, comp / 6, .12, .18, cor if i % 2 == 0 else "#ffffff", bev=.015)
-        cil(.0, 0, 0, .17, .3, "#39424e", rot=(90, 0, 0), centro=True)
+        cil(.0, 0, 0, .17, .3, "#39424e", rot=(90, 0, 0), centro=True); cil(0, -.155, 0, .09, .03, "#cfd6dd", rot=(90, 0, 0), centro=True, metal=.5, v=20, bev=.006); caixa(.24, 0, -.12, .26, .2, .24, "#39424e", bev=.03)
+        for i in range(3): bola(-.5 - i * .85, -.075, 0, .028, "#ff5a4f" if estado == "no" else "#ffd43b", sub=2, emis=1.)
     g = n.poe(x + .85, y - .34, CH + .74); g.rotation_euler = (0, math.radians(ang), 0); vivo("braco", g)
     RESPOSTAS.extend(n.objs)
     # disco com o símbolo
@@ -367,6 +399,7 @@ def janelas(x, y, z, nx, nz, dx, dz, w, h, cor="#bfe9ff", prof=.05, moldura="#ff
             px = x + (i - (nx - 1) / 2) * dx; pz = z + k * dz
             caixa(px, y, pz, w + .07, prof, h + .07, moldura, bev=.015)
             caixa(px, y - .02, pz + .035, w, prof, h, cor, bev=.01, rug=.12, coat=.6)
+            caixa(px, y - .05, pz + .035, .016, .012, h, moldura, bev=0); caixa(px, y - .05, pz + .035 + h * .55, w, .012, .016, moldura, bev=0); caixa(px, y - .055, pz - .012, w + .13, .09, .03, moldura, bev=.008)
 
 
 def janelas_lado(x, y, z, ny, nz, dy, dz, w, h, cor="#bfe9ff", moldura="#ffffff"):
@@ -375,6 +408,7 @@ def janelas_lado(x, y, z, ny, nz, dy, dz, w, h, cor="#bfe9ff", moldura="#ffffff"
             py = y + (i - (ny - 1) / 2) * dy; pz = z + k * dz
             caixa(x, py, pz, .05, w + .07, h + .07, moldura, bev=.015)
             caixa(x + .02, py, pz + .035, .05, w, h, cor, bev=.01, rug=.12, coat=.6)
+            caixa(x + .05, py, pz + .035, .012, .016, h, moldura, bev=0); caixa(x + .055, py, pz - .012, .09, w + .13, .03, moldura, bev=.008)
 
 
 def toldo(x, y, z, larg, prof, c1, c2="#ffffff", n=8):
