@@ -78,20 +78,20 @@ window.Vivo = (() => {
         if (vMt.w > .985 && pt < .5) discard;
         vec3 sombra = mix(vec3(.34, .31, .46), vec3(1.), vCor.a);
         vec3 vv = vCor.rgb; float lu = dot(vv, vec3(.3, .59, .11)); vv = mix(vec3(lu), vv, .95);
-        float aspero = step(.775, vMt.x) * (1. - uAnc.w), gr = no(vMu.xz * 2.1) * .6 + no(vMu.xz * 6.3) * .4, molha = smoothstep(.17, .03, vMu.y) * aspero * (1. - uFundo);
+        vec2 vq = vMu.xz + vMu.yy * vec2(.35, 1.7); float aspero = step(.775, vMt.x) * (1. - uAnc.w), gr = no(vq * 2.1) * .6 + no(vq * 6.3) * .4, molha = smoothstep(.17, .03, vMu.y) * aspero * (1. - uFundo);
         vv *= mix(1., (.86 + .28 * gr) * (1. - .30 * molha), aspero);
         float nuvem = smoothstep(.52, .78, no(vMu.xz * .085 + vec2(uT * .035, uT * .012))) * (1. - uFundo);
         diffuseColor.rgb = mix(${PAPEL}, vv, pt) * sombra * (1. - .17 * nuvem);`)
         .replace("#include <roughnessmap_fragment>", "float roughnessFactor = mix(.9, clamp(vMt.x, .16, 1.), pt); roughnessFactor = mix(roughnessFactor, .38, molha * pt);")
         .replace("#include <metalnessmap_fragment>", "float metalnessFactor = vMt.y * pt * .45;")
         .replace("#include <emissivemap_fragment>", `
-        totalEmissiveRadiance += vCor.rgb * vMt.z * (1.5 + uNoite * 1.6) * pt;
+        totalEmissiveRadiance += vCor.rgb * vMt.z * (1.5 + uNoite * .9) * pt;
         { vec3 vn = normalize(normal); float ct = pow(1. - abs(dot(vn, normalize(vViewPosition))), 3.2); totalEmissiveRadiance += mix(vec3(.55, .74, .92), vec3(.30, .42, .85), uNoite) * diffuseColor.rgb * ct * .55; }
         if (uNoite > .01) { vec3 som = vec3(0.); for (int i = 0; i < ${LUZES}; i++) { vec3 dl = uLuz[i] - vMu; float dd = length(dl); som += vec3(1., .70, .34) * pow(max(0., 1. - dd / 2.3), 2.); } totalEmissiveRadiance += diffuseColor.rgb * som * 2.4 * uNoite; }
         float jan = step(vMt.x, .135) * step(vMt.z, .01) * step(vMt.y, .01);
-        totalEmissiveRadiance += vec3(1., .70, .30) * jan * uNoite * 2.1 * pt;
+        totalEmissiveRadiance += vec3(1., .70, .30) * jan * uNoite * 1.05 * pt;
         totalEmissiveRadiance += uBrilho * smoothstep(.34, .0, abs(dP)) * uFaixa;
-        if (uFundo > .5) { float ca = pow(abs(sin(vMu.x * 1.7 + uT * .8 + sin(vMu.z * 2.1 - uT * .6))) * abs(sin(vMu.z * 1.9 - uT * .7 + sin(vMu.x * 1.4 + uT * .5))), 3.); totalEmissiveRadiance += vec3(.35, .8, .8) * ca * .55 * exp(vMu.y * .13) * step(vMu.y, .0); }`);
+        if (uFundo > .5) { vec2 cq = vMu.xz + vMu.yy * vec2(.55, -.42); float ca = pow(1. - abs(no(cq * 1.25 + vec2(uT * .22, -uT * .14)) - .5) * 2., 9.) * .8 + pow(1. - abs(no(cq * 2.3 - vec2(uT * .19, uT * .25)) - .5) * 2., 9.) * .45; ca *= .35 + .65 * smoothstep(-.3, .8, normalize(vNormal).y + .3); totalEmissiveRadiance += vec3(.35, .8, .8) * ca * 1.05 * exp(vMu.y * .10) * step(vMu.y, .0); }`);
       if (vidro) s.fragmentShader = s.fragmentShader.replace("#include <opaque_fragment>", "diffuseColor.a = mix(.5, .34, pt) + .4 * pow(1. - abs(dot(normal, normalize(vViewPosition))), 2.);\n#include <opaque_fragment>");
     };
     m.customProgramCacheKey = () => "tinta" + vidro; return m;
@@ -120,7 +120,7 @@ window.Vivo = (() => {
         if (cameraPosition.y < 0.) { float br = pow(no(p*.5+uT*.4)*no(p*.9-uT*.3)*2., 1.6), ja = smoothstep(.55,.0,length(p-cameraPosition.xz)/26.); gl_FragColor = vec4(mix(uRaso*1.4, vec3(1.3,1.5,1.45), clamp(br+ja*.35,0.,1.)), 1.); float dd = length(p-cameraPosition.xz); gl_FragColor.rgb = mix(gl_FragColor.rgb, uFundoC, smoothstep(8.,46.,dd)); }
         else { float lg = length(p-cameraPosition.xz), e = .07+lg*.0012, h = alt(p); vec3 n = normalize(vec3((h-alt(p+vec2(e,0.)))/e, 1.35, (h-alt(p+vec2(0.,e)))/e));
           float ban = no(p*.055+vec2(3.1,uT*.012))*.65 + no(p*.17-uT*.03)*.35; vec3 cor = mix(uFundoC, uRaso, clamp(ban*.75+h*.42-.08,0.,1.)); cor += uRaso*vec3(.35,.55,.5)*pow(h,3.)*.9;
-          float rd = abs(no(p*.62+vec2(uT*.13,-uT*.05))-.5), l = smoothstep(.035,.0,rd)*smoothstep(.48,.72,no(p*.09-uT*.03)); cor += uLuzS*l*.20;
+          float rd = abs(no(p*.62+vec2(uT*.13,-uT*.05))-.5), l = smoothstep(.035,.0,rd)*smoothstep(.48,.72,no(p*.09-uT*.03)); cor += uLuzS*l*mix(.20,.05,smoothstep(38.,80.,lg));
           vec3 r = reflect(-o,n); float nv = max(dot(o,n),0.), fr = .03+.97*pow(1.-nv,5.); vec3 cu = mix(uCeu, uTopo, smoothstep(0.,.7,r.y)); cor = mix(cor, cu, clamp(fr*1.15,0.,.9));
           vec3 sd = normalize(uSol); float s = pow(max(dot(r,sd),0.),340.)*7. + pow(max(dot(r,sd),0.),26.)*.10; cor += uLuzS*s;
           cor = mix(cor, uCeu, smoothstep(uLonge*.42,uLonge,lg)); gl_FragColor = vec4(cor,1.);
@@ -128,7 +128,7 @@ window.Vivo = (() => {
         }
         #include <colorspace_fragment>
       }` });
-    const me = new T.Mesh(new T.PlaneGeometry(900, 900).rotateX(-PI / 2), m); me.renderOrder = -2; return me;
+    const me = new T.Mesh(new T.PlaneGeometry(900, 900, 64, 64).rotateX(-PI / 2), m); me.renderOrder = -2; return me;
   }
   /* cúpula do céu: degradê, sol ou lua, nuvens e estrelas */
   function ceu(U) {
@@ -162,8 +162,8 @@ window.Vivo = (() => {
     const s = new T.Scene(), U = { uRaso: { value: new T.Color() }, uFundoC: { value: new T.Color() }, uCeu: { value: new T.Color() }, uSol: { value: V(0, 1, 0) }, uLonge: { value: 120 }, uLuzMar: { value: new T.Color("#fff") }, uTopo: { value: new T.Color() }, uLuzS: { value: new T.Color() } };
     const sol = new T.DirectionalLight(0xffffff, 3), abobada = new T.HemisphereLight(0xffffff, 0xffffff, 1); s.add(sol, sol.target, abobada);
     sol.castShadow = true; const tam = matchMedia("(max-width:899px)").matches ? 1024 : 2048; sol.shadow.mapSize.set(tam, tam); const c = sol.shadow.camera; c.left = c.bottom = -sombra; c.right = c.top = sombra; c.near = 1; c.far = 80; sol.shadow.bias = -.0006; sol.shadow.normalBias = .03; sol.shadow.radius = 3.5;
-    s.background = new T.Color(); s.environment = env; s.add(ceu({ uCeu: U.uCeu, uTopo: U.uTopo, uSol: U.uSol, uLuzS: U.uLuzS }));
-    const A = { s, U, sol, ceu: abobada, hora(h, foco = V(0, 0, 0), alt = 1) { const x = HORAS[h] || HORAS.dia; A.h = h; sol.color.set(x.sol); sol.intensity = x.fs; abobada.color.set(x.ceuL); abobada.groundColor.set(x.chao); abobada.intensity = x.fh; U.uRaso.value.set(x.raso); U.uFundoC.value.set(x.fundo); U.uCeu.value.set(x.ceu); U.uLuzMar.value.set(x.mar); U.uTopo.value.set(x.topo); U.uLuzS.value.set(x.sol); s.background.set(x.ceu); sol.position.set(...x.dir).multiplyScalar(alt).add(foco); sol.target.position.copy(foco); U.uSol.value.set(...x.dir); geral.uNoite.value = x.noite; s.environmentIntensity = x.env; } };
+    s.background = new T.Color(); s.environment = env; const cupula = ceu({ uCeu: U.uCeu, uTopo: U.uTopo, uSol: U.uSol, uLuzS: U.uLuzS }); s.add(cupula);
+    const A = { s, U, sol, ceu: abobada, cupula, hora(h, foco = V(0, 0, 0), alt = 1) { const x = HORAS[h] || HORAS.dia; A.h = h; sol.color.set(x.sol); sol.intensity = x.fs; abobada.color.set(x.ceuL); abobada.groundColor.set(x.chao); abobada.intensity = x.fh; U.uRaso.value.set(x.raso); U.uFundoC.value.set(x.fundo); U.uCeu.value.set(x.ceu); U.uLuzMar.value.set(x.mar); U.uTopo.value.set(x.topo); U.uLuzS.value.set(x.sol); s.background.set(x.ceu); sol.position.set(...x.dir).multiplyScalar(alt).add(foco); sol.target.position.copy(foco); U.uSol.value.set(...x.dir); geral.uNoite.value = x.noite; s.environmentIntensity = x.env; } };
     return A;
   }
   function fazEnv() {                                  // céu simples só para o brilho de vidro e metal

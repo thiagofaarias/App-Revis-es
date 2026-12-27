@@ -1,5 +1,6 @@
 """Veículos com carroceria, vidros, faróis e rodas soltas (cada roda é um eixo para girar no 3D ao vivo).
 Nós criados por nome: X (posição), X_c (carroceria, que balança na suspensão), X_r0…X_rN (rodas, dianteiras primeiro)."""
+import sys
 from pecas import *
 import pecas
 from detalhes import *
@@ -198,17 +199,18 @@ def tunel(x, y, lado, larg=1.0, alt=1.05, raio=.95, prof=.72, grama="#79bd52", b
     """morrinho com boca de pedra; o jogo corta o veículo no plano x da boca"""
     bola(x + lado * .30, y, CH - .16, 1, grama, esc=(prof, raio, alt + .36), sub=4, rug=.9, coat=0)
     for dy, dz, q in ((-.34, .26, .16), (.3, .3, .2), (.02, .42, .15)): bola(x + lado * .3, y + dy * raio, CH + alt - .1 + dz * .1, q, ["#4f9d4a", "#5fb85a"][q > .17], sub=3, rug=.85, coat=0)
-    rr = random.Random(int(abs(x) * 10) + (lado > 0)); cz = CH - .16; ez = alt + .36; folhas = [([], []) for _ in range(3)]
-    for i in range(230):                         # touceiras, flores e pedras que quebram o liso do morro
+    rr = random.Random(int(abs(x) * 10) + (lado > 0)); cz = CH - .16; ez = alt + .36; folhas = [([], [], []) for _ in range(3)]
+    for i in range(70 if "--leve" in sys.argv else 420):                         # touceiras, flores e pedras que quebram o liso do morro
         u, v = rr.uniform(0, 2 * math.pi), rr.uniform(.12, .96); px, py, pz = prof * math.cos(u) * math.sqrt(1 - v * v), raio * math.sin(u) * math.sqrt(1 - v * v), ez * v
         if px * lado < -.30 * prof and pz < alt * .98: continue
         n = Vector((px / prof ** 2, py / raio ** 2, pz / ez ** 2)).normalized(); c = (x + lado * .30 + px, y + py, cz + pz)
         if i % 23 == 0: bola(*c, rr.uniform(.05, .10), "#b9b6ae", esc=(1, .8, .7), sub=2, rug=.95, coat=0); continue
         if i % 11 == 0: bola(c[0] + n.x * .03, c[1] + n.y * .03, c[2] + n.z * .03, .028, rr.choice(["#ffffff", "#ffd43b", "#ff8fab"]), sub=1, coat=0)
         for k in range(4):                       # folha: triângulo fino que sai do morro e cai para o lado
-            d = (n + Vector((rr.uniform(-.6, .6), rr.uniform(-.6, .6), .55))).normalized(); t = d.cross(Vector((rr.uniform(-1, 1), rr.uniform(-1, 1), .3))).normalized() * .017; h = rr.uniform(.08, .16); b0 = Vector(c) - n * .01; q = folhas[k % 3]; m0 = len(q[0]); q[0].extend([b0 - t, b0 + t, b0 + d * h]); q[1].append((m0, m0 + 1, m0 + 2))
-    for (vs, fs), tom_ in zip(folhas, ("#6db649", "#83c65a", "#5da545")):
-        me = bpy.data.meshes.new("f"); me.from_pydata(vs, [], fs); me.update(); o = bpy.data.objects.new("f", me); bpy.context.collection.objects.link(o); mo = o.modifiers.new("s", "SOLIDIFY"); mo.thickness = .004; pecas._fim(o, tom_, bev=0, rug=.9)
+            d = (n + Vector((rr.uniform(-.6, .6), rr.uniform(-.6, .6), .75))).normalized(); t = d.cross(Vector((rr.uniform(-1, 1), rr.uniform(-1, 1), .3))).normalized() * .024; h = rr.uniform(.05, .11); b0 = Vector(c) - n * .01; q = folhas[k % 3]; m0 = len(q[0])
+            q[0].extend([b0 - t, b0 + t, b0 + d * h] * 2); q[1].extend([(m0, m0 + 1, m0 + 2), (m0 + 5, m0 + 4, m0 + 3)]); q[2].extend([(n * .8 + Vector((0, 0, .6))).normalized()] * 6)
+    for (vs, fs, ns), tom_ in zip(folhas, ("#7fc757", "#8fd062", "#74bb4f")):
+        me = bpy.data.meshes.new("f"); me.from_pydata(vs, [], fs); me.update(); o = bpy.data.objects.new("f", me); bpy.context.collection.objects.link(o); pecas._fim(o, tom_, bev=0, rug=.95, coat=0); me.normals_split_custom_set_from_vertices(ns)   # a folha herda a luz do morro
     for by, bl, ba in bocas or [(y, larg, alt)]:
         bx = x - lado * .28; w = bl / 2
         placa([(-w - .1, 0), (w + .1, 0)] + [((w + .1) * math.cos(t * math.pi / 14), ba - w * .72 + (w * .72 + .1) * math.sin(t * math.pi / 14)) for t in range(15)], bx + lado * .02, by, CH, .2, "#c9c3b4", rot=(90, 0, 90), bev=.02, rug=.9)

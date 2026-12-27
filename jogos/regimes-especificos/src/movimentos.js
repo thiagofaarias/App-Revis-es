@@ -91,5 +91,5 @@ window.MOVE = (() => {
     if (moeda) { const k = cl((u - 1.8) / 1.1); moeda.visible = est === "ree" && u > 1.8 && u < 3.4; moeda.position.set(3.1 - k * 1.1, 1.5 + sin(k * PI) * .9 - k * .3, 2.2 + k * 1.1); moeda.rotation.set(PI / 2, 0, u * 9); }
     return { passa, u, c };
   }
-  return { M, pulo, braco, cancela, boia, frac, E, cl, ABERTO, Veiculo, transito, trilha, RUAS };
+  return { M, aviao, pulo, braco, cancela, boia, frac, E, cl, ABERTO, Veiculo, transito, trilha, RUAS };
 })();

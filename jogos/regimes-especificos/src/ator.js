@@ -115,7 +115,7 @@ window.Ator = (() => {
       return [vq, dq];
     }
     quadro(dt) {
-      dt = min(dt, .05); const T0 = this.t += dt, P = this.p, k1 = 1 / this.esc, B = limpaPose(this.pose), O = this.o, R = this.r;
+      dt = min(dt, .05); const T0 = this.t += dt, P = this.p, k1 = 1 / this.esc, B = limpaPose(this.pose), O = this.o, R = this.r; if (this.flutua) B.nada = 1;
       /* 1. para onde vai */
       let [vq, dq] = this.passoRoteiro(dt); if (this.guia) [vq, dq] = this.guia(dt) || [0, null];
       const va = this.v; this.v += lim(vq - this.v, -dt * 1.6, dt * 1.1); this.acel = mix(this.acel, (this.v - va) / max(dt, 1e-3), 1 - exp(-dt * 6));

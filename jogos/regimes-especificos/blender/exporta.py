@@ -12,6 +12,7 @@ import pecas
 
 LEVE = "--leve" in sys.argv
 F = .5 if LEVE else .62
+VIVE = dict(hotel="roda cab* carro", bar="burger moto", agencia="globo aviao", imov="grua carro0", saude="cruz ambul", prog="roleta", comb="um", coop="catav trator", fin="cifrao", transp="aviao barca", saf="camisa", dipl="espelho carro", centro="chafariz")
 
 
 def poda(nome, f):
@@ -92,8 +93,9 @@ def exporta(id, cena):
     bpy.context.view_layer.update()
     dg = bpy.context.evaluated_depsgraph_get()
     nos = {}                                         # empty vivo -> dados
-    if not LEVE:
-        for n, e in pecas.VIVOS.items(): nos[e.name] = dict(n=n, e=e)
+    vive = VIVE.get(id, "").split()                  # no mapa só a peça marcante e os veículos se mexem
+    for n, e in pecas.VIVOS.items():
+        if not LEVE or n in vive or n.rstrip("0123456789") + "*" in vive: nos[e.name] = dict(n=n, e=e)
     def dono(o):
         p = o.parent
         while p is not None and p.name not in nos: p = p.parent

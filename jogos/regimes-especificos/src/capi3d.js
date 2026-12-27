@@ -55,11 +55,11 @@ window.Capi3D = (() => {
     rosto(B, dt, oi, fecha) {
       const c = this.cara, k = 1 - exp(-dt * 13), O = this.o, al = B.cara, h = this.humor; for (const n of ["riso", "triste", "serio"]) c[n] = mix(c[n], al[n] || (h === { riso: "feliz", triste: "triste", serio: "serio" }[n] ? .7 : 0), k); c.voz = mix(c.voz, al.voz || 0, 1 - exp(-dt * 24)); const sb = al.sobr || [0, 0]; c.s0 = mix(c.s0, sb[0], k); c.s1 = mix(c.s1, sb[1], k);
       for (const [l, s] of [["D", 1], ["E", -1]]) {
-        O["olho" + l].rotation.set(oi.y * -.26, oi.x * .34, 0, "YXZ"); const ab = -.18 - (l === "D" ? c.s0 : c.s1) * .28 + c.riso * .16 + c.triste * .05 + c.serio * .16 - oi.y * .12; O["palp" + l].rotation.set(mix(ab, 1.42, fecha), 0, s * (c.triste * -.22 + c.serio * .12));
-        const b = O["sobr" + l]; b.position.copy(b.p0); b.position.y += (l === "D" ? c.s0 : c.s1) * .016 + c.riso * .004 - fecha * .005; b.position.y += .007; b.position.z += .002; b.rotation.z = s * (-.26 + c.triste * -.30 + c.serio * .34);
+        O["olho" + l].rotation.set(oi.y * -.26, oi.x * .34, 0, "YXZ"); const ab = -.34 - (l === "D" ? c.s0 : c.s1) * .28 + c.riso * .16 + c.triste * .05 + c.serio * .16 - oi.y * .12; O["palp" + l].rotation.set(mix(ab, 1.42, fecha), 0, s * (c.triste * -.22 + c.serio * .12));
+        const b = O["sobr" + l]; b.position.copy(b.p0); b.position.y += (l === "D" ? c.s0 : c.s1) * .016 + c.riso * .004 - fecha * .005; b.position.y += .011; b.position.z += .002; b.rotation.z = s * (-.26 + c.triste * -.30 + c.serio * .34);
         const r = this.or[l]; r.t -= dt; if (r.t < 0) { r.t = 1.5 + random() * 4; r.v += (random() < .5 ? 1 : -1) * 9; } O["orelha" + l].rotation.set(mola(r, lim(this.cab.p.v * -.05, -.4, .4) + c.triste * -.5, dt, 3.4, .3), 0, s * (r.x * .5 - c.triste * .35));
       }
-      O.queixo.rotation.x = lim(c.voz * .34 + c.riso * .13, 0, .5); O.bone.position.copy(O.bone.p0); O.bone.position.y += max(-.002, mola(this.bo, this.alto ? .014 : 0, dt, 5, .4)); O.bone.rotation.x = this.bo.x * -3;
+      O.queixo.rotation.x = lim(c.voz * .34 + c.riso * .13 + (c.triste + c.serio < .2 ? .035 : 0), 0, .5); O.bone.position.copy(O.bone.p0); O.bone.position.y += max(-.002, mola(this.bo, this.alto ? .014 : 0, dt, 5, .4)); O.bone.rotation.x = this.bo.x * -3;
     }
     balanca() { if (this.fios) { const u = matPelo.u.uIn.value; u.set(lim(this.cab.y.v * -.12, -.8, .8), lim(-this.est.v * .2, -.8, .8), lim(this.cab.p.v * -.12 - this.v * .5, -.8, .8)); } }
   }
