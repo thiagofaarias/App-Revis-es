@@ -139,13 +139,13 @@ window.Motor = (() => {
     mFim.uniforms.t.value = rt.texture; mFim.uniforms.b.value = e; mFim.uniforms.exp.value = M.exp; mFim.uniforms.forca.value = .2; mFim.uniforms.cor.value = M.cor || 1.1; mFim.uniforms.escuro.value = M.escuro || 0; roda(mFim, null);
   }
 
-  /* qualidade automática: mede o ritmo real e ajusta sem o aluno perceber */
-  let soma = 0, n = 0, folga = 0;
+  /* qualidade automática: mede o ritmo real e ajusta sem o aluno perceber. Um tranco isolado (carregar, compilar) não conta; ritmo ruim seguido, sim */
+  let soma = 0, n = 0, folga = 0, tranco = 0, pula = 3;
   function mede(dt) {
-    if (dt > .25) return; soma += dt; if (++n < 50) return; const q = soma / n; soma = n = 0;
-    if (M.fixo) return;
-    if (q > .031) { folga = 0; if ((M.escala || 1) > .75) M.escala = (M.escala || 1) - .15; else if (M.nivel > 0) { M.nivel--; M.escala = 1; } else return; sombras(); dimensiona(); }
-    else if (q < .0175 && ++folga > 8 && (M.escala || 1) < 1) { folga = 0; M.escala = Math.min(1, M.escala + .15); dimensiona(); }
+    if (M.fixo) return; if (pula > 0) { pula--; return; } if (dt > .25 && ++tranco < 3) return; if (dt <= .25) tranco = 0;
+    soma += Math.min(dt, .5); if (++n < 50 && !(soma > 1.5 && n > 3)) return; const q = soma / n, e = M.escala || 1; soma = n = tranco = 0;
+    if (q > .031) { folga = 0; if (q > .050 && M.nivel > 0) { M.nivel = q > .110 ? 0 : M.nivel - 1; M.escala = 1; } else if (e > (M.nivel ? .75 : .6)) M.escala = Math.max(.6, e - (q > .050 ? .25 : .15)); else if (M.nivel > 0) { M.nivel--; M.escala = 1; } else return; pula = 4; sombras(); dimensiona(); }
+    else if (q < .0175 && ++folga > 8 && e < 1) { folga = 0; pula = 4; M.escala = Math.min(1, e + .15); dimensiona(); }
   }
   function sombras() { const t = [0, 1024, 2048, 2048][M.nivel], s = M.sol.shadow; M.sol.castShadow = t > 0; if (t && s.mapSize.x !== t) { s.mapSize.set(t, t); if (s.map) { s.map.dispose(); s.map = null; } } M._s = null; M.sombraSuja = 3; }
   M.qualidade = q => { M.fixo = q !== "auto"; M.escala = 1; M.nivel = q === "leve" ? 0 : q === "alta" ? 3 : /Mobi|Android/i.test(navigator.userAgent) ? 1 : 2; sombras(); dimensiona(); };
