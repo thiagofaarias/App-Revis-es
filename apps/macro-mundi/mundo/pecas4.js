@@ -21,7 +21,7 @@
         p.placa(t, .62, .2, k, { x, y: .11, z: .5 }).tx(s, .46, .2, { x, y: .33, z: -.045, cor: k });
       });
       moeda(p, { x: -1.02, y: .72, z: .1, r: .13 }); saco(p, { x: -.34, y: .57, z: .1, s: .3 }); papel(p, { x: .34, y: .57, z: .12, w: .22, h: .3 }, 2, "coral"); const q = p.parte(1.02, .74, .12); moeda(q, { r: .14 }, "US$");
-      const u = p.parte(-.34, .1, .92); pessoa(u, "vinho", {}, .52); return t => { q.g.rotation.y = t * 1.6; const k = (t * .16 + 1) % 4, i = Math.floor(k), z = Math.min(1, (k - i) * 2.4), a = -1.02 + i * .68, b = -1.02 + ((i + 1) % 4) * .68; u.g.position.x = a + (b - a) * (z * z * (3 - 2 * z)); u.g.position.y = .1 + Math.abs(S(z * PI * 3)) * .05 * (z < 1 ? 1 : 0); u.g.rotation.y = PI; };
+      const u = p.parte(-.34, .1, .92); const quem = pessoa(u, "vinho", { g: 0, estampa: 7, extras: [["maleta", "#6b3b22"]], humor: .3 }, .6); return t => { q.g.rotation.y = t * 1.6; const k = (t * .16 + 1) % 4, i = Math.floor(k), z = Math.min(1, (k - i) * 2.4), a = -1.02 + i * .68, b = -1.02 + ((i + 1) % 4) * .68; u.g.position.x = a + (b - a) * (z * z * (3 - 2 * z)); u.g.position.y = .1; u.g.rotation.y = z < .97 && z > .03 ? (b > a ? PI / 2 : -PI / 2) : PI; if (quem.q) Gente.toca(quem.q, z < .97 && z > .03 ? "anda" : "fala"); };
     },
     /* o ponteiro do juro tem cadeado; o nível de moeda sobe e desce */
     juroTravado(p, c) {

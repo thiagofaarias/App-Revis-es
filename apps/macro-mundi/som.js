@@ -12,7 +12,7 @@ window.Som = (() => {
   };
   return {
     toca(n) { if (!Estado.s.cfg.som) return; try { ctx().resume(); banco[n](); } catch (e) { /* navegador sem áudio */ } },
-    fala(t, forca) { if (!(forca || Estado.s.cfg.voz) || !window.speechSynthesis) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/\*\*|__/g, "").replace(/\bart\./g, "artigo").replace(/§/g, "parágrafo ")); u.lang = "pt-BR"; u.rate = 1.04; speechSynthesis.speak(u); } catch (e) { /* sem voz */ } },
-    cala() { try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) { /* sem voz */ } }
+    fala(t, forca) { if (!(forca || Estado.s.cfg.voz) || !window.speechSynthesis) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/\*\*|__/g, "").replace(/\bart\./g, "artigo").replace(/§/g, "parágrafo ")); u.lang = "pt-BR"; u.rate = 1.04; u.onstart = () => { if (window.Capi) Capi.voz = true; }; u.onend = u.onerror = () => { if (window.Capi) Capi.voz = false; }; speechSynthesis.speak(u); } catch (e) { /* sem voz */ } },
+    cala() { if (window.Capi) Capi.voz = false; try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) { /* sem voz */ } }
   };
 })();

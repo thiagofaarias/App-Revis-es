@@ -1,7 +1,7 @@
 /* Motor gráfico: renderizador, luz do dia, céu, brilho (bloom), qualidade automática e laço de animação. */
 window.Motor = (() => {
-  const { WebGLRenderer, Scene, PerspectiveCamera, OrthographicCamera, Vector2, Vector3, Color, Mesh, PlaneGeometry, SphereGeometry, ShaderMaterial, DirectionalLight, HemisphereLight, FogExp2, WebGLRenderTarget, PMREMGenerator, DataTexture, HalfFloatType, RGBAFormat, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping, PCFSoftShadowMap, NoToneMapping, NeutralToneMapping, BackSide } = T3;
-  const M = { pronto: false, t: 0, dt: 0, passos: [], nivel: 2, calmo: matchMedia("(prefers-reduced-motion: reduce)").matches };
+  const { WebGLRenderer, Scene, PerspectiveCamera, OrthographicCamera, Vector2, Vector3, Color, Mesh, PlaneGeometry, SphereGeometry, ShaderMaterial, DirectionalLight, HemisphereLight, FogExp2, WebGLRenderTarget, PMREMGenerator, DataTexture, HalfFloatType, RGBAFormat, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping, PCFSoftShadowMap, DepthTexture, UnsignedIntType, NearestFilter, NoToneMapping, NeutralToneMapping, BackSide } = T3;
+  const M = { pronto: false, t: 0, dt: 0, passos: [], depois: [], nivel: 2, calmo: matchMedia("(prefers-reduced-motion: reduce)").matches };
 
   /* Duas horas do dia. O app acompanha o tema: claro é manhã de sol, escuro é a noite em que as cidades do mapa acendem. */
   const HORAS = {
@@ -85,26 +85,41 @@ window.Motor = (() => {
   const quad = new Mesh(new PlaneGeometry(2, 2)), camQ = new OrthographicCamera(-1, 1, 1, -1, 0, 1), cenaQ = new Scene(); quad.frustumCulled = false; cenaQ.add(quad);
   const VQ = `varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }`;
   const passo = (frag, uniforms) => new ShaderMaterial({ vertexShader: VQ, fragmentShader: "varying vec2 v; uniform sampler2D t; uniform vec2 px;" + frag, uniforms: { t: { value: null }, px: { value: new Vector2() }, ...uniforms }, depthTest: false, depthWrite: false });
-  let mDesce, mSobe, mFim, rt, mips = [];
+  let mDesce, mSobe, mFim, mAO, mBor, mCop, mFoco, rt, ao1, ao2, me1, me2, mips = [];
   function criaPos() {
     mDesce = passo(`uniform float corte; vec3 p(vec2 o){ vec3 c=min(texture2D(t,v+o*px).rgb,vec3(24.)); if(corte>0.){ float l=max(c.r,max(c.g,c.b)); c*=smoothstep(corte,corte+.9,l);} return c; }
       void main(){ vec3 c=p(vec2(0.))*.25; c+=(p(vec2(-1.,-1.))+p(vec2(1.,-1.))+p(vec2(-1.,1.))+p(vec2(1.,1.)))*.125; c+=(p(vec2(-2.,0.))+p(vec2(2.,0.))+p(vec2(0.,-2.))+p(vec2(0.,2.)))*.0625; gl_FragColor=vec4(c,1.); }`, { corte: { value: 0 } });
     mSobe = passo(`uniform sampler2D b; uniform float f; void main(){ vec3 c=texture2D(t,v).rgb*.25; c+=(texture2D(t,v+px*vec2(1.,0.)).rgb+texture2D(t,v+px*vec2(-1.,0.)).rgb+texture2D(t,v+px*vec2(0.,1.)).rgb+texture2D(t,v+px*vec2(0.,-1.)).rgb)*.125; c+=(texture2D(t,v+px).rgb+texture2D(t,v-px).rgb+texture2D(t,v+px*vec2(1.,-1.)).rgb+texture2D(t,v+px*vec2(-1.,1.)).rgb)*.0625; gl_FragColor=vec4(texture2D(b,v).rgb+c*f,1.); }`, { b: { value: null }, f: { value: .85 } });
-    mFim = passo(`uniform sampler2D b; uniform float exp,forca,escuro,cor;
+    /* oclusão: escurece encontros, cantos e a parte de baixo das coisas, lendo só a profundidade */
+    const PROF = `uniform sampler2D p; uniform mat4 pi; uniform vec2 nf; float zv(float d){ float n=nf.x,f=nf.y; return n*f/((f-n)*d-f); } vec3 pos(vec2 u){ float d=texture2D(p,u).r; vec4 q=pi*vec4(vec3(u,d)*2.-1.,1.); return q.xyz/q.w; }`;
+    mAO = passo(PROF + `uniform float raio,esc; uniform vec2 pxP;
+      float ign(vec2 c){ return fract(52.9829189*fract(dot(c,vec2(.06711056,.00583715)))); }
+      void main(){ float d0=texture2D(p,v).r; if(d0>=.99999){ gl_FragColor=vec4(1.,1.,0.,1.); return; } vec3 P=pos(v);
+        vec3 dx1=pos(v+vec2(pxP.x,0.))-P, dx2=P-pos(v-vec2(pxP.x,0.)), dy1=pos(v+vec2(0.,pxP.y))-P, dy2=P-pos(v-vec2(0.,pxP.y)); vec3 N=normalize(cross(abs(dx1.z)<abs(dx2.z)?dx1:dx2,abs(dy1.z)<abs(dy2.z)?dy1:dy2));
+        float r=raio*(1.+.02*-P.z), ps=min(r*esc/-P.z,.12), a0=ign(gl_FragCoord.xy)*6.28318, occ=0., viés=.012*r+.0006*-P.z;
+        for(int i=0;i<NA;i++){ float k=(float(i)+.5+.6*ign(gl_FragCoord.yx+7.))/float(NA), a=a0+float(i)*2.399963; vec2 u=v+vec2(cos(a),sin(a)*(px.y/px.x))*ps*k; vec3 D=pos(u)-P; float l2=dot(D,D), c=max(0.,dot(D,N)-viés)/sqrt(l2+1e-5); occ+=c*(1.-smoothstep(r*r*.35,r*r*1.4,l2)); }
+        float ao=pow(clamp(1.-occ*1.75/float(NA),0.,1.),1.25); gl_FragColor=vec4(ao,-P.z/1000.,0.,1.); }`.replace(/viés/g, "vi"), { p: { value: null }, pi: { value: null }, nf: { value: new Vector2() }, raio: { value: .5 }, esc: { value: 1 }, pxP: { value: new Vector2() } }); mAO.defines = { NA: 12 };
+    mBor = passo(`uniform vec2 dir; void main(){ vec4 c=texture2D(t,v); float s=c.r*.24, w=.24; for(int i=-3;i<=3;i++){ if(i==0) continue; vec4 q=texture2D(t,v+dir*px*float(i)); float g=exp(-float(i*i)*.11)*.24*max(0.,1.-abs(q.g-c.g)/(c.g*.02+.00004)); s+=q.r*g; w+=g; } gl_FragColor=vec4(s/w,c.g,0.,1.); }`, { dir: { value: new Vector2(1, 0) } });
+    /* foco: o fundo desmancha um pouco quando a câmera está perto de um objeto */
+    mCop = passo(PROF + `uniform float foco; void main(){ vec3 c=(texture2D(t,v+px*vec2(-.5,-.5)).rgb+texture2D(t,v+px*vec2(.5,-.5)).rgb+texture2D(t,v+px*vec2(-.5,.5)).rgb+texture2D(t,v+px*vec2(.5,.5)).rgb)*.25; float z=-zv(texture2D(p,v).r); gl_FragColor=vec4(min(c,vec3(9.)),smoothstep(foco*1.45,foco*4.6,z)); }`, { p: { value: null }, pi: { value: null }, nf: { value: new Vector2() }, foco: { value: 10 } });
+    mFoco = passo(`uniform float R; void main(){ vec4 c=texture2D(t,v); vec3 s=c.rgb; float w=1.; if(c.a>.004) for(int i=0;i<20;i++){ float k=sqrt((float(i)+.6)/20.), a=float(i)*2.399963; vec4 q=texture2D(t,v+vec2(cos(a),sin(a))*k*R*px*c.a); float g=smoothstep(0.,.25,q.a)*(1.+2.*smoothstep(1.,3.,max(q.r,max(q.g,q.b)))); s+=q.rgb*g; w+=g; } gl_FragColor=vec4(s/w,c.a); }`, { R: { value: 6 } });
+    mFim = passo(`uniform sampler2D b,oc,fo; uniform float exp,forca,escuro,cor,uOc,uFo;
       vec3 neutro(vec3 c){ float s=.8-.04, d=.15; float x=min(c.r,min(c.g,c.b)); float o=x<.08?x-6.25*x*x:.04; c-=o; float p=max(c.r,max(c.g,c.b)); if(p<s) return c; float dd=1.-s; float np=1.-dd*dd/(p+dd-s); c*=np/p; float g=1.-1./(d*(p-np)+1.); return mix(c,vec3(np),g); }
       vec3 srgb(vec3 c){ return mix(c*12.92,1.055*pow(max(c,vec3(0.)),vec3(1./2.4))-.055,step(.0031308,c)); }
       float h(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
-      void main(){ vec3 c=texture2D(t,v).rgb+texture2D(b,v).rgb*forca; c*=exp; float l=dot(c,vec3(.2126,.7152,.0722)); c=max(mix(vec3(l),c,cor),0.); c=neutro(c);
-        vec2 q=v-.5; c*=1.-dot(q,q)*.26; c=srgb(c); c=mix(c,vec3(.02,.09,.11),escuro); c+=(h(v*917.)-.5)/255.; gl_FragColor=vec4(c,1.); }`, { b: { value: null }, exp: { value: 1 }, forca: { value: .3 }, escuro: { value: 0 }, cor: { value: 1.1 } });
+      void main(){ vec3 c=texture2D(t,v).rgb; if(uOc>0.){ float o=mix(1.,texture2D(oc,v).r,uOc); c*=mix(vec3(o),vec3(1.),smoothstep(1.4,4.,max(c.r,max(c.g,c.b))))*mix(vec3(1.),vec3(1.,.985,.97)+vec3(0.,.0,.03)*o,1.-o); } if(uFo>0.){ vec4 f=texture2D(fo,v); c=mix(c,f.rgb,smoothstep(.02,.30,f.a)); } c+=texture2D(b,v).rgb*forca; c*=exp; float l=dot(c,vec3(.2126,.7152,.0722)); c=max(mix(vec3(l),c,cor),0.); c=neutro(c);
+        vec2 q=v-.5; c*=1.-dot(q,q)*.26; c=srgb(c); c=mix(c,vec3(.02,.09,.11),escuro); c+=(h(v*917.)-.5)/255.; gl_FragColor=vec4(c,1.); }`, { b: { value: null }, oc: { value: null }, fo: { value: null }, uOc: { value: 0 }, uFo: { value: 0 }, exp: { value: 1 }, forca: { value: .3 }, escuro: { value: 0 }, cor: { value: 1.1 } });
   }
   const alvo = (w, h, o = {}) => new WebGLRenderTarget(Math.max(2, w | 0), Math.max(2, h | 0), { type: HalfFloatType, depthBuffer: false, ...o });
   function dimensiona() {
     const c = M.r.domElement, pai = c.parentElement, w = pai.clientWidth || innerWidth, h = pai.clientHeight || innerHeight; if (w < 4 || h < 4) return;
     M.w = w; M.h = h; const teto = [1, 1.25, 1.75, 2][M.nivel], dpr = Math.min(devicePixelRatio || 1, teto) * (M.escala || 1);
     M.r.setPixelRatio(dpr); M.r.setSize(w, h, false); M.cam.aspect = w / h; M.cam.updateProjectionMatrix();
-    if (rt) { rt.dispose(); mips.forEach(m => { m.d.dispose(); m.s && m.s.dispose(); }); rt = null; mips = []; }
+    [ao1, ao2, me1, me2].forEach(m => m && m.dispose()); ao1 = ao2 = me1 = me2 = null;
+    if (rt) { rt.depthTexture && rt.depthTexture.dispose(); rt.dispose(); mips.forEach(m => { m.d.dispose(); m.s && m.s.dispose(); }); rt = null; mips = []; }
     if (M.nivel > 0) {
-      const W = w * dpr, H = h * dpr; rt = alvo(W, H, { depthBuffer: true, samples: M.nivel > 1 ? 4 : 2 });
+      const W = w * dpr, H = h * dpr; const pd = new DepthTexture(Math.max(2, W | 0), Math.max(2, H | 0), UnsignedIntType); pd.minFilter = pd.magFilter = NearestFilter; rt = alvo(W, H, { depthBuffer: true, samples: M.nivel > 1 ? 4 : 2, depthTexture: pd });
+      const q = M.nivel > 1 ? 2 : 3; ao1 = alvo(W / q, H / q); ao2 = alvo(W / q, H / q); mAO.defines.NA = [6, 7, 12, 16][M.nivel]; mAO.needsUpdate = true; if (M.nivel > 1) { me1 = alvo(W / 2, H / 2); me2 = alvo(W / 2, H / 2); }
       for (let i = 0, x = W / 2, y = H / 2; i < (M.nivel > 1 ? 5 : 4) && y > 8; i++, x /= 2, y /= 2) mips.push({ d: alvo(x, y), s: alvo(x, y) });
     }
     (M.aoMudar || (() => {}))();
@@ -118,6 +133,9 @@ window.Motor = (() => {
     let e = rt.texture, W = rt.width, H = rt.height;
     mips.forEach((m, i) => { mDesce.uniforms.t.value = e; mDesce.uniforms.px.value.set(1 / W, 1 / H); mDesce.uniforms.corte.value = i ? 0 : 1.02; roda(mDesce, m.d); e = m.d.texture; W = m.d.width; H = m.d.height; });
     for (let i = mips.length - 2; i >= 0; i--) { mSobe.uniforms.t.value = e; mSobe.uniforms.px.value.set(1 / W, 1 / H); mSobe.uniforms.b.value = mips[i].d.texture; roda(mSobe, mips[i].s); e = mips[i].s.texture; W = mips[i].s.width; H = mips[i].s.height; }
+    const pr = rt.depthTexture, F = mFim.uniforms, C = window.Camera, dist = C && C.m ? C.m.dist.x : 12, liga = (m, larg, alt) => { const u = m.uniforms; if (u.p) { u.p.value = pr; u.pi.value = cam.projectionMatrixInverse; u.nf.value.set(cam.near, cam.far); } u.px.value.set(1 / larg, 1 / alt); return u; };
+    if (ao1) { let u = liga(mAO, ao1.width, ao1.height); u.raio.value = Math.min(9, Math.max(.42, dist * .028)); u.esc.value = cam.projectionMatrix.elements[5] * .5 * (rt.height / rt.width); u.pxP.value.set(1 / rt.width, 1 / rt.height); roda(mAO, ao1); u = liga(mBor, ao1.width, ao1.height); u.t.value = ao1.texture; u.dir.value.set(1, 0); roda(mBor, ao2); u.t.value = ao2.texture; u.dir.value.set(0, 1); roda(mBor, ao1); F.oc.value = ao1.texture; F.uOc.value = .92; } else F.uOc.value = 0;
+    if (me1 && dist < 30 && M.foco !== false) { let u = liga(mCop, rt.width, rt.height); u.t.value = rt.texture; u.foco.value = dist; roda(mCop, me1); u = liga(mFoco, me1.width, me1.height); u.t.value = me1.texture; u.R.value = me1.height / 400 * 4.2; roda(mFoco, me2); F.fo.value = me2.texture; F.uFo.value = 1; } else F.uFo.value = 0;
     mFim.uniforms.t.value = rt.texture; mFim.uniforms.b.value = e; mFim.uniforms.exp.value = M.exp; mFim.uniforms.forca.value = .2; mFim.uniforms.cor.value = M.cor || 1.1; mFim.uniforms.escuro.value = M.escuro || 0; roda(mFim, null);
   }
 
@@ -136,8 +154,8 @@ window.Motor = (() => {
   function quadro(agora) {
     id = requestAnimationFrame(quadro); if (pausa || document.hidden) { ult = agora; return; }
     const cru = Math.max(0, Math.min(.5, (agora - ult) / 1000)); ult = agora; mede(cru); const dt = M.dt = Math.min(.05, cru); M.t += dt; M.u.uT.value = M.t;
-    M.passos.forEach(f => f(dt, M.t));
-    M.r.shadowMap.needsUpdate = M.sombraSuja > 0 || (M.sombraViva && M.nivel > 0); if (M.sombraSuja > 0) M.sombraSuja--;
+    M.passos.forEach(f => f(dt, M.t)); M.depois.forEach(f => f(dt, M.t));
+    M.quadros = (M.quadros || 0) + 1; M.r.shadowMap.needsUpdate = M.sombraSuja > 0 || (M.sombraViva && (M.nivel > 1 || M.nivel > 0 && M.quadros % 2 > 0)); if (M.sombraSuja > 0) M.sombraSuja--;
     desenha(M.outra || M.cena, M.outraCam || M.cam);
   }
   M.pausa = v => { pausa = v; };

@@ -6,12 +6,12 @@ window.Ilha = (() => {
   /* pontos de cada bairro (x, y, z) e altura dos rótulos */
   const L = { fam: [-12, 1, 9.5], emp: [12.5, 1, 8.5], gov: [0, 1, -15], ban: [15, 1, -7.5], por: [-20.5, 1, -5.5], fila: [0, 1, 17] };
   I.rot = { pib: [0, 15.4, 0], fam: [-12, 6.2, 9.5], emp: [12.5, 8, 7], gov: [-1.2, 9.6, -15], juro: [15, 8.6, -8], por: [-20.5, 8.8, -5.5], fila: [0, 4.2, 17.4], inf: [-7.4, 10.4, -6.6], cam: [-14, 8.2, -13.4], res: [21, 5.2, -1.4], sefaz: [8, 7, -14.6] };
-  const borda = (r, f = 1) => Array.from({ length: 64 }, (_, i) => { const a = i / 64 * 2 * PI, k = r * (1 + (.05 * S(a * 3 + 1) + .035 * S(a * 5 + 2.2) + .02 * S(a * 9)) * f); return [C(a) * k * 1.06, S(a) * k * .92]; });
+  const borda = (r, f = 1) => Array.from({ length: 144 }, (_, i) => { const a = i / 144 * 2 * PI, k = r * (1 + (.05 * S(a * 3 + 1) + .035 * S(a * 5 + 2.2) + .02 * S(a * 9)) * f); return [C(a) * k * 1.06, S(a) * k * .92]; });
   let u = null, moedas, gente, tanque, mat; const N = 230, o = new Object3D(), _c = new Color(), _v = new Vector3(), fl = {}, alvo = {};
 
   function solo(p) {
-    const R = I.R, chapa = (r, h, y, c, f) => p.ex(borda(r, f), h, c, { rx: -90, y: y - .3 - h / 2, b: .3, r: .95 });
-    chapa(R + 1.5, .5, .24, "#6fd3cf", 1); chapa(R, 1.3, .7, "areia", 1); chapa(R - 2.1, .8, 1.02, "#5c9147", 1); chapa(R - 3, .3, 1.1, "#6a9f50", 1);
+    const R = I.R, chapa = (r, h, y, c, f, tex) => p.ex(borda(r, f), h, c, { rx: -90, y: y - .3 - h / 2, b: .3, r: .95, tex });
+    chapa(R + 1.5, .5, .24, "#6fd3cf", 1, 0); chapa(R, 1.3, .7, "areia", 1, 3); chapa(R - 2.1, .8, 1.02, "#5c9147", 1, 6); chapa(R - 3, .3, 1.1, "#6a9f50", 1, 6);
     /* praça e ruas */
     p.cl(6.4, 6.6, .24, "#e9edf0", { y: .98, n: 56, r: .7 }).to(6.2, .1, "sol", { rx: 90, y: 1.22, l: .5 }); for (let i = 0; i < 24; i++) { const a = i / 24 * 2 * PI; p.cx(.07, .02, 1.5, "#b9c6cf", { x: S(a) * 5.2, z: C(a) * 5.2, y: 1.215, ry: a * 180 / PI, b: 0 }); }
     const rua = pts => { const c = new CatmullRomCurve3(pts.map(([x, z]) => new Vector3(x, 0, z))), n = 26; for (let i = 0; i < n; i++) { const a = c.getPointAt(i / n), b = c.getPointAt((i + 1) / n), g = Math.atan2(b.x - a.x, b.z - a.z) * 180 / PI, d = a.distanceTo(b); p.cx(1.7, .1, d + .5, "#4b555c", { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, y: 1.1, ry: g, b: 0, r: .9 }); if (i % 2) p.cx(.1, .02, d * .8, "#ffe9a8", { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, y: 1.2, ry: g, b: 0 }); } };
@@ -41,7 +41,7 @@ window.Ilha = (() => {
     /* fila do emprego */
     p.cx(9.4, .16, 4.4, "#dfe6ea", { x: 0, y: 1.08, z: 17.2, b: .04, r: .8 }).placa("VAGAS", 2.6, .74, "azul", { x: 0, y: 2.7, z: 15 }); [-1.1, 1.1].forEach(x => p.cl(.06, .06, 1.7, "grafite", { x, y: 1.1, z: 15, n: 8 }));
     /* praia, árvores e bancos de praça */
-    for (let i = 0; i < 44; i++) { const a = i * 2.399 + .3, r = i < 22 ? 23.2 + (i % 3) * .5 : 8.6 + (i * 7 % 13), x = C(a) * r * 1.04, z = S(a) * r * .9, perto = [[-12, 10, 6.6], [14, 9, 7], [2, -14.6, 9], [16, -7, 5.4], [-22, -5, 6], [0, 16, 5.4], [0, 0, 7], [-7.4, -6.6, 2.4], [21, -1.4, 3], [-14, -13.4, 1.6]].some(([q, w, d]) => Math.hypot(x - q, z - w) < d); if (perto) continue; if (i < 22) Mapa.coqueiro(p, { x, y: .9, z, h: 3.8 + (i % 4) * .5, s: i }); else { const h = 1.1 + (i % 3) * .3; p.cl(.14, .2, h, "madeira", { x, y: 1.1, z, n: 8 }).es(1 + (i % 3) * .18, ["mata", "folha", "#4f9a3d"][i % 3], { x, y: 1.5 + h, z, n: 12, r: .9 }).es(.7, "folha", { x: x + .5, y: 2 + h, z: z + .3, n: 10, r: .9 }); } }
+    for (let i = 0; i < 44; i++) { const a = i * 2.399 + .3, r = i < 22 ? 23.2 + (i % 3) * .5 : 8.6 + (i * 7 % 13), x = C(a) * r * 1.04, z = S(a) * r * .9, perto = [[-12, 10, 6.6], [14, 9, 7], [2, -14.6, 9], [16, -7, 5.4], [-22, -5, 6], [0, 16, 5.4], [0, 0, 7], [-7.4, -6.6, 2.4], [21, -1.4, 3], [-14, -13.4, 1.6]].some(([q, w, d]) => Math.hypot(x - q, z - w) < d); if (perto) continue; if (i < 22) Mapa.coqueiro(p, { x, y: .9, z, h: 3.8 + (i % 4) * .5, s: i }); else { const h = 1.1 + (i % 3) * .3; Flora.planta(i % 5 ? "copa" : "arbusto", I.pos.x + x, i % 5 ? 1.05 : 1.15, I.pos.z + z, i % 5 ? .95 + (i % 3) * .12 : 1.7, i, ["#ffc83a", "#ff5d8f"][i % 2]); } }
   }
   /* fluxos: caminho em arco entre os bairros; a quantidade de moedas acompanha o valor */
   const arco = (a, b, h, lado = 0) => new CatmullRomCurve3([new Vector3(a[0], 2.4, a[1]), new Vector3((a[0] * 2 + b[0]) / 3 + lado, h, (a[1] * 2 + b[1]) / 3 + Math.abs(lado) * .4), new Vector3((a[0] + b[0] * 2) / 3 + lado, h, (a[1] + b[1] * 2) / 3 + Math.abs(lado) * .4), new Vector3(b[0], 2.4, b[1])]);
@@ -56,8 +56,8 @@ window.Ilha = (() => {
     vivos.liq = p.parte(-7.4, 2.8, -6.6); vivos.liq.cl(.42, .42, 1, "verm", { l: .7 });
     vivos.dol = p.parte(-14, 6.1, -13.4); PK.moeda(vivos.dol, { r: 1.5 }, "US$"); vivos.dol.placa("câmbio", 2, .5, "laranja", { y: -2.5 });
     vivos.ouro = Array.from({ length: 9 }, (_, i) => { const q = p.parte(20.1 + (i % 3) * .9, 1.4 + (i / 3 | 0) * .42, -1.4 + (i % 2) * .1); q.ex([[-.36, 0], [.36, 0], [.27, .34], [-.27, .34]], 1.7, "ouro", { ...OURO, b: .03 }); return q; });
-    vivos.fila = Array.from({ length: 16 }, (_, i) => { const q = p.parte(-3.8 + (i % 8) * 1.08, 1.2, 16.2 + (i / 8 | 0) * 1.6); PK.pessoa(q, ["verm", "laranja", "vinho", "coral"][i % 4], {}, 1.05); return q; });
-    vivos.trab = Array.from({ length: 12 }, (_, i) => { const q = p.parte(8 + (i % 6) * 1.5, 1.15, 14.6 + (i / 6 | 0) * 1.5 - i % 6 * .2); PK.pessoa(q, ["azul", "verde", "turq", "folha"][i % 4], {}, 1.05); return q; });
+    /* mercado de trabalho: quem perde a vaga anda da fábrica até a fila; quem é contratado faz o caminho de volta, com capacete */
+    vivos.gente = Array.from({ length: 26 }, (_, i) => { const q = Gente.nova({ esc: .86, ate: 210, corpo: i % 2 ? "mulher" : "homem", extras: i % 3 === 2 ? [["mochila", ["#1c7fe0", "#ffc21f", "#17a557"][i % 9 / 3 | 0]]] : i % 4 === 1 ? [["maleta", "#6b3b22"]] : [] }); q.papel = ""; q.vez = -1; return q; });
     g.add(p.fim(mat)); I.fum = fum;
     tanque = new Mesh(new CylinderGeometry(2.72, 2.72, 1, 48), new MeshStandardMaterial({ color: "#1c8fe8", roughness: .12, metalness: .05, emissive: "#0a4fa0", emissiveIntensity: .35 })); tanque.castShadow = true; g.add(tanque);
     moedas = new InstancedMesh(new CylinderGeometry(.34, .34, .13, 18), new MeshStandardMaterial({ roughness: .28, metalness: .25, emissiveIntensity: .3 }), N); moedas.frustumCulled = false; moedas.castShadow = true; for (let i = 0; i < N; i++) { o.scale.setScalar(0); o.updateMatrix(); moedas.setMatrixAt(i, o.matrix); moedas.setColorAt(i, _c.set("#ffc21f")); } g.add(moedas);
@@ -82,9 +82,21 @@ window.Ilha = (() => {
     [[I.capE, 1], [I.capS, -1]].forEach(([a, s]) => { const on = fora && alvo.cap * s > .8; a.u.uA.value = damp(a.u.uA.value, on ? .95 : 0, 4, dt); a.w.visible = a.u.uA.value > .01; a.u.uR.value = (.24 + Math.min(1, Math.abs(alvo.cap) / 40)) * grossura(); });
     if (!perto || Camera.m.dist.x > 420) { moedas.visible = false; return; } moedas.visible = true;
     const V = I.v; tanque.scale.y = u.Y; tanque.position.y = 1.72 + u.Y / 2; V.alvo.g.position.y = 1.72 + u.yp; V.liq.g.scale.y = u.inf; V.dol.g.position.y = 5.6 + u.E * .55; V.dol.g.rotation.y = Motor.calmo ? 0 : S(t * .7) * .5;
-    V.ouro.forEach((q, i) => { q.g.visible = i < Math.round(u.res); }); const fila = Math.round(u.u); V.fila.forEach((q, i) => { q.g.visible = i < fila; if (!Motor.calmo) q.g.rotation.y = S(t * .8 + i) * .3; }); V.trab.forEach((q, i) => { q.g.visible = i < 13 - Math.round(u.u * .75); if (!Motor.calmo) q.g.position.y = 1.15 + Math.abs(S(t * 3 + i)) * .12; });
+    V.ouro.forEach((q, i) => { q.g.visible = i < Math.round(u.res); }); trabalho(V.gente, Math.max(0, Math.min(20, Math.round(u.u))), dt);
     if (!Motor.calmo) I.fum.forEach(f => f(t));
     let i = 0; for (const k in fl) { const f = fl[k], n = Math.min(70, Math.round(u.f[k])); _c.set(CORES[k]); for (let j = 0; j < n && i < N; j++, i++) { const q = ((Motor.calmo ? 0 : t * 5.2 / f.L) + j / n) % 1, x = q * 60, a = f.pts[x | 0], b = f.pts[Math.min(60, (x | 0) + 1)], w = x % 1, s = Math.min(1, q * 9, (1 - q) * 9), z = (j * 7 % 5 - 2) * .26; o.position.set(a.x + (b.x - a.x) * w + z * .3, a.y + (b.y - a.y) * w + z * .25, a.z + (b.z - a.z) * w + z); o.rotation.set(PI / 2, 0, Motor.calmo ? 0 : t * 1.6 + j); o.scale.setScalar(Math.max(.001, s)); o.updateMatrix(); moedas.setMatrixAt(i, o.matrix); moedas.setColorAt(i, _c); } } moedas.count = i; moedas.instanceMatrix.needsUpdate = true; if (moedas.instanceColor) moedas.instanceColor.needsUpdate = true;
+  }
+  /* a taxa de desemprego decide quantos ficam na fila; o resto trabalha em volta da fábrica */
+  const FILA = i => [-3.9 + (i % 10) * .92, 16.3 + (i / 10 | 0) * 1.5], TRAB = i => [[8.2, 15.4], [10, 15.9], [11.8, 15.2], [13.6, 15.7], [15.4, 15], [17.2, 15.4], [8.6, 7.4], [19.4, 8.4], [19.6, 11], [9.4, 17], [12.6, 17.1], [16, 16.8]][i % 12], OFI = ["martela", "opera", "leva", "fala", "opera", "ouve", "martela", "opera", "aponta", "fala", "entrega", "opera"];
+  let nf = -1; function trabalho(l, fila, dt) {
+    if (nf < 0) l.forEach((q, i) => { const f = i < fila; poeEm(q, f ? "fila" : "trab", f ? i : i - fila, true); });
+    else if (nf !== fila) { const F = l.filter(q => q.papel === "fila").sort((a, b) => a.vez - b.vez), T = l.filter(q => q.papel === "trab").sort((a, b) => b.vez - a.vez); while (F.length < fila && T.length) { const q = T.shift(); F.push(q); q.papel = "fila"; } while (F.length > fila) { const q = F.shift(); T.push(q); q.papel = "trab"; q.vez = -1; } F.forEach((q, i) => poeEm(q, "fila", i)); const uso = new Set(T.filter(q => q.vez >= 0 && q.papel === "trab" && q.la).map(q => q.vez)); let k = 0; T.forEach(q => { if (q.la && q.vez >= 0) return; while (uso.has(k)) k++; uso.add(k); poeEm(q, "trab", k); }); }
+    nf = fila; l.forEach(q => { q.on = q.papel === "fila" || q.vez < 12 || !!q.rota; Gente.caminha(q, dt); });
+  }
+  function poeEm(q, papel, vez, ja) {
+    q.papel = papel; q.vez = vez; q.la = papel === "trab"; const [x, z] = papel === "fila" ? FILA(vez) : TRAB(vez), px = I.pos.x + x, pz = I.pos.z + z, g = papel === "fila" ? (vez % 10 === 0 ? PI : -PI / 2) + (vez * 37 % 10 - 5) * .05 : PI + (vez * 53 % 20 - 10) * .08, clipe = papel === "fila" ? ["espera", "celular", "triste", "parado", "espera", "ouve", "aflito"][vez % 7] : OFI[vez % 12], humor = papel === "fila" ? -.65 : .6; q.y = 1.22; const cap = q.extras.findIndex(e => e[0] === "capacete");
+    if (papel === "trab" && cap < 0) { q.extras.push(["capacete", [1, .87, .35]]); q.partes.push("capacete"); q.fl |= 8; } if (papel === "fila" && cap >= 0) { q.extras.splice(cap, 1); q.partes.splice(q.partes.indexOf("capacete"), 1); q.fl &= ~8; } const cel = clipe === "celular", ic = q.extras.findIndex(e => e[0] === "celular"); if (cel && ic < 0) { q.extras.push(["celular", [.35, .38, .44]]); q.partes.push("celular"); } if (!cel && ic >= 0) { q.extras.splice(ic, 1); q.partes.splice(q.partes.indexOf("celular"), 1); }
+    if (ja || Motor.calmo) { q.x = px; q.z = pz; q.g = q.rumo = g; q.rota = null; q.a = clipe; q.b = null; q.humor = humor; return; } const longe = Math.abs(q.x - px) > 3; Gente.vai(q, longe ? [[px + (q.x - px) * .5, I.pos.z + 18.9 + (q.sem - .5) * 1.2], [px, pz]] : [[px, pz]], { g, clipe, humor, corre: longe && papel === "trab" });
   }
   I.ponto = k => { const a = I.rot[k]; return new Vector3(I.pos.x + a[0], a[1], I.pos.z + a[2]); };
   I.vista = (o = {}) => ({ x: I.pos.x, y: 3.4, z: I.pos.z, guina: .06, mergulho: .5, dist: 78, tempo: .9, ...o });

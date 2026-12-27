@@ -16,7 +16,7 @@ window.Veic = (() => {
   const farol = (p, x, y, z, w = .2, h = .1) => [1, -1].forEach(s => p.cx(.07, h, w, "#fff4cf", { x, y, z: z * s, b: .02, l: 2.1, r: .08 }));
   const lant = (p, x, y, z, w = .2, h = .1) => [1, -1].forEach(s => p.cx(.06, h, w, "#ff2a2a", { x, y, z: z * s, b: .02, l: 1.3, r: .12 }));
   const retro = (p, x, y, z, c) => [1, -1].forEach(s => p.cx(.1, .1, .14, c, { x, y, z: z * s, b: .035, ...TINTA }));
-  const gente = (p, x, y, z, c = "coral", s = 1) => p.tr([[0, 0], [.17 * s, .02 * s], [.17 * s, .26 * s], [.07 * s, .38 * s], [0, .4 * s]].reverse(), c, { x, y, z, n: 16, r: .7 }).es(.115 * s, "pele", { x, y: y + .5 * s, z, r: .6, n: 14 }).es(.12 * s, "#2b1a10", { x: x - .02 * s, y: y + .54 * s, z, sy: .8, r: .9, n: 12 });
+  const gente = (p, x, y, z, c = "coral", s = 1) => p.alguem({ x, y: y - .30 * s, z, g: 90, camisa: Kit.cor(c), clipe: "dirige" }, .52 * s);
 
   const V = {};
   V.em = em; V.roda = roda; V.chapa = chapa; V.gente = gente; V.TINTA = TINTA; V.VIDRO = VIDRO; V.FUME = FUME; V.CROMO = CROMO; V.lata = lata;

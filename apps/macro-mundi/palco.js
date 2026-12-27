@@ -14,7 +14,7 @@ window.Palco = (() => {
   P.mira = (tipo, ...x) => { ultima = [tipo, ...x]; if (P.ok) aponta(false); };
   function aponta(ja) {
     if (!ultima) return; const [tipo, id, k] = ultima, a = area(), o = desloca(a), larga = a.w / a.h > 1.15 && !DEITADO.matches; P.fundo = a.y + a.h / 2; P.modo = tipo; Mundo.foco = null; Camera.limite = null; if (Vida.bancada.g) Vida.bancada.g.visible = tipo === "bancada"; Ilha.comercio(tipo === "ilha" || tipo === "mundo" && id && id.ilha);
-    if (tipo === "cena") { Mundo.foco = [Mundo.por[id], k]; Camera.limiteD = [6, 34]; Camera.minM = .06; Camera.vai({ ...Mundo.vista.cena(id, k), ...o, dist: cabe(6, 4.9, a, 10.2, 27) }, ja); }
+    if (tipo === "cena") { Mundo.foco = [Mundo.por[id], k]; Camera.limiteD = [6, 34]; Camera.minM = .06; Camera.vai({ ...Mundo.vista.cena(id, k), ...o, dist: cabe(6.7, 4.8, a, 11.4, 28) }, ja); }
     if (tipo === "parada") { Camera.limiteD = [22, 160]; Camera.minM = .16; Camera.vai({ ...Mundo.vista.doca(id), ...o, dist: cabe(25, 17, a, 36, 96) }, ja); }
     if (tipo === "ilha") { Camera.limiteD = [34, 420]; Camera.minM = .2; Camera.vai({ ...Ilha.vista(), ...o, dist: cabe(58, 42, a, 74, 190), ...(id || {}) }, ja); }
     if (tipo === "bancada") { Camera.limiteD = [16, 60]; Camera.minM = .1; const B = Vida.bancada, n = B.cols ? B.cols.length : 3; Camera.vai({ x: B.pos.x, y: 4.2, z: B.pos.z, guina: .16, mergulho: .22, ...o, dist: cabe(Math.max(9, n * 3.4 + 2), 13.6, a, 21, 60), tempo: .8 }, ja); }

@@ -3,46 +3,24 @@ window.Vida = (() => {
   const { Vector3, Group, Mesh, InstancedMesh, Object3D, Color, MeshStandardMaterial, MeshBasicMaterial, TorusGeometry, PlaneGeometry, RoundedBoxGeometry, DoubleSide } = T3, { Peca, OURO } = Kit, PI = Math.PI, S = Math.sin, C = Math.cos;
   const damp = T3.MathUtils.damp, V = {};
 
-  /* ---------- Capi: capivara economista, boné e colete ---------- */
-  function modeloCapi() {
-    const pelo = "#a8693c", claro = "#d9a066", esc = "#3a2416", p = new Peca();
-    p.tr([[0, .16], [.34, .18], [.5, .42], [.52, .72], [.44, 1.06], [.3, 1.34], [0, 1.42]], pelo, { n: 40, r: .75 })
-      .tr([[.47, .34], [.555, .5], [.565, .74], [.49, 1.06], [.36, 1.28]], "laranja", { n: 40, r: .55 })
-      .es(.4, claro, { y: .74, z: .215, sx: .68, sy: 1.22, sz: .95, r: .8 })
-      .tb([[-.2, .36, .5], [-.27, .72, .5], [-.17, 1.16, .39]], .035, "#e9ff5a", { seg: 14, l: .7 }).tb([[.2, .36, .5], [.27, .72, .5], [.17, 1.16, .39]], .035, "#e9ff5a", { seg: 14, l: .7 }).to(.558, .038, "#e9ff5a", { rx: 90, y: .58, l: .7 })
-      .cl(.075, .075, .04, "ouro", { x: -.41, y: .98, z: .33, rx: 78, ry: -40, ...OURO })
-      .es(.21, esc, { x: -.23, y: .12, z: .12, sy: .6, sz: 1.35, r: .8 }).es(.21, esc, { x: .23, y: .12, z: .12, sy: .6, sz: 1.35, r: .8 });
-    const cab = p.parte(0, 1.5, .04);
-    cab.es(.42, pelo, { y: .2, sx: 1.02, sy: .98, sz: 1.12, r: .75 }).es(.31, claro, { y: .1, z: .38, sx: 1.12, sy: .84, sz: .96, r: .7 })
-      .es(.1, esc, { y: .23, z: .645, sx: 1.45, sy: .78, sz: .7, r: .35 }).tb([[-.17, .075, .615], [-.09, .01, .655], [0, .035, .672], [.09, .01, .655], [.17, .075, .615]], .017, esc, { seg: 24 }).cx(.11, .075, .04, "branco", { y: -.045, z: .64, b: .015 })
-      .es(.075, esc, { x: -.235, y: .35, z: .33, r: .12 }).es(.075, esc, { x: .235, y: .35, z: .33, r: .12 }).es(.026, "branco", { x: -.215, y: .378, z: .395, l: .7 }).es(.026, "branco", { x: .255, y: .378, z: .395, l: .7 })
-      .es(.06, "rosa", { x: -.36, y: .17, z: .3, sz: .4, r: .9 }).es(.06, "rosa", { x: .36, y: .17, z: .3, sz: .4, r: .9 })
-      .es(.12, pelo, { x: -.33, y: .5, z: -.06, sz: .55, r: .8 }).es(.12, pelo, { x: .33, y: .5, z: -.06, sz: .55, r: .8 }).es(.07, claro, { x: -.335, y: .5, z: -.005, sz: .4 }).es(.07, claro, { x: .335, y: .5, z: -.005, sz: .4 })
-      .tr([[0, .27], [.12, .262], [.24, .215], [.33, .12], [.36, 0]], "azul", { y: .5, z: -.02, rx: -7, r: .55, n: 36 }).tr([[.362, 0], [.374, .02], [.366, .08], [.35, .09]], "sol", { y: .5, z: -.02, rx: -7, n: 36 }).es(.045, "sol", { y: .775, z: -.05 })
-      .cl(.3, .3, .035, "azul", { y: .52, z: .27, rx: 10, sx: .95, sz: .9, r: .4 }).cx(.24, .13, .03, "branco", { y: .585, z: .315, rx: -16, b: .02 }).tx("PIB", .2, .11, { y: .65, z: .328, rx: -16, cor: "azul" });
-    const braco = s => { const b = p.parte(.47 * s, 1.12, .04); b.tb([[0, 0, 0], [.1 * s, -.22, .04], [.09 * s, -.44, .13]], .105, pelo, { seg: 10, r: .75 }).es(.125, esc, { x: .09 * s, y: -.48, z: .15, r: .8 }).es(.14, "laranja", { y: -.02, r: .55 }); return b; };
-    const be = braco(-1), bd = braco(1); const g = p.fim(Kit.material()); return { g, cab, be, bd };
-  }
-  const K = { on: false, ang: 0, r: 8.5, y: 0, humor: "", th: 0, passo: 0 };
-  V.criaCapi = () => { Object.assign(K, modeloCapi()); K.raiz = new Group(); K.raiz.add(K.g); K.raiz.visible = false; Motor.cena.add(K.raiz); };
-  /* a Capi anda pela borda da parada até o lado do objeto */
+  /* ---------- Capi: onde ela fica e por onde anda. O corpo e os gestos moram em capi.js ---------- */
+  const K = { on: false, ang: 0, r: 9.3, v: 0 }, FORA = 9.86, FICA = 9.28, _alvo = new Vector3();
+  V.criaCapi = () => { Capi.cria(); };
+  const lugar = p => p ? p.a - 13.5 * PI / 180 : -.3;
+  /* chega andando pela borda: se está longe, começa a poucos metros, nunca atravessa um pedestal */
   V.capi = (d, k, ja) => {
-    if (!K.g) return; const p = d.pecas[k], alvo = p ? p.a - 13.5 * PI / 180 : -.3, nova = K.d !== d; K.d = d; K.alvo = alvo; if (nova || !K.on || ja) { K.ang = nova ? alvo - .5 : alvo; K.sobe = nova ? 0 : 1; } K.on = true; K.raiz.visible = true;
+    if (!Capi.raiz) return; const p = d.pecas[k], alvo = lugar(p), nova = K.d !== d || !K.on; K.d = d; K.p = p; K.alvo = alvo; if (nova || ja || Motor.calmo) { K.ang = ja || Motor.calmo ? alvo : alvo - .50; K.v = 0; } else if (Math.abs(alvo - K.ang) > .85) K.ang = alvo - Math.sign(alvo - K.ang) * .85;
+    K.chegou = Math.abs(K.alvo - K.ang) < .02; K.on = true; if (nova || ja || Motor.calmo) { K.r = K.chegou ? FICA : FORA; Capi.poe(d.pos.x + S(K.ang) * K.r, d.pos.y + .03, d.pos.z + C(K.ang) * K.r, K.ang + PI / 2); }
   };
-  V.humor = h => { K.humor = h; K.th = 0; };
-  V.semCapi = () => { K.on = false; if (K.raiz) K.raiz.visible = false; };
+  V.humor = h => { K.humor = h; if (K.chegou || h === "feliz" || h === "triste") Capi.sente(h); Capi.diz({ aponta: 6, feliz: 2.6, triste: 2.8, pensa: 1.6 }[h] || 0); if (window.Gente) Gente.reage(h); };
+  V.semCapi = () => { K.on = false; if (Capi.raiz) Capi.some(); };
   function passoCapi(dt, t) {
-    if (!K.on) return; const d = K.d, dif = K.alvo - K.ang, anda = Math.abs(dif) > .012; K.ang += Math.sign(dif) * Math.min(Math.abs(dif), dt * 1.05 * (Motor.calmo ? 50 : 1)); K.passo = damp(K.passo, anda ? 1 : 0, 9, dt); K.sobe = damp(K.sobe ?? 1, 1, 5, dt); K.th += dt;
-    let y = Math.abs(S(t * 9)) * .2 * K.passo, cx = 0, cz = 0, be = .12, bd = -.12, bex = 0, bdx = 0, rx = 0; const h = K.humor, q = K.th, calm = Motor.calmo;
-    if (h === "feliz" && q < 1.7 && !calm) { y += Math.abs(S(q * 7.4)) * .55 * (1 - q / 1.7); be = -2.5 + S(q * 16) * .25; bd = 2.5 - S(q * 16) * .25; rx = -.12; }
-    else if (h === "triste" && q < 2) { cx = .3; cz = calm ? 0 : S(q * 6) * .13; be = .05; bd = -.05; }
-    else if (h === "pensa") { cz = .16; bdx = -1.95; bd = -.42; cx = -.06; }
-    else if (h === "aponta") { bd = 1.45 + (calm ? 0 : S(t * 2.2) * .06); cz = -.06; }
-    if (!calm) { cx += S(t * 1.3) * .03; be += S(t * 1.7) * .04; bd -= S(t * 1.7 + .5) * .04; if (K.passo > .1) { bex += S(t * 9) * .7 * K.passo; bdx -= S(t * 9) * .7 * K.passo; } }
-    const f = 1 - Math.exp(-dt * 13), m = (o, a, v) => { o.rotation[a] += (v - o.rotation[a]) * f; }; m(K.cab.g, "x", cx); m(K.cab.g, "z", cz); m(K.be.g, "z", -be); m(K.bd.g, "z", -bd * -1); m(K.be.g, "x", bex); m(K.bd.g, "x", bdx); m(K.g, "x", rx);
-    K.raiz.position.set(d.pos.x + S(K.ang) * K.r, d.pos.y + .02 + y, d.pos.z + C(K.ang) * K.r); K.raiz.scale.setScalar(.98 * K.sobe); if (!calm) K.g.scale.y = 1 + S(t * 2.1) * .012;
-    const cam = Motor.cam.position, olha = K.passo > .35 ? K.ang + Math.sign(dif) * PI / 2 : Math.atan2(cam.x - K.raiz.position.x, cam.z - K.raiz.position.z) + .12; let a = olha - K.raiz.rotation.y; a = Math.atan2(S(a), C(a)); K.raiz.rotation.y += a * (1 - Math.exp(-dt * 8));
+    if (Capi.raiz && K.nv !== Motor.nivel) { K.nv = Motor.nivel; Capi.pelo(); } if (!K.on) return; const d = K.d, dif = K.alvo - K.ang, falta = Math.abs(dif) * FORA, teto = falta > 3.6 ? 3.3 : 1.7; K.v = Math.min(teto, K.v + dt * 5, Math.sqrt(2 * 3.2 * falta) + .02); K.ang += Math.sign(dif) * Math.min(Math.abs(dif), K.v * dt / FORA); if (falta < .02) { K.ang = K.alvo; K.v = 0; }
+    K.r += ((falta > .9 ? FORA : mistura(FICA, FORA, falta / .9)) - K.r) * (1 - Math.exp(-dt * 6)); if (!K.chegou && falta < .05) { K.chegou = true; Capi.sente(K.humor === "aponta" && !K.oi ? (K.oi = 1, "acena") : K.humor); K.tOi = 0; } if (K.chegou && Capi.humor === "acena" && (K.tOi += dt) > 2.3) Capi.sente(K.humor);
+    const x = d.pos.x + S(K.ang) * K.r, z = d.pos.z + C(K.ang) * K.r, cam = Motor.cam.position; if (K.p) K.p.s.getWorldPosition(_alvo).setY(_alvo.y + 1.05); if (Capi.voz) Capi.diz(.4);
+    Capi.passo(dt, t, { x, y: d.pos.y + .03, z, g: Math.atan2(cam.x - x, cam.z - z) + .16, alvo: _alvo });
   }
+  const mistura = (a, b, k) => a + (b - a) * Math.min(1, Math.max(0, k));
 
   /* ---------- confete e onda de luz ---------- */
   let conf, anel, bits = [], iB = 0; const o = new Object3D(), CORES = ["#ff5a43", "#ffc21f", "#17a557", "#1c7fe0", "#ff4f8b", "#0cc0b4", "#ffffff"];
@@ -80,5 +58,5 @@ window.Vida = (() => {
   function passoBancada(dt) { if (!B.on) return; const l = Motor.calmo ? 60 : 7; B.blocos.forEach(q => { q.h = damp(q.h, q.H, l, dt); q.y = damp(q.y, q.Y, l, dt); q.x = damp(q.x, q.X, l, dt); q.m.visible = q.h > .012; if (!q.m.visible) return; q.m.material.color.lerp(q.c, 1 - Math.exp(-dt * 8)); q.m.scale.set(q.L || 2, q.h, 2.1); q.m.position.set(q.x, q.y + q.h / 2, 0); }); }
 
   V.cria = () => { V.criaCapi(); V.criaEfeitos(); V.criaBancada(); Motor.passos.push((dt, t) => { passoCapi(dt, t); passoEfeitos(dt); passoBancada(dt); }); };
-  V.K = K; V.modeloCapi = modeloCapi; return V;
+  V.K = K; return V;
 })();

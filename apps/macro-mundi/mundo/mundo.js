@@ -6,17 +6,17 @@ window.Mundo = (() => {
 
   function base(d, n) {
     const p = new Peca(), R = P.RAIO, c = d.cor;
-    p.tr([[0, -.02], [R - .9, 0], [R - .28, -.05], [R, -.32], [R - .06, -.8], [R - .4, -2.4], [0, -2.5]].reverse(), "branco", { n: 72, r: .5 });
+    p.tr([[0, -.02], [R - .9, 0], [R - .28, -.05], [R, -.32], [R - .06, -.8], [R - .4, -2.4], [0, -2.5]].reverse(), "branco", { n: 72, r: .5, tex: 7 });
     /* rosa dos ventos no piso */
     for (let i = 0; i < 16; i++) { const a = i / 16 * 2 * PI, L = i % 4 === 0 ? 2.3 : i % 2 === 0 ? 1.7 : 1.1; p.ex([[-.3, 0], [.3, 0], [0, L]], .02, i % 4 === 0 ? c : i % 2 ? "#c3d0d8" : "#7f97a5", { x: S(a) * 5.35, z: C(a) * 5.35, y: .012, rx: -90, ry: a * 180 / PI + 180, b: 0, r: .7 }); }
-    p.tr([[R - 2.5, .012], [R - 2.38, .05], [R - 2.24, .05], [R - 2.12, .012]].reverse(), c, { n: 72, r: .3 }).cl(5.1, 5.1, .05, "#" + new Color(c).lerp(new Color("#eef4f6"), .82).getHexString(), { n: 56, r: .55 }).to(5.1, .07, "ouro", { rx: 90, y: .05, ...OURO }).to(R - .1, .1, c, { rx: 90, y: -.5, l: .9 });
+    p.tr([[R - 2.5, .012], [R - 2.38, .05], [R - 2.24, .05], [R - 2.12, .012]].reverse(), c, { n: 72, r: .3 }).cl(5.1, 5.1, .05, "#" + new Color(c).lerp(new Color("#eef4f6"), .82).getHexString(), { n: 56, r: .55, tex: 7 }).to(5.1, .07, "ouro", { rx: 90, y: .05, ...OURO }).to(R - .1, .1, c, { rx: 90, y: -.5, l: .9 });
     for (let i = 0; i < 72; i++) { const a = i / 72 * 2 * PI; p.cx(i % 6 ? .05 : .09, .02, i % 6 ? .2 : .42, "#8aa0ad", { x: S(a) * (R - 1.25), z: C(a) * (R - 1.25), y: .004, ry: a * 180 / PI, b: 0 }); }
     for (let i = 0; i < n; i++) { const a = ang(n, i), x = S(a) * 7.9, z = C(a) * 7.9; p.cl(1.42, 1.56, .26, "branco", { x, z, n: 32 }).to(1.44, .055, c, { x, z, y: .27, rx: 90, l: .5 }); }
     { const a = 142 * PI / 180, x = S(a) * 9.2, z = C(a) * 9.2; p.cl(.05, .06, 3.2, "cinza", { x, z, n: 10, ...ACO }).es(.1, "ouro", { x, y: 3.25, z, ...OURO }).placa(d.cidade, Math.max(1.6, d.cidade.length * .2 + .5), .62, c, { x, y: 2.3, z: z + .08 }); }
-    (n > 8 ? [123, 237] : [118, 242]).forEach((g, j) => { const a = g * PI / 180, x = S(a) * 9.1, z = C(a) * 9.1; p.cl(.8, .7, .5, "branco", { x, z }).cl(.72, .72, .06, "cafe", { x, z, y: .46, r: .9 }); for (let i = 0; i < 9; i++) p.es(.2, i % 3 ? "folha" : ["rosa", "sol"][j], { x: x + C(i * 2.4) * .42, y: .62 + (i % 3) * .1, z: z + S(i * 2.4) * .42, n: 8, r: .8 }); });
+    (n > 8 ? [123, 237] : [118, 242]).forEach((g, j) => { const a = g * PI / 180, x = S(a) * 9.1, z = C(a) * 9.1; p.cl(.8, .7, .5, "branco", { x, z }).cl(.72, .72, .06, "cafe", { x, z, y: .46, r: .9 }); [[0, 0, 1.15], [.38, .22, .8], [-.36, .26, .85], [.02, -.42, .8]].forEach(([a, b, e], i) => Flora.planta("arbusto", d.pos.x + x + a, d.pos.y + .50, d.pos.z + z + b, e, i * 2, [["#ff5d8f", "#ffc83a"][j], "#ffffff"][i % 2])); });
     d.g.add(p.fim(d.mat));
     /* anel de progresso: um segmento por ideia aprendida */
-    const q = P.gomos = 8; d.segs = new InstancedMesh(new T3.RoundedBoxGeometry(1, .16, .3, 1, .05), new MeshStandardMaterial({ roughness: .3 }), n * q); const o = new Object3D(), tot = 2 * PI * .74, w = tot / n; for (let i = 0; i < n * q; i++) { const a = -tot / 2 + ((i / q | 0) + .05 + (i % q + .5) / q * .9) * w; o.position.set(S(a) * (R - .62), .1, C(a) * (R - .62)); o.rotation.y = a; o.scale.set((R - .62) * w * .9 / q * 1.06, 1, 1); o.updateMatrix(); d.segs.setMatrixAt(i, o.matrix); d.segs.setColorAt(i, new Color("#cfdcdc")); } d.g.add(d.segs);
+    const q = P.gomos = 8; d.segs = new InstancedMesh(new T3.RoundedBoxGeometry(1, .06, .34, 1, .02), new MeshStandardMaterial({ roughness: .3 }), n * q); const o = new Object3D(), tot = 2 * PI * .74, w = tot / n; for (let i = 0; i < n * q; i++) { const a = -tot / 2 + ((i / q | 0) + .05 + (i % q + .5) / q * .9) * w; o.position.set(S(a) * (R - .62), -.012, C(a) * (R - .62)); o.rotation.y = a; o.scale.set((R - .62) * w * .9 / q * 1.06, 1, 1); o.updateMatrix(); d.segs.setMatrixAt(i, o.matrix); d.segs.setColorAt(i, new Color("#cfdcdc")); } d.g.add(d.segs);
     /* festa de quem fecha a parada: bandeirinhas e luzes */
     const j = new Peca(), K = ["coral", "sol", "azul", "folha", "rosa", "turq"], arco = [128, 152, 180, 208, 232].map(a => [S(a * PI / 180) * 9.6, 4.6, C(a * PI / 180) * 9.6]); arco.forEach(([x, y, z]) => j.cl(.05, .06, y, "branco", { x, z, n: 8 })); for (let q = 0; q < 4; q++) for (let i = 1; i < 12; i++) { const t = i / 12, a = arco[q], b = arco[q + 1], x = a[0] + (b[0] - a[0]) * t, z = a[2] + (b[2] - a[2]) * t, y = 4.55 - S(t * PI) * .7; j.ex([[-.15, 0], [.15, 0], [.15, -.34], [0, -.2], [-.15, -.34]], .02, K[(i + q) % 6], { x, y, z, ry: Math.atan2(-(b[2] - a[2]), b[0] - a[0]) * 180 / PI, b: 0, l: .25 }); if (i % 3 === 0) j.es(.07, "sol", { x, y: y + .06, z, l: 4, n: 6 }); }
     d.jardim = j.fim(P.matFesta = P.matFesta || Kit.material()); d.jardim.visible = false; d.g.add(d.jardim);
@@ -24,7 +24,7 @@ window.Mundo = (() => {
 
   /* lista = [{ id, nome, cor, cidade, lugar:[lon,lat], cenas:[{ p:[nome, ...args] }] }] */
   P.monta = async (lista, avanca = () => {}) => {
-    const n = lista.length;
+    const n = lista.length; Gente.inicia();
     const alvo = lista.map(l => { const [x, z] = Mapa.P(...l.lugar); return { pos: new Vector3(x, 0, z), vila: l.vila }; }); if (window.Ilha) { const [x, z] = Mapa.P(...Ilha.lugar); Ilha.pos.set(x, .9, z); Mapa.chatos.push({ x, z, r: 0, y: 0 }); }
     await Mapa.monta(alvo, k => avanca(k)); if (window.Ilha) { Ilha.monta(); await avanca(.38); }
     for (let i = 0; i < n; i++) {
@@ -49,6 +49,6 @@ window.Mundo = (() => {
   P.mostra = (id, k) => { const d = P.por[id]; if (d && d.pecas[k]) d.pecas[k].alvo = 1; };
   /* enquadramentos */
   P.vista = { doca: (id, o = {}) => { const d = P.por[id]; return { x: d.pos.x, y: d.pos.y + 4, z: d.pos.z, guina: .28, mergulho: .38, dist: 40, tempo: .8, ...o }; },
-    cena: (id, k, o = {}) => { const d = P.por[id], p = d.pecas[k]; return { x: d.pos.x + S(p.a) * 7.2, y: d.pos.y + 1.75, z: d.pos.z + C(p.a) * 7.2, guina: p.a * .86 + .16, mergulho: .24, dist: 10.5, tempo: .7, ...o }; } };
+    cena: (id, k, o = {}) => { const d = P.por[id], p = d.pecas[k]; const m = p.a - .085; return { x: d.pos.x + S(m) * 7.75, y: d.pos.y + 1.68, z: d.pos.z + C(m) * 7.75, guina: p.a * .88 + .10, mergulho: .24, dist: 10.5, tempo: .7, ...o }; } };
   return P;
 })();
