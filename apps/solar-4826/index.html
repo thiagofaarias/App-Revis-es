@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Porto 7.014</title>
+<meta name="claude:search" content="Jogo de estudo em 3D sobre o ICMS da Bahia, Lei 7.014/1996. São 15 docas com 136 ideias, casos de cálculo com valores novos, laboratório, duelos, questões no estilo Cesgranrio e revisão espaçada. Traz a lei completa comentada artigo por artigo e quadros de alíquotas, DIFAL, antecipação, substituição tributária, prazos e multas.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>(() => { const r = document.documentElement, t = r.dataset.theme; r.dataset.tema = (t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches) ? "escuro" : "claro"; })();</script>
+<link rel="stylesheet" href="fontes.css">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<canvas id="mundo" role="img" aria-label="Porto em 3D com quinze docas, uma para cada assunto da lei"></canvas>
+<div id="rotulos"></div>
+<header id="topo"><a class="marca" href="#porto" aria-label="Porto 7.014, início"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 20c2.2 5.5 6.4 7.5 11 7.5s8.8-2 11-7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><path d="M16 11v15M10.5 15h11" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><circle cx="16" cy="7" r="3.6" fill="var(--sol)"/></svg><b>Porto 7.014</b></a><a class="marca" id="verdocas" href="#docas">Docas</a><nav id="barra" aria-label="Principal"></nav></header>
+<main><section id="painel" class="painel" hidden aria-label="Conversa da doca"></section><section id="passo" class="passo" hidden aria-label="Próximo passo"></section><div id="folha" class="folha" hidden></div></main>
+<div id="aviso" role="status"></div>
+<div id="splash"><div><b>Porto 7.014</b><p>O ICMS da Bahia, doca por doca</p><div id="carga"><i></i></div></div></div>
+<script src="dados/docas1.js"></script>
+<script src="dados/docas2.js"></script>
+<script src="dados/docas3.js"></script>
+<script src="dados/questoes1.js"></script>
+<script src="dados/questoes2.js"></script>
+<script src="dados/jogos.js"></script>
+<script src="dados/lei.js"></script>
+<script src="dados/notas.js"></script>
+<script src="dados/quadro.js"></script>
+<script src="tres.js"></script>
+<script src="mundo/motor.js"></script>
+<script src="mundo/mar.js"></script>
+<script src="mundo/kit.js"></script>
+<script src="mundo/marcos.js"></script>
+<script src="mundo/pecas.js"></script>
+<script src="mundo/camera.js"></script>
+<script src="mundo/vida.js"></script>
+<script src="mundo/porto.js"></script>
+<script src="estado.js"></script>
+<script src="som.js"></script>
+<script src="nucleo.js"></script>
+<script src="palco.js"></script>
+<script src="aula.js"></script>
+<script src="treino.js"></script>
+<script src="rota.js"></script>
+<script src="lab.js"></script>
+<script src="leitor.js"></script>
+<script src="telas.js"></script>
+</body>
+</html>
