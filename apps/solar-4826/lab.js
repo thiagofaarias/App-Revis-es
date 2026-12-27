@@ -25,7 +25,7 @@ window.Lab = (() => {
   let val = {};
   function lista() {
     Palco.semGente(); Palco.rotulos([]); if (Palco.ok) Vida.mostraBlocos([{ nome: "", blocos: [{ v: 5, cor: AZ }, { v: 1.4, cor: CO }] }, { nome: "", blocos: [{ v: 4, cor: TU }, { v: 1, cor: VE }, { v: 1, cor: SO }] }, { nome: "", blocos: [{ v: 3, cor: RO }, { v: 1, cor: SO }] }]); Palco.mira("bancada");
-    Painel.mostra({ classe: "doca", topo: `<button class="redondo" data-ir="treinar" data-t="escape" aria-label="Voltar">${ic("volta")}</button><div class="onde"><b>Laboratório</b><span>${L.length} bancadas</span></div>`, corpo: `<h2>Veja a conta em blocos</h2><p class="lema">Mude os valores e o solar refaz a conta na sua frente.</p><ul class="menu">${L.map(l => `<li><a href="#lab-${l.id}" style="${DP[l.r].tons}"><b>${esc(l.t)}</b><span>${esc(l.f)}</span></a></li>`).join("")}</ul>` });
+    Painel.mostra({ classe: "sala", topo: `<button class="redondo" data-ir="treinar" data-t="escape" aria-label="Voltar">${ic("volta")}</button><div class="onde"><b>Laboratório</b><span>${L.length} bancadas</span></div>`, corpo: `<h2>Veja a conta em blocos</h2><p class="lema">Mude os valores e o solar refaz a conta na sua frente.</p><ul class="menu">${L.map(l => `<li><a href="#lab-${l.id}" style="${DP[l.r].tons}"><b>${esc(l.t)}</b><span>${esc(l.f)}</span></a></li>`).join("")}</ul>` });
   }
   function abre(id) {
     const l = L.find(x => x.id === id); if (!l) return lista(); const d = DP[l.r]; val[id] = val[id] || Object.fromEntries(l.campos.map(c => [c.k, c.tipo === "faixa" ? c.ini : c.ops[c.ini][1]])); let nb = -1; const v = val[id], i = L.indexOf(l), seg = L[(i + 1) % L.length]; Palco.semGente();
