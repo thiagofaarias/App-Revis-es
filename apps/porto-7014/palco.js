@@ -13,11 +13,12 @@ window.Palco = (() => {
   /* mira("cena", id, k) | mira("doca", id) | mira("porto") | mira("perto", id) | mira("bancada") */
   P.mira = (tipo, ...x) => { ultima = [tipo, ...x]; if (P.ok) aponta(false); };
   function aponta(ja) {
-    if (!ultima) return; const [tipo, id, k] = ultima, a = area(), o = desloca(a); P.fundo = a.y + a.h / 2; P.modo = tipo; Porto.foco = null; Camera.limite = null;
-    if (tipo === "cena") { Porto.foco = [Porto.por[id], k]; Camera.limiteD = [6, 34]; Camera.minM = .06; Camera.vai({ ...Porto.vista.cena(id, k), ...o, dist: cabe(6, 4.9, a, 10.2, 27) }, ja); }
+    if (!ultima) return; const [tipo, id, k] = ultima, a = area(), o = desloca(a); P.fundo = a.y + a.h / 2; P.modo = tipo; Porto.foco = null; Camera.limite = null; if (Motor.foco) { Motor.foco.f = { cena: 1, galeria: 1, bancada: .8, doca: .55, carga: .4, porto: .3 }[tipo] || 0; if (ja) Motor.foco.x = Motor.foco.f; }
+    if (tipo === "cena") { Porto.foco = [Porto.por[id], k]; Camera.limiteD = [6, 34]; Camera.minM = .06; Camera.vai({ ...Porto.vista.cena(id, k), ...o, dist: cabe(6.7, 4.9, a, 11.4, 27) }, ja); }
     if (tipo === "doca") { Camera.limiteD = [22, 110]; Camera.minM = .16; Camera.vai({ ...Porto.vista.doca(id), ...o, dist: cabe(25, 17, a, 36, 96) }, ja); }
     if (tipo === "carga") { const d = Porto.por[id]; Camera.limiteD = [22, 110]; Camera.vai({ x: d.pos.x, y: d.pos.y + 4.6, z: d.pos.z + 2, guina: -.22, mergulho: .24, ...o, dist: cabe(22, 16, a, 34, 92), tempo: .95 }, ja); }
     if (tipo === "bancada") { Camera.limiteD = [16, 60]; Camera.minM = .1; const n = Vida.bancada.cols ? Vida.bancada.cols.length : 3; Camera.vai({ x: 0, y: 3.5, z: 66, guina: .16, mergulho: .24, ...o, dist: cabe(Math.max(9, n * 3.4 + 2), 13.6, a, 21, 60), tempo: .8 }, ja); }
+    if (tipo === "galeria") { const v = Porto.pronto === false ? null : Trip.lugarDe(id); Camera.limiteD = [4.5, 30]; Camera.minM = .02; Camera.vai({ x: v.x, y: v.y + (id === "tartaruga" || id === "capi" ? 1.24 : 1.06), z: v.z, guina: .16, mergulho: .085, ...o, dist: cabe(2.6, 2.75, a, 6.4, 16), tempo: .7 }, ja); }
     if (tipo === "porto") { Camera.limite = [84, 60]; Camera.limiteD = [40, 230]; Camera.minM = .3; const larga = a.w / a.h > 1.15 && !DEITADO.matches; Camera.vai(larga ? { ...Porto.vista.geral(), ...o, y: 8, dist: cabe(158, 88, a, 128, 225) } : { ...Porto.vista.doca(id || "incid", { mergulho: .62, guina: .06 }), ...o, dist: DEITADO.matches ? cabe(50, 38, a, 62, 150) : cabe(50, 52, a, 70, 150) }, ja); if (larga) { Camera.limite = [60, 46]; } }
   }
   P.refaz = () => P.ok && aponta(false);
@@ -34,6 +35,7 @@ window.Palco = (() => {
     const dedos = new Map(); let andou = 0, ini = 0, dp = 0;
     const solta = e => {
       if (!dedos.has(e.pointerId)) return; dedos.delete(e.pointerId); dp = 0; if (e.type === "pointercancel" || dedos.size || andou > 9 || performance.now() - ini > 420) return;
+      const tr = Trip.acerta(e.clientX, e.clientY); if (tr) { if (P.modo === "galeria") { vai("tripulacao-" + tr); } else { Trip.toca(tr); Som.toca("toque"); avisa(`${TRIPULA[tr].nome}, ${TRIPULA[tr].papel.toLowerCase()}: ${TRIPULA[tr].pergunta || "siga a rota das cinco perguntas"}`); } return; }
       let alvo = null, d0 = 1e9; const v = P._v || (P._v = new T3.Vector3());
       if (P.modo === "porto") Porto.docas.forEach(d => { Motor.projeta(v.set(d.pos.x, d.pos.y + 2, d.pos.z), _o); const q = Math.hypot(_o.x - e.clientX, (_o.y - e.clientY) * 1.3); if (q < d0) { d0 = q; alvo = [d.id]; } });
       else if (P.modo === "doca" || P.modo === "cena") { const d = Porto.por[ultima[1]]; d.pecas.forEach((p, k) => { p.s.getWorldPosition(v); v.y += 1; Motor.projeta(v, _o); const q = Math.hypot(_o.x - e.clientX, _o.y - e.clientY); if (q < d0) { d0 = q; alvo = [d.id, k]; } }); }
@@ -64,7 +66,7 @@ window.Palco = (() => {
   P.abre = async () => { if (!P.ok) return; aponta(true); const c = Camera.m; if (!Motor.calmo) { c.dist.x = c.dist.alvo + 90; c.mergulho.x = c.mergulho.alvo + .22; c.guina.x = c.guina.alvo - .55; c.Y.x = c.Y.alvo + 14; } Motor.liga(); };
   P.pausa = v => { if (P.ok) Motor.pausa(v); };
   P.festa = (id, k, n) => { if (!P.ok) return; const d = Porto.por[id], p = d.pecas[k], v = new T3.Vector3(); if (p) { p.s.getWorldPosition(v); v.y += 1.6; } else v.set(d.pos.x, d.pos.y + 6, d.pos.z + 4); Vida.festa(v, n, d.cor); };
-  P.capi = (id, k, h) => { if (!P.ok) return; Vida.capi(Porto.por[id], k); if (h !== undefined) Vida.humor(h); }; P.humor = h => { if (P.ok) Vida.humor(h); }; P.semGente = () => { if (P.ok) { Vida.semCapi(); Vida.semCarga(); } };
+  P.capi = (id, k, h) => { if (!P.ok) return; Vida.capi(Porto.por[id], k); if (h !== undefined) Vida.humor(h); }; P.humor = h => { if (P.ok) Vida.humor(h); }; P.passeio = id => { if (!P.ok) return; Vida.semCarga(); Trip.passeio(Porto.por[id]); }; P.semGente = () => { if (P.ok) { Vida.semCapi(); Vida.semCarga(); } };
   P.escurece = v => { if (P.ok) Motor.escuro = v; };
   return P;
 })();

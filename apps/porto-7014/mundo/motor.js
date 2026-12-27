@@ -1,6 +1,6 @@
 /* Motor gráfico: renderizador, luz do dia, céu, brilho (bloom), qualidade automática e laço de animação. */
 window.Motor = (() => {
-  const { WebGLRenderer, Scene, PerspectiveCamera, OrthographicCamera, Vector2, Vector3, Color, Mesh, PlaneGeometry, SphereGeometry, ShaderMaterial, DirectionalLight, HemisphereLight, FogExp2, WebGLRenderTarget, PMREMGenerator, DataTexture, HalfFloatType, RGBAFormat, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping, PCFSoftShadowMap, NoToneMapping, NeutralToneMapping, BackSide } = T3;
+  const { WebGLRenderer, Scene, PerspectiveCamera, OrthographicCamera, Vector2, Vector3, Color, Mesh, PlaneGeometry, SphereGeometry, ShaderMaterial, DirectionalLight, HemisphereLight, FogExp2, WebGLRenderTarget, PMREMGenerator, DataTexture, HalfFloatType, RGBAFormat, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping, PCFSoftShadowMap, DepthTexture, Matrix4, NoToneMapping, NeutralToneMapping, BackSide } = T3;
   const M = { pronto: false, t: 0, dt: 0, passos: [], nivel: 2, calmo: matchMedia("(prefers-reduced-motion: reduce)").matches };
 
   /* Duas horas do dia. O app acompanha o tema: claro é manhã, escuro é fim de tarde. */
@@ -83,27 +83,39 @@ window.Motor = (() => {
   /* ---- pós-processamento: brilho em meia resolução, tom e cor ---- */
   const quad = new Mesh(new PlaneGeometry(2, 2)), camQ = new OrthographicCamera(-1, 1, 1, -1, 0, 1), cenaQ = new Scene(); quad.frustumCulled = false; cenaQ.add(quad);
   const VQ = `varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }`;
-  const passo = (frag, uniforms) => new ShaderMaterial({ vertexShader: VQ, fragmentShader: "varying vec2 v; uniform sampler2D t; uniform vec2 px;" + frag, uniforms: { t: { value: null }, px: { value: new Vector2() }, ...uniforms }, depthTest: false, depthWrite: false });
-  let mDesce, mSobe, mFim, rt, mips = [];
+  const passo = (frag, uniforms) => new ShaderMaterial({ vertexShader: VQ, fragmentShader: "varying vec2 v; uniform sampler2D t; uniform vec2 px; float bom(float x){ return x>=0.&&x<1e4?x:0.; } vec3 sao(vec3 c){ return vec3(bom(c.r),bom(c.g),bom(c.b)); }" + frag, uniforms: { t: { value: null }, px: { value: new Vector2() }, ...uniforms }, depthTest: false, depthWrite: false });
+  let mDesce, mSobe, mFim, mAO, mLimpa, mFoco, rt, rAO, rAO2, rFoco, mips = []; M.foco = { d: 12, f: 0, x: 0 };
   function criaPos() {
-    mDesce = passo(`uniform float corte; vec3 p(vec2 o){ vec3 c=min(texture2D(t,v+o*px).rgb,vec3(24.)); if(corte>0.){ float l=max(c.r,max(c.g,c.b)); c*=smoothstep(corte,corte+.9,l);} return c; }
+    mDesce = passo(`uniform float corte; vec3 p(vec2 o){ vec3 c=min(sao(texture2D(t,v+o*px).rgb),vec3(24.)); if(corte>0.){ float l=max(c.r,max(c.g,c.b)); c*=smoothstep(corte,corte+.9,l);} return c; }
       void main(){ vec3 c=p(vec2(0.))*.25; c+=(p(vec2(-1.,-1.))+p(vec2(1.,-1.))+p(vec2(-1.,1.))+p(vec2(1.,1.)))*.125; c+=(p(vec2(-2.,0.))+p(vec2(2.,0.))+p(vec2(0.,-2.))+p(vec2(0.,2.)))*.0625; gl_FragColor=vec4(c,1.); }`, { corte: { value: 0 } });
     mSobe = passo(`uniform sampler2D b; uniform float f; void main(){ vec3 c=texture2D(t,v).rgb*.25; c+=(texture2D(t,v+px*vec2(1.,0.)).rgb+texture2D(t,v+px*vec2(-1.,0.)).rgb+texture2D(t,v+px*vec2(0.,1.)).rgb+texture2D(t,v+px*vec2(0.,-1.)).rgb)*.125; c+=(texture2D(t,v+px).rgb+texture2D(t,v-px).rgb+texture2D(t,v+px*vec2(1.,-1.)).rgb+texture2D(t,v+px*vec2(-1.,1.)).rgb)*.0625; gl_FragColor=vec4(texture2D(b,v).rgb+c*f,1.); }`, { b: { value: null }, f: { value: .85 } });
-    mFim = passo(`uniform sampler2D b; uniform float exp,forca,escuro,cor;
+    /* sombra de contato: espiral de amostras no mapa de profundidade, em meia resolução */
+    const VER = `uniform sampler2D tD; uniform mat4 inv; vec3 ver(vec2 u){ float d=texture2D(tD,u).r; vec4 p=inv*vec4(u*2.-1.,d*2.-1.,1.); return p.xyz/p.w; }`;
+    mAO = passo(VER + `uniform float esc,raio; float ruidoI(vec2 p){ return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715)))); }
+      void main(){ vec3 c=ver(v); float z=-c.z; if(z>240.){ gl_FragColor=vec4(1.,z,0.,1.); return; } vec3 e1=ver(v+vec2(px.x,0.))-c, e2=c-ver(v-vec2(px.x,0.)), g1=ver(v+vec2(0.,px.y))-c, g2=c-ver(v-vec2(0.,px.y)); vec3 dx=abs(e1.z)<abs(e2.z)?e1:e2, dy=abs(g1.z)<abs(g2.z)?g1:g2; vec3 n=normalize(cross(dx,dy)+vec3(0.,0.,1e-7)); float R=raio*(1.+z*.012), r2=R*R, px0=esc*R/z, s=0.; float gi=ruidoI(gl_FragCoord.xy)*6.2831; px0=min(px0,120.);
+        for(int i=0;i<NA;i++){ float a=(float(i)+.5)/float(NA), t=a*6.2831*5.+gi; vec2 u=v+vec2(cos(t),sin(t))*a*px0*px; vec3 q=ver(u)-c; float vv=dot(q,q), vn=dot(q,n)-.012-z*.0012; float f=max(r2-vv,0.); s+=f*f*f*max(vn/(vv+.012),0.); }
+        float ao=clamp(1.-s*4.6/(r2*r2*r2*float(NA))*R,0.,1.); if(!(ao>=0.)) ao=1.; gl_FragColor=vec4(mix(ao,1.,smoothstep(70.,200.,z)),z,0.,1.); }`, { tD: { value: null }, inv: { value: new Matrix4() }, esc: { value: 1 }, raio: { value: 1.1 } }); mAO.defines = { NA: 12 };
+    mLimpa = passo(`uniform vec2 dir; void main(){ vec4 c=texture2D(t,v); float s=c.r, w=1.; for(int i=1;i<6;i++){ float g=1.02-float(i)*.15; for(int k=-1;k<2;k+=2){ vec4 q=texture2D(t,v+dir*px*float(i*k)); float b=g*max(0.,1.-abs(q.g-c.g)*3.2/(1.+c.g*.06)); s+=q.r*b; w+=b; } } gl_FragColor=vec4(s/w,c.g,0.,1.); }`, { dir: { value: new Vector2() } });
+    /* foco de cinema: disco de amostras, maior quanto mais longe do ponto focado */
+    const COC = `uniform vec4 lente; float coc(float z){ return smoothstep(lente.x*1.22+1.2,lente.x*2.9+9.,z)*lente.y+smoothstep(lente.x*.62,lente.x*.3,z)*lente.y*.8; }`;
+    mFoco = passo(COC + `uniform sampler2D tz; float ruidoI(vec2 p){ return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715)))); }
+      void main(){ float zc=texture2D(tz,v).g, cc=coc(zc); vec3 s=min(sao(texture2D(t,v).rgb),vec3(9.)); float w=1., R=lente.z, gi=ruidoI(gl_FragCoord.xy)*6.2831; if(cc>.01) for(int i=1;i<=NF;i++){ float r=sqrt(float(i)/float(NF)), a=float(i)*2.39996+gi; vec2 u=v+vec2(cos(a),sin(a))*r*R*cc*px; float z=texture2D(tz,u).g, k=coc(z); if(z>zc) k=min(k,cc); float b=smoothstep(r*cc-.22,r*cc+.02,k)+.001; vec3 q=min(sao(texture2D(t,u).rgb),vec3(9.)); b*=1.+max(q.r,max(q.g,q.b))*.22; s+=q*b; w+=b; } gl_FragColor=vec4(s/w,1.); }`, { tz: { value: null }, lente: { value: new T3.Vector4() } }); mFoco.defines = { NF: 18 };
+    mFim = passo(COC + VER + `uniform sampler2D b,ta,tf; uniform float exp,forca,escuro,cor,comAO;
       vec3 neutro(vec3 c){ float s=.8-.04, d=.15; float x=min(c.r,min(c.g,c.b)); float o=x<.08?x-6.25*x*x:.04; c-=o; float p=max(c.r,max(c.g,c.b)); if(p<s) return c; float dd=1.-s; float np=1.-dd*dd/(p+dd-s); c*=np/p; float g=1.-1./(d*(p-np)+1.); return mix(c,vec3(np),g); }
       vec3 srgb(vec3 c){ return mix(c*12.92,1.055*pow(max(c,vec3(0.)),vec3(1./2.4))-.055,step(.0031308,c)); }
       float h(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
-      void main(){ vec3 c=texture2D(t,v).rgb+texture2D(b,v).rgb*forca; c*=exp; float l=dot(c,vec3(.2126,.7152,.0722)); c=max(mix(vec3(l),c,cor),0.); c=neutro(c);
-        vec2 q=v-.5; c*=1.-dot(q,q)*.26; c=srgb(c); c=mix(c,vec3(.02,.09,.11),escuro); c+=(h(v*917.)-.5)/255.; gl_FragColor=vec4(c,1.); }`, { b: { value: null }, exp: { value: 1 }, forca: { value: .3 }, escuro: { value: 0 }, cor: { value: 1.1 } });
+      void main(){ vec3 c=texture2D(t,v).rgb; if(!(c.r+c.g+c.b>=0.)||c.r+c.g+c.b>1e5) c=sao(texture2D(t,v+px*2.).rgb); if(comAO>.5){ float z=-ver(v).z; if(lente.y>.01){ vec2 q=px*1.5; vec3 fo=(texture2D(tf,v).rgb*2.+texture2D(tf,v+q).rgb+texture2D(tf,v-q).rgb+texture2D(tf,v+vec2(q.x,-q.y)).rgb+texture2D(tf,v+vec2(-q.x,q.y)).rgb)/6.; c=mix(c,fo,smoothstep(.05,.42,coc(z))); } vec4 q=texture2D(ta,v); float o=q.r; if(abs(q.g-z)>1.+z*.05) o=mix(o,1.,.6); float l0=dot(c,vec3(.3,.6,.1)); c*=mix(vec3(1.),mix(vec3(o),pow(vec3(o),vec3(1.18,1.02,.92)),.7),mix(.96,.62,smoothstep(.5,2.,l0))); }
+        c+=texture2D(b,v).rgb*forca; c*=exp; float l=dot(c,vec3(.2126,.7152,.0722)); c=max(mix(vec3(l),c,cor),0.); c=neutro(c);
+        vec2 q=v-.5; c*=1.-dot(q,q)*.26; c=srgb(c); c=mix(c,vec3(.02,.09,.11),escuro); c+=(h(v*917.)-.5)/255.; gl_FragColor=vec4(c,1.); }`, { b: { value: null }, ta: { value: null }, tf: { value: null }, tD: { value: null }, inv: { value: new Matrix4() }, lente: { value: new T3.Vector4() }, comAO: { value: 0 }, exp: { value: 1 }, forca: { value: .3 }, escuro: { value: 0 }, cor: { value: 1.1 } });
   }
   const alvo = (w, h, o = {}) => new WebGLRenderTarget(Math.max(2, w | 0), Math.max(2, h | 0), { type: HalfFloatType, depthBuffer: false, ...o });
   function dimensiona() {
     const c = M.r.domElement, pai = c.parentElement, w = pai.clientWidth || innerWidth, h = pai.clientHeight || innerHeight; if (w < 4 || h < 4) return;
     M.w = w; M.h = h; const teto = [1, 1.25, 1.75, 2][M.nivel], dpr = Math.min(devicePixelRatio || 1, teto) * (M.escala || 1);
     M.r.setPixelRatio(dpr); M.r.setSize(w, h, false); M.cam.aspect = w / h; M.cam.updateProjectionMatrix();
-    if (rt) { rt.dispose(); mips.forEach(m => { m.d.dispose(); m.s && m.s.dispose(); }); rt = null; mips = []; }
+    if (rAO) { rAO.dispose(); rAO2.dispose(); rFoco.dispose(); rAO = null; } if (rt) { if (rt.depthTexture) rt.depthTexture.dispose(); rt.dispose(); mips.forEach(m => { m.d.dispose(); m.s && m.s.dispose(); }); rt = null; mips = []; }
     if (M.nivel > 0) {
-      const W = w * dpr, H = h * dpr; rt = alvo(W, H, { depthBuffer: true, samples: M.nivel > 1 ? 4 : 2 });
+      const W = w * dpr, H = h * dpr; rt = alvo(W, H, { depthBuffer: true, samples: M.nivel > 1 ? 4 : 2 }); if (M.nivel > 1) { rt.depthTexture = new DepthTexture(W | 0, H | 0); rAO = alvo(W / 2, H / 2); rAO2 = alvo(W / 2, H / 2); rFoco = alvo(W / 2, H / 2); const na = M.nivel > 2 ? 16 : 10, nf = M.nivel > 2 ? 28 : 16; if (mAO.defines.NA !== na) { mAO.defines.NA = na; mFoco.defines.NF = nf; mAO.needsUpdate = mFoco.needsUpdate = true; } }
       for (let i = 0, x = W / 2, y = H / 2; i < (M.nivel > 1 ? 5 : 4) && y > 8; i++, x /= 2, y /= 2) mips.push({ d: alvo(x, y), s: alvo(x, y) });
     }
     (M.aoMudar || (() => {}))();
@@ -114,6 +126,11 @@ window.Motor = (() => {
     const r = M.r;
     if (!rt) { r.toneMapping = NeutralToneMapping; r.toneMappingExposure = M.exp * 1.04; r.setRenderTarget(null); r.render(cena, cam); return; }
     r.toneMapping = NoToneMapping; r.setRenderTarget(rt); r.render(cena, cam);
+    const F = mFim.uniforms; F.comAO.value = rAO ? 1 : 0; if (rAO) {
+      const A = mAO.uniforms, w2 = rAO.width, h2 = rAO.height, fo = M.foco; A.tD.value = F.tD.value = rt.depthTexture; A.inv.value.copy(cam.projectionMatrixInverse); F.inv.value.copy(cam.projectionMatrixInverse); A.px.value.set(1 / w2, 1 / h2); A.esc.value = h2 / (2 * Math.tan(cam.fov * Math.PI / 360)); roda(mAO, rAO);
+      mLimpa.uniforms.px.value.set(1 / w2, 1 / h2); mLimpa.uniforms.t.value = rAO.texture; mLimpa.uniforms.dir.value.set(1, 0); roda(mLimpa, rAO2); mLimpa.uniforms.t.value = rAO2.texture; mLimpa.uniforms.dir.value.set(0, 1); roda(mLimpa, rAO); F.ta.value = rAO.texture;
+      mFoco.uniforms.lente.value.set(fo.d, fo.x, h2 * .0135, 0); F.lente.value.copy(mFoco.uniforms.lente.value); if (fo.x > .01) { mFoco.uniforms.t.value = rt.texture; mFoco.uniforms.tz.value = rAO.texture; mFoco.uniforms.px.value.set(1 / w2, 1 / h2); roda(mFoco, rFoco); } F.tf.value = rFoco.texture;
+    }
     let e = rt.texture, W = rt.width, H = rt.height;
     mips.forEach((m, i) => { mDesce.uniforms.t.value = e; mDesce.uniforms.px.value.set(1 / W, 1 / H); mDesce.uniforms.corte.value = i ? 0 : 1.02; roda(mDesce, m.d); e = m.d.texture; W = m.d.width; H = m.d.height; });
     for (let i = mips.length - 2; i >= 0; i--) { mSobe.uniforms.t.value = e; mSobe.uniforms.px.value.set(1 / W, 1 / H); mSobe.uniforms.b.value = mips[i].d.texture; roda(mSobe, mips[i].s); e = mips[i].s.texture; W = mips[i].s.width; H = mips[i].s.height; }
@@ -121,12 +138,12 @@ window.Motor = (() => {
   }
 
   /* qualidade automática: mede o ritmo real e ajusta sem o aluno perceber */
-  let soma = 0, n = 0, folga = 0;
+  let soma = 0, n = 0, folga = 0, caiu = false;
   function mede(dt) {
     if (dt > .25) return; soma += dt; if (++n < 50) return; const q = soma / n; soma = n = 0;
     if (M.fixo) return;
-    if (q > .031) { folga = 0; if ((M.escala || 1) > .75) M.escala = (M.escala || 1) - .15; else if (M.nivel > 0) { M.nivel--; M.escala = 1; } else return; sombras(); dimensiona(); }
-    else if (q < .0175 && ++folga > 8 && (M.escala || 1) < 1) { folga = 0; M.escala = Math.min(1, M.escala + .15); dimensiona(); }
+    if (q > .031) { folga = 0; caiu = true; if ((M.escala || 1) > .75) M.escala = (M.escala || 1) - .15; else if (M.nivel > 0) { M.nivel--; M.escala = 1; } else return; sombras(); dimensiona(); }
+    else if (q < .0175 && ++folga > 8 && (M.escala || 1) < 1) { folga = 0; M.escala = Math.min(1, M.escala + .15); dimensiona(); } else if (q < .0175 && folga > 5 && !caiu && M.nivel < 2) { folga = 0; M.nivel++; sombras(); dimensiona(); }
   }
   function sombras() { const t = [0, 1024, 2048, 2048][M.nivel], s = M.sol.shadow; M.sol.castShadow = t > 0; if (t && s.mapSize.x !== t) { s.mapSize.set(t, t); if (s.map) { s.map.dispose(); s.map = null; } } M._s = null; M.sombraSuja = 3; }
   M.qualidade = q => { M.fixo = q !== "auto"; M.escala = 1; M.nivel = q === "leve" ? 0 : q === "alta" ? 3 : /Mobi|Android/i.test(navigator.userAgent) ? 1 : 2; sombras(); dimensiona(); };
@@ -135,7 +152,7 @@ window.Motor = (() => {
   function quadro(agora) {
     id = requestAnimationFrame(quadro); if (pausa || document.hidden) { ult = agora; return; }
     const cru = Math.max(0, Math.min(.5, (agora - ult) / 1000)); ult = agora; mede(cru); const dt = M.dt = Math.min(.05, cru); M.t += dt; M.u.uT.value = M.t;
-    M.passos.forEach(f => f(dt, M.t));
+    M.passos.forEach(f => f(dt, M.t)); M.foco.x += (M.foco.f - M.foco.x) * (1 - Math.exp(-dt * 3));
     M.r.shadowMap.needsUpdate = M.sombraSuja > 0 || (M.sombraViva && M.nivel > 0); if (M.sombraSuja > 0) M.sombraSuja--;
     desenha(M.outra || M.cena, M.outraCam || M.cam);
   }
@@ -146,9 +163,9 @@ window.Motor = (() => {
   M.inicia = (canvas, { hora = "manha", qualidade = "auto" } = {}) => {
     M.r = new WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });   // lança erro se não houver WebGL 2
     M.r.shadowMap.enabled = true; M.r.shadowMap.type = PCFSoftShadowMap; M.r.shadowMap.autoUpdate = false; M.r.info.autoReset = true;
-    M.cena = new Scene(); M.cena.fog = new FogExp2("#d8eef2", .00115); M.cam = new PerspectiveCamera(32, 1, .5, 900); M.ruido = ruido();
+    M.cena = new Scene(); M.cena.fog = new FogExp2("#d8eef2", .00115); M.cam = new PerspectiveCamera(32, 1, .5, 900); M.ruido = ruido(); Materia.inicia();
     M.sol = new DirectionalLight(0xffffff, 3); M.sol.shadow.bias = -.0004; M.sol.shadow.radius = 3; M.hemi = new HemisphereLight(0xffffff, 0x88aaaa, .5); M.cena.add(M.sol, M.sol.target, M.hemi);
-    M.frente = new DirectionalLight("#fff6ea", .85); M.cena.add(M.frente, M.frente.target);   // luz suave que acompanha a câmera e tira os objetos da sombra
+    M.frente = new DirectionalLight("#fff6ea", .5); M.cena.add(M.frente, M.frente.target);   // luz suave que acompanha a câmera e tira os objetos da sombra
     M.CEU_GLSL = CEU_GLSL; montaCeu(); criaPos(); M.hora(hora); M.qualidade(qualidade);
     new ResizeObserver(dimensiona).observe(canvas.parentElement); M.pronto = true;
     canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); pausa = true; }); canvas.addEventListener("webglcontextrestored", () => { pausa = false; M.hora(M.horaAtual); sombras(); dimensiona(); });

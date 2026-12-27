@@ -4,28 +4,11 @@ window.Kit = (() => {
   const COR = { branco: "#f6f3ec", gelo: "#dfeceb", cinza: "#9fb1b5", grafite: "#27424b", preto: "#13262d", coral: "#ff5a43", verm: "#e0252b", vinho: "#8c1c2c", laranja: "#ff8a1f", sol: "#ffc21f", ouro: "#ffbf3d", creme: "#ffe6b8", areia: "#e9c99a", madeira: "#a8643a", cafe: "#6b3b22", verde: "#17a557", folha: "#56c02c", mata: "#0f7a4d", turq: "#0cc0b4", petro: "#07708c", azul: "#1c7fe0", ceu: "#7ccdf5", rosa: "#ff4f8b", lilas: "#b48be8", pele: "#c98a5b" };
   const cor = c => COR[c] || c;
 
-  /* ---- material único dos sólidos: atributo aM = (rugosidade, metal, luz) ---- */
-  const GL = { u: null };
-  function material(o = {}) {
-    const m = new MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, ...o.base });
-    m.u = { uVida: { value: o.vida ?? 1 }, uCristal: { value: new Color("#b9f3ee") }, uAceso: { value: 0 }, uAlt: { value: o.alt || 4 } };
-    m.onBeforeCompile = s => {
-      Object.assign(s.uniforms, m.u, { uT: Motor.u.uT, uLamp: Motor.u.uLamp });
-      s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\nattribute vec3 aM; varying vec3 vM; varying vec3 vL;`).replace("#include <begin_vertex>", `#include <begin_vertex>\nvM=aM; vL=position;`);
-      s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vM; varying vec3 vL; uniform float uVida,uAceso,uAlt,uT,uLamp; uniform vec3 uCristal;`)
-        .replace("#include <roughnessmap_fragment>", "float roughnessFactor=clamp(vM.x,.04,1.);").replace("#include <metalnessmap_fragment>", "float metalnessFactor=vM.y;")
-        .replace("#include <emissivemap_fragment>", `
-          float corte=uVida*(uAlt+1.2)-.6-vL.y-.2*sin(vL.x*3.+vL.z*4.+uT*2.); float cris=uVida>=1.?0.:smoothstep(.12,-.12,corte); vec3 corLuz=diffuseColor.rgb;
-          diffuseColor.rgb=mix(diffuseColor.rgb,uCristal*.62,cris); roughnessFactor=mix(roughnessFactor,.16,cris); metalnessFactor=mix(metalnessFactor,.05,cris);
-          totalEmissiveRadiance+=corLuz*vM.z*(1.-cris)*(.35+uLamp);
-          float fr=pow(1.-abs(dot(normalize(vViewPosition),normal)),2.4); totalEmissiveRadiance+=uCristal*cris*(.1+fr*.85+.07*step(.86,fract(vL.y*2.2-uT*.35)));
-          if(uVida<1.) totalEmissiveRadiance+=vec3(.55,1.,.92)*smoothstep(.3,0.,abs(corte))*2.2*step(.001,uVida);
-          totalEmissiveRadiance+=diffuseColor.rgb*uAceso*(.12+fr*.6);`);
-    };
-    m.customProgramCacheKey = () => "solido"; return m;
-  }
+  /* ---- o material vem de Materia; aqui só se escolhe o tipo de superfície pela cor e pelo acabamento ---- */
+  const T = Materia.TIPO, material = o => Materia.cria(o);
+  const tipoDe = (c, o) => o.t !== undefined ? T[o.t] : o.l > .6 ? T.luz : (o.m || 0) > .4 ? T.metal : c === "madeira" || c === "cafe" ? T.madeira : (c === "folha" || c === "verde" || c === "mata") && (o.r ?? .42) > .55 ? T.folha : c === "creme" || c === "areia" ? T.reboco : (o.r ?? .42) < .2 ? T.verniz : (o.r ?? .42) >= .7 ? T.reboco : T.liso;
   const vidroMat = new MeshStandardMaterial({ vertexColors: true, roughness: .06, metalness: .1, transparent: true, opacity: .34, depthWrite: false, side: DoubleSide, envMapIntensity: 1.7 });
-  vidroMat.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace("#include <opaque_fragment>", `float fv=pow(1.-abs(dot(normalize(vViewPosition),normal)),2.2); diffuseColor.a=clamp(diffuseColor.a+fv*.55,0.,.92);\n#include <opaque_fragment>`); };
+  vidroMat.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace("#include <opaque_fragment>", `float fv=pow(max(0.,1.-abs(dot(normalize(vViewPosition),normal))),2.2); diffuseColor.a=clamp(diffuseColor.a+fv*.55,0.,.92);\n#include <opaque_fragment>`); };
 
   /* ---- letreiros: todos no mesmo atlas ---- */
   const AT = 2048, AH = 4096, tela = document.createElement("canvas"); tela.width = AT; tela.height = AH; const cx = tela.getContext("2d", { willReadFrequently: false });
@@ -51,7 +34,7 @@ window.Kit = (() => {
       _e.set((o.rx || 0) * Math.PI / 180, (o.ry || 0) * Math.PI / 180, (o.rz || 0) * Math.PI / 180, "YXZ"); _q.setFromEuler(_e);
       _m.compose(_p.set(o.x || 0, o.y || 0, o.z || 0), _q, _s.set(o.sx || o.s || 1, o.sy || o.s || 1, o.sz || o.s || 1));
       if (this.base) _m.premultiply(this.base);
-      const x = g.clone().applyMatrix4(_m); (o.v ? this.vidros : this.solidos).push([x, cor(c), o]); return this;
+      const x = g.clone().applyMatrix4(_m); (o.v ? this.vidros : this.solidos).push([x, cor(c), o, tipoDe(c, o)]); return this;
     }
     cx(w, h, d, c, o = {}) { const b = Math.min(o.b ?? .06, w * .45, h * .45, d * .45); return this.poe(geo(["cx", w, h, d, b].join(), () => { const g = b < .012 ? new BoxGeometry(w, h, d) : new RoundedBoxGeometry(w, h, d, 2, b); g.translate(0, h / 2, 0); return g; }), c, o); }
     cl(rt, rb, h, c, o = {}) { const n = o.n || 28; return this.poe(geo(["cl", rt, rb, h, n, o.aberto].join(), () => { const g = new CylinderGeometry(rt, rb, h, n, 1, !!o.aberto); g.translate(0, h / 2, 0); return g; }), c, o); }
@@ -75,13 +58,13 @@ window.Kit = (() => {
   }
   function junta(l, comM) {
     if (!l.length) return null; let nv = 0, ni = 0; l.forEach(([g]) => { nv += g.attributes.position.count; ni += g.index ? g.index.count : g.attributes.position.count; });
-    const P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), C = new Float32Array(nv * 3), U = new Float32Array(nv * 2), A = comM ? new Float32Array(nv * 3) : null, I = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni); let v = 0, k = 0;
-    l.forEach(([g, c, o]) => {
+    const P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), C = new Float32Array(nv * 3), U = new Float32Array(nv * 2), A = comM ? new Float32Array(nv * 4) : null, I = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni); let v = 0, k = 0;
+    l.forEach(([g, c, o, tp]) => {
       const n = g.attributes.position.count; P.set(g.attributes.position.array, v * 3); N.set(g.attributes.normal.array, v * 3); if (g.attributes.uv) U.set(g.attributes.uv.array, v * 2); _c.set(c);
-      const r = o.r ?? .42, m = o.m || 0, e = o.l || 0; for (let i = 0; i < n; i++) { const j = (v + i) * 3; C[j] = _c.r; C[j + 1] = _c.g; C[j + 2] = _c.b; if (A) { A[j] = r; A[j + 1] = m; A[j + 2] = e; } }
+      const r = o.r ?? .42, m = o.m || 0, e = o.l || 0; for (let i = 0; i < n; i++) { const j = (v + i) * 3; C[j] = _c.r; C[j + 1] = _c.g; C[j + 2] = _c.b; if (A) { const q = (v + i) * 4; A[q] = r; A[q + 1] = m; A[q + 2] = e; A[q + 3] = tp; } }
       if (g.index) { const a = g.index.array; for (let i = 0; i < a.length; i++) I[k++] = a[i] + v; } else for (let i = 0; i < n; i++) I[k++] = i + v; v += n; g.dispose();
     });
-    const r = new BufferGeometry(); r.setAttribute("position", new BufferAttribute(P, 3)); r.setAttribute("normal", new BufferAttribute(N, 3)); r.setAttribute("color", new BufferAttribute(C, 3)); r.setAttribute("uv", new BufferAttribute(U, 2)); if (A) r.setAttribute("aM", new BufferAttribute(A, 3)); r.setIndex(new BufferAttribute(I, 1)); return r;
+    const r = new BufferGeometry(); r.setAttribute("position", new BufferAttribute(P, 3)); r.setAttribute("normal", new BufferAttribute(N, 3)); r.setAttribute("color", new BufferAttribute(C, 3)); r.setAttribute("uv", new BufferAttribute(U, 2)); if (A) r.setAttribute("aM", new BufferAttribute(A, 4)); r.setIndex(new BufferAttribute(I, 1)); return r;
   }
   const OURO = { m: .62, r: .24 }, ACO = { m: .6, r: .34 };
   return { Peca, material, vidroMat, letraMat, atlas, COR, cor, OURO, ACO, Shape, Path, limpaCache() { for (const k in cacheG) { cacheG[k].dispose(); delete cacheG[k]; } } };

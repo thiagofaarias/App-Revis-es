@@ -1,0 +1,17 @@
+/* Tripulação: cada personagem guarda uma pergunta que resolve questão. Os trechos vêm das próprias ideias das docas. */
+const TRIPULA = {
+  capi: { nome: "Capi", bicho: "capivara", papel: "Comandante do porto", fala: "Eu sigo sempre a mesma rota. Faça igual na prova: responda às cinco perguntas nesta ordem.", rota: [["Incide?", "incid"], ["Já nasceu? Quando?", "fg"], ["Quem paga?", "contrib"], ["Quanto?", "base"], ["Já pagaram antes?", "cred"]] },
+  mico: { nome: "Mico", bicho: "mico-leão-de-cara-dourada", papel: "Estivador", pergunta: "O que circulou?", fala: "Quando eu apareço com a caixa, pense em circulação: o que saiu, de onde e em que momento.", ideias: [["fg", 0], ["fg", 5], ["naoinc", 5]] },
+  tatu: { nome: "Tatu", bicho: "tatu-bola", papel: "Comerciante", pergunta: "Quem é o contribuinte?", fala: "Eu vendo todo dia, então o imposto é meu. Quando eu apareço, procure quem deve e o que ele pode abater.", ideias: [["contrib", 0], ["contrib", 1], ["cred", 0]] },
+  arara: { nome: "Arara", bicho: "arara-azul-de-lear", papel: "Mensageira", pergunta: "Que nota, para onde?", fala: "Eu levo a nota até o destino. Quando eu pouso, confira o documento e o lugar da operação.", ideias: [["obrig", 1], ["local", 7], ["cred", 6]] },
+  tartaruga: { nome: "Tartaruga", bicho: "tartaruga-marinha", papel: "Auditora fiscal", pergunta: "Quem responde e quanto custa?", fala: "Não tenho pressa, tenho prancheta. Quando eu apareço, procure o responsável, a alíquota certa e a multa.", ideias: [["resp", 0], ["multas", 1], ["multas", 8]] }
+};
+const TRIPO = ["capi", "mico", "tatu", "arara", "tartaruga"];
+window.cara = (id, c = "") => `<img class="cara ${c}" src="img/cara-${id}.webp" alt="" width="64" height="64">`;
+window.telaTripula = id => {
+  if (!TRIPULA[id]) id = "capi"; const p = TRIPULA[id], docas = DOCAS.filter(d => Trip.PAR[d.id] === id), jaAberta = $("#painel .tripo"); Palco.rotulos([]); if (Palco.ok) { Vida.semCarga(); Vida.mostraBlocos([]); Trip.galeria(id); } Palco.mira("galeria", id);
+  const ideia = ([d, k]) => `<li><button data-h="aula-${d}-${k + 1}" style="${DP[d].tons}"><i class="bola"></i><span><b>${esc(DP[d].cenas[k].t)}</b>${rico(DP[d].cenas[k].m)}</span></button></li>`;
+  Painel.mostra({ classe: "doca", ja: !!jaAberta, topo: `<button class="redondo" data-ir="porto" data-t="escape" aria-label="Voltar ao porto">${ic("volta")}</button><div class="onde"><b>Tripulação</b><span>Quem é quem no ICMS</span></div>`,
+    corpo: `<nav class="tripo" aria-label="Escolher personagem">${TRIPO.map(x => `<button data-p="${x}" aria-pressed="${x === id}" aria-label="${TRIPULA[x].nome}">${cara(x)}</button>`).join("")}</nav><h2>${p.nome}</h2><p class="meta">${p.papel}, ${p.bicho}</p><p class="fala">${esc(p.fala)}</p>${p.rota ? `<ol class="ideias">${p.rota.map(([t, d], i) => `<li><button data-h="doca-${d}" style="${DP[d].tons}"><i>${i + 1}</i><span>${t}</span><small>${esc(DP[d].nome)}</small></button></li>`).join("")}</ol>` : `<p class="pergunta">${p.pergunta}</p><ul class="lembra">${p.ideias.map(ideia).join("")}</ul>`}${docas.length ? `<h3>Trabalha nas docas</h3><div class="chips">${docas.map(d => `<button class="chip" data-h="doca-${d.id}">${esc(d.nome)}</button>`).join("")}</div>` : ""}` },
+    q => { q.onclick = e => { const b = e.target.closest("[data-p]"), h = e.target.closest("[data-h]"); if (b) { Som.toca("toque"); vai("tripulacao-" + b.dataset.p); } else if (h) { Som.toca("voa"); vai(h.dataset.h); } }; });
+};

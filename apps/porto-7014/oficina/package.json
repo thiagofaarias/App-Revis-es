@@ -1,0 +1,8 @@
+{
+  "name": "porto-7014-oficina",
+  "private": true,
+  "type": "module",
+  "description": "Ferramentas que geram tres.js e os personagens. Nada daqui vai para a página.",
+  "scripts": { "tres": "esbuild tres-entrada.js --bundle --minify --format=iife --global-name=T3 --outfile=../tres.js --banner:js=\"/* three.js 0.172.0 e fflate, licença MIT, https://threejs.org e https://github.com/101arrowz/fflate. Compilado só com as partes usadas aqui. */\"", "elenco": "node assa.js" },
+  "dependencies": { "esbuild": "^0.24.2", "fflate": "^0.8.2", "meshoptimizer": "^0.25.0", "three": "0.172.0" }
+}

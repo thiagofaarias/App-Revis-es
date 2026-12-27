@@ -17,7 +17,7 @@ window.Mar = {
           vec3 agua=mix(uFundo,uRaso,raso); agua*=.86+.4*texture2D(uRuido,p*.028+vec2(uT*.004)).g;
           float cau=texture2D(uRuido,p*.085+o*.6+vec2(uT*.012,-uT*.009)).b; agua+=uRaso*pow(smoothstep(.46,.74,cau),2.)*.38*raso;
           agua*=mix(1.,.62,somb*.8);
-          vec3 R=reflect(-V,N); R.y=abs(R.y)*.8+.2; R=normalize(R); float F=.022+.62*pow(1.-max(dot(N,V),0.),4.6);
+          vec3 R=reflect(-V,N); R.y=abs(R.y)*.8+.2; R=normalize(R); float F=.022+.62*pow(max(0.,1.-max(dot(N,V),0.)),4.6);
           vec3 c=mix(agua,ceu(R),F);
           vec3 Hh=normalize(V+uDirSol); float br=pow(max(dot(normalize(vec3(o.x*1.7,1.,o.y*1.7)),Hh),0.),620.); c+=uSol*br*7.*(1.-somb)*smoothstep(0.,.2,uDirSol.y);
           float r=texture2D(uRuido,p*.11+vec2(uT*.01)).a, r2=texture2D(uRuido,p*.33-vec2(uT*.016)).r;

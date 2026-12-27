@@ -125,6 +125,12 @@ details > summary { cursor: pointer; list-style: none; } details > summary::-web
 /* sem 3D: a conversa vai para o centro */
 .sem3d .painel { left: 0; right: 0; margin-inline: auto; width: min(620px, calc(100% - 32px)); }
 
+.cara { display: block; width: 64px; height: 64px; border-radius: 50%; object-fit: cover; flex: none; background: var(--toque); }
+.macete.comcara { display: flex; gap: 14px; align-items: center; } .macete.comcara p { margin: 0; flex: 1; min-width: 0; }
+.tripo { display: flex; justify-content: space-between; gap: 6px; } .tripo button { padding: 3px; border-radius: 50%; min-width: 44px; min-height: 44px; transition: box-shadow .2s, transform .2s; } .tripo .cara { width: 100%; height: auto; aspect-ratio: 1; max-width: 68px; } .tripo button[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--sol); } .tripo button[aria-pressed="false"] .cara { opacity: .72; } .tripo button:hover .cara { opacity: 1; }
+.fala { font-size: 18px; line-height: 1.5; } .pergunta { font-family: var(--tit, inherit); font-weight: 700; font-size: 20px; line-height: 1.3; }
+.lembra { display: grid; gap: 8px; list-style: none; padding: 0; } .lembra button { display: flex; gap: 12px; align-items: flex-start; width: 100%; min-height: 56px; padding: 12px 16px; border-radius: 16px; background: var(--toque); text-align: left; line-height: 1.45; } .lembra .bola { margin-top: 6px; } .lembra span { min-width: 0; } .lembra b { display: block; }
+.convite { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; width: 100%; padding: 14px 16px; border-radius: 18px; background: var(--toque); text-align: left; } .convite .cara { width: 46px; height: 46px; margin-right: -22px; box-shadow: 0 0 0 3px var(--papel); } .convite span { flex: 1 1 180px; padding-left: 14px; line-height: 1.4; } .convite b { display: block; }
 @media (min-width: 860px) { .chips.abas { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding-inline: 0; } }
 @media (max-width: 1080px) { .docas { grid-template-columns: repeat(3, 1fr); } .notas { grid-template-columns: 1fr; } .painel { width: 400px; } .painel.longa { width: 440px; } }
 @media (max-width: 859px) {
