@@ -50,27 +50,28 @@ window.Porto = (() => {
   function transito(mat) {
     /* saveiros do futuro, cargueiros e drones */
     const barcos = []; const vela = (k1, k2) => { const p = new Peca(); p.ex([[-2.3, .8], [2.6, 1.05], [1.7, -.25], [-1.7, -.25]], 1.1, "branco", { b: .22 }).cx(4, .12, 1.3, "madeira", { y: .85, b: .04 }).cl(.08, .1, 5.4, "ouro", { y: .8, ...OURO }).ex([[.15, 1.4], [2.5, 1.7], [.15, 6]], .05, k1, { b: .02 }).ex([[-.15, 1.4], [-1.9, 1.7], [-.15, 5.3]], .05, k2, { b: .02 }); return p.fim(mat); };
-    [["coral", "sol"], ["azul", "branco"], ["sol", "verde"], ["rosa", "branco"], ["turq", "laranja"]].forEach(([a, b], i) => { const g = vela(a, b); g.scale.setScalar(1.25); Motor.cena.add(g); barcos.push({ g, r: 20 + i * 5, f: i * 1.7, x: [-34, 30, -58, 58, 0][i], z: [58, 62, 74, 78, 92][i], v: .05 + i * .006 }); });
+    [["coral", "sol"], ["azul", "branco"], ["sol", "verde"], ["rosa", "branco"], ["turq", "laranja"]].forEach(([a, b], i) => { const g = vela(a, b); g.scale.setScalar(1.25); Motor.cena.add(g); barcos.push({ g, r: 20 + i * 5, f: i * 1.7, x: [-46, 46, -78, 80, -20][i], z: [64, 66, 58, 60, 96][i], v: .05 + i * .006 }); });
     const navio = new Peca(); navio.ex([[-13, 2.2], [14, 2.8], [11.6, -1.2], [-12, -1.2]], 5, "petro", { b: .5 }).cx(25, .5, 5.7, "coral", { y: 2, b: .15 }).cx(3.6, 5.4, 4.6, "branco", { x: -10, y: 2.4, b: .3 }).cx(3.7, .8, 4.7, "ceu", { x: -10, y: 6.1, b: .1, l: .5, r: .1 }); const K = ["coral", "sol", "turq", "azul", "rosa", "folha", "laranja"]; for (let i = 0; i < 7; i++) for (let j = 0; j < 2 + (i * 5) % 2; j++) for (let k = 0; k < 2; k++) navio.cx(2.3, 1.6, 2.2, K[(i * 3 + j * 2 + k) % 7], { x: -6.4 + i * 2.5, y: 2.5 + j * 1.66, z: -1.2 + k * 2.4, b: .06 });
     const n1 = navio.fim(mat), n2 = n1.clone(); Motor.cena.add(n1, n2); n2.scale.setScalar(.8);
     const dr = new Peca(); dr.es(.5, "branco", { sy: .5, r: .2 }).cx(2.6, .1, .16, "grafite", { y: .05 }).cx(.16, .1, 2.6, "grafite", { y: .05 }).cx(1.1, .75, .9, "coral", { y: -1.2, b: .08 }).es(.14, "sol", { y: -.2, z: .4, l: 3 }); [[1.3, 0], [-1.3, 0], [0, 1.3], [0, -1.3]].forEach(([x, z]) => dr.to(.44, .05, "branco", { x, z, y: .16, rx: 90 }).cx(.8, .03, .09, "grafite", { x, z, y: .16, ry: x * 40 + z * 70, b: 0 })); const dg = dr.fim(mat).children[0].geometry, nd = 9, D = new InstancedMesh(dg, mat, nd), o = new Object3D(); D.castShadow = true; D.frustumCulled = false; Motor.cena.add(D);
     const passo = (dt, t) => {
       barcos.forEach(b => { const a = b.f + t * b.v; b.g.position.set(b.x + Math.cos(a) * b.r, -.7 + Math.sin(t * 1.1 + b.f) * .16, b.z + Math.sin(a) * b.r * .35); b.g.rotation.y = -a - PI / 2 * 1 + PI; b.g.rotation.z = Math.sin(t * .8 + b.f) * .05; });
-      n1.position.set(((t * 2.2 + 60) % 300) - 150, -.5 + Math.sin(t * .4) * .1, 70); n2.position.set(150 - ((t * 1.7 + 40) % 300), -.5, -64); n2.rotation.y = PI;
+      n1.position.set(((t * 2.2 + 60) % 300) - 150, -.5 + Math.sin(t * .4) * .1, 88); n2.position.set(150 - ((t * 1.7 + 40) % 300), -.5, -64); n2.rotation.y = PI;
       for (let i = 0; i < nd; i++) { const a = t * (.1 + (i % 4) * .012) + i * 1.9, r = 26 + (i * 17) % 52; o.position.set(Math.cos(a) * r * 1.1, 17 + (i * 5) % 14 + Math.sin(t * .9 + i) * .6, Math.sin(a) * r * .75); o.rotation.set(.12, -a, 0); o.scale.setScalar(1.05); o.updateMatrix(); D.setMatrixAt(i, o.matrix); } D.instanceMatrix.needsUpdate = true;
     }; passo(0, 3); Motor.passos.push((dt, t) => { if (!Motor.calmo) passo(dt, t); });
   }
 
   /* lista = [{ id, nome, cor, cenas:[{ p:[nome, ...args] }] }] */
-  P.monta = lista => {
-    lista.forEach((l, i) => {
+  P.monta = async (lista, avanca = () => {}) => {
+    const n = lista.length; for (let i = 0; i < n; i++) {
+      const l = lista[i]; await avanca((i + 1) / (n + 2));
       const d = { ...l, i, pos: lugar(i), g: new Group(), mat: Kit.material(), pecas: [], cor: l.cor }; d.g.position.copy(d.pos); Motor.cena.add(d.g); P.docas.push(d); P.por[l.id] = d;
       base(d, l.cenas.length); const m = new Peca(); d.anima = Marcos[l.id](m, l.cor) || null; d.marco = m.fim(d.mat); d.marco.position.z = -2.2; d.marco.scale.setScalar(.92); d.g.add(d.marco);
       l.cenas.forEach((c, k) => {
         const a = ang(l.cenas.length, k), q = new Peca(), mat = Kit.material({ vida: 0, alt: 3 }), an = (window.Pecas && Pecas[c.p[0]] ? Pecas[c.p[0]] : q2 => { q2.cx(1.4, 1.4, 1.4, l.cor); })(q, l.cor, ...c.p.slice(1)) || null; const g = q.fim(mat); const s = new Group(); s.add(g); s.position.set(Math.sin(a) * 7.9, .3, Math.cos(a) * 7.9); s.rotation.y = a; d.g.add(s); d.pecas.push({ s, g, mat, an, a, vida: 0, alvo: 0 });
       });
-    });
-    const geral = Kit.material(); P.geral = geral; rota(); cidade(geral); transito(geral); Mar.cria(P.docas.map(d => [d.pos.x, d.pos.z, d.pos.y > 2 ? 7 : P.RAIO - 1, d.pos.y])); Kit.limpaCache();
+    }
+    const geral = Kit.material(); P.geral = geral; rota(); cidade(geral); await avanca((n + 1) / (n + 2)); transito(geral); if (window.Vida) Vida.cria(); Mar.cria(P.docas.map(d => [d.pos.x, d.pos.z, d.pos.y > 2 ? 7 : P.RAIO - 1, d.pos.y])); Kit.limpaCache();
     Motor.passos.push((dt, t) => {
       const c = Camera.centro, perto = Camera.m.dist.x < 62; P.docas.forEach(d => { const q = Math.hypot(d.pos.x - c.x, d.pos.z - c.z); if (d.anima && !Motor.calmo && (q < 50 || (Motor.t * 60 | 0) % 2 === d.i % 2)) d.anima(t); d.pecas.forEach((p, k) => { if (p.vida !== p.alvo) { p.vida += Math.sign(p.alvo - p.vida) * Math.min(Math.abs(p.alvo - p.vida), dt * .75); p.mat.u.uVida.value = p.vida; }
         const f = P.foco && P.foco[0] === d && P.foco[1] === k; p.f = MathUtils.damp(p.f || 0, f ? 1 : 0, 5, dt); if (q < 26 && !Motor.calmo) { p.g.rotation.y = Math.sin(t * .7 + k) * .16 * (.3 + p.f); p.g.position.y = p.f * (.16 + Math.sin(t * 1.5) * .06); if (p.an) p.an(t, p.f); } p.g.scale.setScalar(1 + p.f * .14); p.mat.u.uAceso.value = p.f * .35; }); });
