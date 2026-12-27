@@ -4,7 +4,9 @@ Jogo de estudo sobre os regimes específicos do IBS e da CBS (LC 214/2025, arts.
 
 Toda ilha repete a mesma gramática visual, no mesmo lugar: totem ao fundo à esquerda (alíquota), balança à frente à esquerda (base), cancela à frente à direita (crédito de quem compra) e a peculiaridade ao fundo à direita.
 
-As cenas rodam em 3D ao vivo (three.js com modelos feitos no Blender). Sem WebGL, ou com o 3D desligado em Progresso, tudo continua jogável com as imagens renderizadas.
+As cenas rodam em 3D ao vivo (three.js com modelos feitos no Blender). A Capi e o elenco de cada ilha têm esqueleto articulado: pés que firmam no chão, olhar, gestos e fala, com a base legal ao toque. Veículos freiam, inclinam na curva e param na faixa. Na pergunta de crédito, a cancela é uma cena: o carro passa ou volta conforme a resposta.
+
+A qualidade se ajusta ao aparelho: nível 3 no computador (oclusão, foco e brilho), nível 2 no celular (malhas leves, sombra a cada dois quadros) e nível 1 quando a taxa de quadros cai. Quem pede menos movimento no sistema vê as imagens paradas. Sem WebGL, ou com o 3D desligado em Progresso, tudo continua jogável com as imagens renderizadas.
 
 ## Camadas do jogo
 
@@ -27,9 +29,13 @@ As cenas rodam em 3D ao vivo (three.js com modelos feitos no Blender). Sem WebGL
 | `src/lab.js` | Simuladores e missões |
 | `src/auditoria.js` | Gerador de documentos fiscais com valores sorteados |
 | `src/estado.js`, `nucleo.js` | Progresso, revisão espaçada, sincronização e banco de itens |
-| `src/vivo.js`, `movimentos.js`, `cenas.js`, `three.js` | Motor 3D, animações e cenas |
+| `src/vivo.js`, `cenas.js`, `lente.js`, `three.js` | Motor 3D, cenas e pós-processamento |
+| `src/ator.js`, `capi3d.js`, `elenco.js`, `vida.js` | Esqueleto, gestos, rosto e pelo da Capi, figurino e quem vive em cada ilha |
+| `src/movimentos.js` | Objetos, veículos com rodas, trânsito e cancela |
+| `src/retrato.js` | Capi viva nas telas de pergunta e a cena da cancela |
 | `src/ilha.js`, `fundura.js`, `modos.js`, `sessao.js`, `treinos.js`, `telas.js` | Telas e modos |
-| `blender/` | Modelos, imagens e ícones em Python; `exporta.py` gera os `assets/m-*.js` |
+| `blender/` | Modelos e ícones em Python; `exporta.py` gera `assets/m-*.js` e, com `--leve`, as miniaturas `l-*.js` do mapa; `capi_viva.py` e `gente.py` geram os personagens; `avesso.py` acusa peça com a face virada para dentro |
+| `ferramentas/` | Fotografa o próprio jogo e gera as imagens de reserva |
 | `testes/` | Conteúdo, robô que joga todos os modos, cenas 3D e sincronização |
 
 ## Comandos
@@ -46,14 +52,16 @@ node testes/jogar.cjs 390 && node testes/cena.cjs && node testes/nuvem.cjs
 
 `empacotar.mjs` cria `dist/site` (vários arquivos) e `dist/arquipelago-dos-regimes.html` (arquivo único, abre sem internet).
 
-Para refazer as imagens e os modelos (precisa de `pip install bpy pillow`):
+Para refazer os modelos (precisa de `pip install bpy pillow numpy`):
 
 ```bash
-cd blender && python ilhas.py ../render --res 1500 --amostras 64 && python mascote.py ../render && python icones.py ../render-ic --res 420 && python imagens.py ../render ../render-ic
+cd blender && python exporta.py ../assets && python exporta.py ../assets --leve && python capi_viva.py ../assets && python gente.py ../assets
 ```
 
+Depois, as imagens de reserva saem do próprio jogo, com o mesmo visual:
+
 ```bash
-cd blender && python exporta.py ../assets
+node ferramentas/fotos.cjs /tmp/fotos capi gate barco hotel bar agencia imov saude prog comb coop fin transp saf dipl centro && python ferramentas/imagens.py /tmp/fotos
 ```
 
 ## Conteúdo

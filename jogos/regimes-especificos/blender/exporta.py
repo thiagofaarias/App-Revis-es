@@ -158,7 +158,7 @@ def exporta(id, cena):
     # saída
     H = dict(n=[], pistas={k: [round(v.x, 3), round(v.z, 3), round(-v.y, 3)] for k, v in pecas.PISTAS.items()}, contorno=contorno, rotas={k: [[round(x, 3), round(-y, 3)] for x, y in r] for k, r in pecas.ROTAS.items()})
     corpo = []; tv = tt = 0
-    if contorno and not LEVE:                        # chão por onde se anda (altura) e onde nasce grama
+    if (contorno or id == 'portao') and not LEVE:                        # chão por onde se anda (altura) e onde nasce grama
         n, pa = 74, .15; alt = np.zeros((n, n), np.uint8); gr = np.zeros((n, n), np.uint8)
         for i in range(n):
             for j in range(n):

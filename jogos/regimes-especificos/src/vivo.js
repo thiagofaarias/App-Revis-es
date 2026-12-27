@@ -199,7 +199,7 @@ window.Vivo = (() => {
     const real = (t - ult) / 1000, dt = Math.min(.05, Math.max(0, real)); ult = t; geral.uT.value = CALMO.matches ? 0 : (geral.uT.value + dt) % 6283;
     if (real > .034) lento++; else lento = Math.max(0, lento - .5);
     if (lento > 40 && !window.FIXA3D) { lento = 0; if (!Lente.desce() && escala > .55) { escala *= .8; mede(); } }   // aparelho apertado: menos pixels, mesma fluidez
-    try { atual.quadro((t - atual.t0) / 1000, dt); if (atual) { Lente.pinta(R, atual); quadros++; } } catch (e) { console.error(e); sai(); falhou = true; }
+    try { atual.quadro((t - atual.t0) / 1000, dt); if (atual) { if (!atual.sombraPropria) R.shadowMap.autoUpdate = Lente.nivel > 2 || !(quadros & 1); Lente.pinta(R, atual); quadros++; } } catch (e) { console.error(e); sai(); falhou = true; }
   }
 
   /* ---------- câmera em órbita, com arraste, pinça, roda e teclado ---------- */

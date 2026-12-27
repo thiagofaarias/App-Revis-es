@@ -239,7 +239,7 @@ textarea,select{width:100%;border:2px solid var(--linha);border-radius:12px;back
 .foraimg img{object-fit:contain;padding:9% 14%}
 .ilhas .ok{background:#d3f3d3;box-shadow:0 6px 0 #1b6e2c,inset 0 0 0 4px var(--ok)}
 .ilhas .ng{background:var(--ng2);box-shadow:0 6px 0 #931d20,inset 0 0 0 4px var(--ng);animation:treme .35s}
-.gate{width:min(74vw,350px);aspect-ratio:1/.8;background-size:1100% 100%;background-position:0 0;margin-bottom:-14px}
+.gate{width:min(80vw,400px);aspect-ratio:1/.8;background-size:1100% 100%;background-position:0 0;margin-bottom:-14px}
 .duelo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .lado{text-align:center;color:#fff;font:600 1.15rem/1.15 Fredoka,sans-serif;transition:opacity .3s,transform .35s cubic-bezier(.3,1.7,.5,1)}
 .lado .isl{margin-bottom:-4%}
@@ -565,5 +565,5 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 
 /* Capi viva: o quadro 3D fica por cima da imagem, que segura o lugar */
-.retrato{position:absolute;max-width:none;cursor:pointer;z-index:2;touch-action:manipulation}
-.capi.viva{visibility:hidden}
+.retrato{position:absolute;will-change:transform;max-width:none;cursor:pointer;z-index:2;touch-action:manipulation}
+.capi.viva,.gate.viva{visibility:hidden}

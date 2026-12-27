@@ -131,4 +131,36 @@ def recife():
             else: bola(x, y, z + .06, .24, "#8c96a3", esc=(1.2, 1, .7), rug=.95, coat=0, sub=2)
 
 
-COMUM = dict(barco=barco, fauna=fauna, recife=recife)
+def portao():
+    """A cancela da pergunta de crédito: um pedaço de rua com a cabine, em três estados (dúvida, abre, barra)."""
+    X, Y = .2, .65                          # mesma cancela das ilhas, deslocada (-2.15, +2.75)
+    _blob(2.75, -.3, .28, "#f8dfa6", 5, var=.05, ry=.92, bev=.2, rug=.85, coat=0); _blob(2.5, .1, .5, "#86c85c", 5, var=.045, ry=.92, bev=.14, rug=.8, coat=0)["grama"] = 1
+    caixa(-.2, 0, CH - .06, 1.16, 4.46, .07, "#cfd6dd", bev=.02, rug=.9); caixa(-.2, 0, CH - .055, .98, 4.42, .085, "#4a525d", bev=.01, rug=.95)
+    for i in range(8): caixa(-.2, -1.95 + i * .55, CH + .03, .05, .26, .004, "#f1f3f5", bev=0, rug=.9)
+    caixa(-.2, -.42, CH + .03, .94, .10, .005, "#ffffff", bev=0, rug=.9)
+    caixa(X + .95, Y, CH - .02, .95, .85, .07, "#c3c9cf", bev=.02, rug=.9); caixa(X + 1.0, Y, CH + .04, .62, .5, .96, "#f4f6f8", bev=.08); caixa(X + 1.0, Y, CH + .04, .635, .515, .13, "#39424e", bev=.03)
+    caixa(X + 1.0, Y - .01, CH + 1.0, .7, .58, .12, "#39424e"); caixa(X + 1.0, Y - .255, CH + .3, .38, .02, .5, tom("#f4f6f8", -.12), bev=.01); caixa(X + 1.14, Y - .27, CH + .5, .03, .02, .1, "#5b6470", bev=.004)
+    for i in range(4): caixa(X + 1.0, Y - .268, CH + .36 + i * .035, .22, .01, .012, "#5b6470", bev=0)
+    cil(X + .72, Y - .16, CH + 1.1, .06, .035, "#23272c", v=16, bev=.006); cil(X + 1.0, Y - .02, CH + 1.12, .05, .4, "#5b6470")
+    cil(X - 1.72, Y - .34, CH, .045, .62, "#39424e", v=14, bev=.01); caixa(X - 1.72, Y - .34, CH + .6, .18, .12, .05, "#39424e", bev=.012); caixa(X - 1.72, Y - .34, CH - .01, .22, .22, .05, "#c3c9cf", bev=.012, rug=.9)
+    for k, est in enumerate(("cond", "yes", "no")):
+        cor = SINAL[est]; comp = 2.5
+        with novos() as n:
+            for i in range(6): caixa(-.1 - (i + .5) * comp / 6, 0, -.09, comp / 6, .12, .18, cor if i % 2 == 0 else "#ffffff", bev=.015)
+            cil(0, 0, 0, .17, .3, "#39424e", rot=(90, 0, 0), centro=True); cil(0, -.155, 0, .09, .03, "#cfd6dd", rot=(90, 0, 0), centro=True, metal=.5, v=20, bev=.006); caixa(.24, 0, -.12, .26, .2, .24, "#39424e", bev=.03)
+            for i in range(3): bola(-.5 - i * .85, -.075, 0, .028, "#ff5a4f" if est == "no" else "#ffd43b", sub=2, emis=1.)
+        vivo(f"b{k}", n.poe(X + .85, Y - .34, CH + .74))
+        with novos() as n: bola(0, 0, 0, .055, cor, esc=(1, 1, 1.1), sub=2, emis=.9)
+        vivo(f"l{k}", n.poe(X + .72, Y - .16, CH + 1.16))
+        with novos() as n:
+            cil(0, 0, 0, .42, .14, "#ffffff", rot=(90, 0, 0), centro=True); cil(0, -.06, 0, .36, .1, cor, rot=(90, 0, 0), centro=True, emis=.25)
+            if est == "no":
+                for a in (45, -45): caixa(0, -.14, -.045, .42, .06, .09, "#ffffff", rot=(0, a, 0), bev=.02)
+            elif est == "yes": placa([(-.2, .0), (-.13, .07), (-.05, -.02), (.14, .19), (.21, .12), (-.05, -.16)], 0, -.14, 0, .06, "#ffffff")
+            else: texto("?", 0, -.125, 0, .50, "#ffffff", resposta=False)
+        vivo(f"s{k}", n.poe(X + 1.0, Y - .02, CH + 1.82))
+    arvore(-1.62, 1.2, .82); arbusto(1.75, 1.25, .9); arbusto(-1.15, 1.72, .7); arbusto(1.95, .2, .6); pedra(-2.15, -1.25, .8); pedra(2.2, -.95, .6)
+    flores(-1.5, -.75, 6, "#ff922b", 3); flores(1.75, -.7, 5, "#ff6b8b", 8); flores(-1.75, .25, 4, "#ffffff", 5)
+
+
+COMUM = dict(barco=barco, fauna=fauna, recife=recife, portao=portao)

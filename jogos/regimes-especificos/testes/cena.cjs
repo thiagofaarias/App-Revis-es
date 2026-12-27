@@ -22,6 +22,11 @@ const serve = require("./serve.cjs"), P = +(process.argv[2] || 0);
     const falta = await p.evaluate(i => { const nos = []; Vivo.atual.s.traverse(o => o.nome && nos.push(o.nome)); return Object.keys(D.achados[i]).filter(k => !nos.some(n => (D.achado(i, n) || [])[0] === k)); }, id); assert.deepEqual(falta, [], "achado sem objeto em " + id);
     await p.evaluate(i => mergulhar(i, 0), id); await pronta(); await vivo("mergulho " + id); assert.equal(await gente(), 1, "Capi no mergulho"); await p.click(".ponto.vez", { force: true }).catch(() => p.click("#vai")); await p.click(".cartao .resp button"); await vivo("baú " + id);
   }
+  if (P < 2) for (const a of [true, false]) {                         // cancela ao vivo: abre e deixa passar, ou barra
+    await p.evaluate(a => { location.hash = ""; tocar({ titulo: "Teste", itens: Banco.todos().filter(q => q.tipo === "cred" && q.a === a).slice(0, 1) }); }, a); await p.waitForSelector(".gate.viva + .retrato"); await p.click(`.resp [data-r="${+a}"]`);
+    const r = await p.evaluate(() => { const c = Retrato.atual.cena, z = () => c.carro.zz; let max = 0; const z0 = z(); for (let i = 0; i < 90; i++) { c.passo(.033); max = Math.max(max, -c.arm.rotation.z); } return { est: c.est, max, anda: z0 - z() }; });
+    assert.equal(r.est, a ? "yes" : "no"); assert(a ? r.max > 1 && r.anda > .8 : r.max < .2 && r.anda < .3, "cancela " + JSON.stringify(r)); await p.click("#seg"); await p.waitForSelector(".final .capi.viva");
+  }
   if (P !== 1) { for (const id of await p.evaluate(() => D.labs.map(l => l.id))) { await p.evaluate(i => { Estado.s.lab[i] = 1; abreLab(i); }, id); await vivo("lab " + id); assert(await p.evaluate(() => document.querySelectorAll(".rot3 b").length >= 3), "rótulos " + id); } await p.evaluate("linhaTempo()"); await vivo("tempo"); }
   assert.deepEqual(erros, []); console.log("cenas ok", P || "todas", meus.join(" ")); await b.close();
 })().catch(e => { console.error("FALHOU cena", P, e.message); process.exit(1); });

@@ -1,7 +1,7 @@
 /* As 12 ilhas + a ilha central. Fonte: LC 214/2025, arts. 172 a 307, com as redações
    das LCs 227/2026 e 242/2026. "dna" é a ficha de comparação; "pistas" são os objetos 3D da ilha. */
 window.D = window.D || {};
-D.versao = "27/12/2026";
+D.versao = "26/12/2026";
 D.sinal = {
   no: { t: "Cancela fechada", c: "Comprador não credita" },
   yes: { t: "Cancela aberta", c: "Comprador credita" },

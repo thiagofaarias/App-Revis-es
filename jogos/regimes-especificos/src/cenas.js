@@ -26,6 +26,7 @@
     const N = c.n, pts = [], por = nivel > 2 ? 7 : 3; let sem = 7; const rnd = () => (sem = (sem * 16807) % 2147483647) / 2147483647; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (c.verde[j * N + i] === 255) for (let k = 0; k < por; k++) pts.push([(i - (N - 1) / 2 + rnd() - .5) * c.p, (j - (N - 1) / 2 + rnd() - .5) * c.p]);
     const im = new T.InstancedMesh(G, mat, pts.length), o = new T.Object3D(); pts.forEach(([x, z], i) => { o.position.set(x, .5, z); o.rotation.y = rnd() * 6.28; const e = .55 + rnd() * .75; o.scale.set(e, e * (.75 + rnd() * .6), e); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }); im.receiveShadow = true; im.castShadow = false; im.frustumCulled = false; im.raycast = () => {}; return im;
   }
+  Vivo.capim = capim;
   /* borboletas: vagueiam em volta das flores e somem à noite */
   function borboletas(s, n, cores) {
     const w = [0, 0, .022, .055, .062, .082, .098, .062, .102, .022, .062, -.004, .078, -.032, .060, -.066, .026, -.060], g = new T.BufferGeometry(), ps = [], ix = []; for (let i = 0; i < w.length; i += 2) ps.push(w[i], 0, -w[i + 1]); for (let i = 1; i < w.length / 2 - 1; i++) ix.push(0, i, i + 1); g.setAttribute("position", new T.BufferAttribute(new Float32Array(ps), 3)); g.setIndex(ix); g.computeVertexNormals(); const L = [];
@@ -127,7 +128,7 @@
     }
     const parada = id => pos(id).add(modo === "fino" ? V(-3.2, 0, 6.6) : V(-5.9, 0, 3.9)); let sombra = 3;
     C = entra(cont, {
-      s: A.s, cam, K, lente: { ao: .55, dof: .22, foco: 100, faixa: 46, vinheta: .26 }, aoMudar: () => { C && arruma(); }, mexer: () => K.liga(cont, { toque(e) { if (capi && acerta(e, cont, cam, [capi.g])) { capi.faz("acena", 2); Som.toca("fala"); return; } const h = acerta(e, cont, cam, Object.values(I)); if (h) abre(h.object.ilha); }, pan(dx, dy) { const f = K.d * Math.tan(cam.fov * PI / 360) * 2 / C.h; K.al.x = lim(K.al.x - dx * f, -L.dx * 2.2, L.dx * 2.2); K.al.z = lim(K.al.z - dy * f / Math.sin(K.el), -2, K.fim + 4); foco = null; } }),
+      s: A.s, cam, K, sombraPropria: true, lente: { ao: .55, dof: .22, foco: 100, faixa: 46, vinheta: .26 }, aoMudar: () => { C && arruma(); }, mexer: () => K.liga(cont, { toque(e) { if (capi && acerta(e, cont, cam, [capi.g])) { capi.faz("acena", 2); Som.toca("fala"); return; } const h = acerta(e, cont, cam, Object.values(I)); if (h) abre(h.object.ilha); }, pan(dx, dy) { const f = K.d * Math.tan(cam.fov * PI / 360) * 2 / C.h; K.al.x = lim(K.al.x - dx * f, -L.dx * 2.2, L.dx * 2.2); K.al.z = lim(K.al.z - dy * f / Math.sin(K.el), -2, K.fim + 4); foco = null; } }),
       perdeu: () => window.rota(), fim() { Vivo.R && (Vivo.R.shadowMap.autoUpdate = true); },
       quadro(t, dt) {
         if (!L && C) arruma(); if (!L) return; const R = Vivo.R; R.shadowMap.autoUpdate = false; if (sombra > 0) { sombra--; R.shadowMap.needsUpdate = true; }

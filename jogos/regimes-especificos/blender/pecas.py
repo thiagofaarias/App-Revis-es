@@ -116,6 +116,7 @@ def prisma(x, y, z, sx, sy, sz, cor, rotz=0, bev=.04, **mk):
 
 def placa(pts, x, y, z, esp, cor, rot=(90, 0, 0), bev=.02, **mk):
     """Polígono 2D extrudado (ícones, setas, camisas)."""
+    if sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(pts, pts[1:] + pts[:1])) < 0: pts = pts[::-1]      # horário vira a face para dentro
     n = len(pts)
     vs = [(p[0], p[1], -esp / 2) for p in pts] + [(p[0], p[1], esp / 2) for p in pts]
     fs = [tuple(reversed(range(n))), tuple(range(n, 2 * n))] + \

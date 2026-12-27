@@ -28,7 +28,7 @@
   window.enche = it => { const l = $("#lac"); if (l) { l.textContent = it.o[it.a]; l.classList.add("on"); } };
 
   function animaGate(abre) {
-    const g = $("#gate"); if (!g) return;
+    const g = $("#gate"); if (!g) return; g.dataset.fim = 1; if (Retrato.abre && Retrato.abre(abre)) return;
     const q = abre ? [0, 1, 2, 3, 4, 5, 6, 7] : [8, 9, 10, 9, 10, 8]; let i = 0;
     const p = n => g.style.backgroundPosition = `${n * 10}% 0`;
     if (CALMO.matches) return p(abre ? 7 : 8);
