@@ -166,9 +166,9 @@ window.Vivo = (() => {
     const A = { s, U, sol, ceu: abobada, cupula, hora(h, foco = V(0, 0, 0), alt = 1) { const x = HORAS[h] || HORAS.dia; A.h = h; sol.color.set(x.sol); sol.intensity = x.fs; abobada.color.set(x.ceuL); abobada.groundColor.set(x.chao); abobada.intensity = x.fh; U.uRaso.value.set(x.raso); U.uFundoC.value.set(x.fundo); U.uCeu.value.set(x.ceu); U.uLuzMar.value.set(x.mar); U.uTopo.value.set(x.topo); U.uLuzS.value.set(x.sol); s.background.set(x.ceu); sol.position.set(...x.dir).multiplyScalar(alt).add(foco); sol.target.position.copy(foco); U.uSol.value.set(...x.dir); geral.uNoite.value = x.noite; s.environmentIntensity = x.env; } };
     return A;
   }
-  function fazEnv() {                                  // céu simples só para o brilho de vidro e metal
+  function fazEnv(quem = R) {                                  // céu simples só para o brilho de vidro e metal
     const s = new T.Scene(), m = new T.ShaderMaterial({ side: T.BackSide, vertexShader: "varying vec3 p; void main(){ p = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }", fragmentShader: "varying vec3 p; void main(){ vec3 d = normalize(p); vec3 c = mix(vec3(.46,.52,.36), vec3(.80,.94,1.), smoothstep(-.06,.10,d.y)); c = mix(c, vec3(.42,.68,1.), smoothstep(.1,.85,d.y)); float f = sin(atan(d.z,d.x)*5.+d.y*7.)*sin(atan(d.z,d.x)*3.-d.y*11.); c = mix(c, vec3(1.5), smoothstep(.35,.7,f)*smoothstep(.05,.3,d.y)*.75); c += vec3(9.,8.,6.) * smoothstep(.94,.99,dot(d,normalize(vec3(-.5,.75,.42)))); gl_FragColor = vec4(c,1.); }" });
-    s.add(new T.Mesh(new T.SphereGeometry(10, 24, 16), m)); const g = new T.PMREMGenerator(R), t = g.fromScene(s, .02).texture; g.dispose(); return t;
+    s.add(new T.Mesh(new T.SphereGeometry(10, 24, 16), m)); const g = new T.PMREMGenerator(quem), t = g.fromScene(s, .02).texture; g.dispose(); return t;
   }
 
   /* ---------- renderizador único, que muda de lugar conforme a tela ---------- */
@@ -234,5 +234,5 @@ window.Vivo = (() => {
   /* distância para caber uma caixa de meia largura L e meia altura H */
   const cabe = (cam, L, H) => { const f = Math.tan(cam.fov * PI / 360); return Math.max(H / f, L / (f * cam.aspect)); };
 
-  return { desliga: () => { sai(); falhou = true; }, T, V, lim, mix, suave, modelo, arma, tinta, mar, praia, ambiente, orbita, ceu, LUZES, entra, sai, apto, acerta, naTela, cabe, geral, RUIDO, FIMCOR, HORAS, get atual() { return atual; }, get R() { return R; }, get quadros() { return quadros; }, get escala() { return escala; } };
+  return { desliga: () => { sai(); falhou = true; }, T, V, lim, mix, suave, modelo, arma, tinta, mar, praia, ambiente, orbita, ceu, LUZES, entra, sai, apto, acerta, naTela, cabe, geral, RUIDO, FIMCOR, HORAS, fazEnv, get atual() { return atual; }, get R() { return R; }, get quadros() { return quadros; }, get escala() { return escala; } };
 })();

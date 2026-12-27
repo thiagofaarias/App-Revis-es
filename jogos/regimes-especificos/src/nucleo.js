@@ -85,7 +85,7 @@ function ilhaImg(id, raio) {
   return `<span class="isl" style="--r:${Math.round(v)}%"><img class="maq" src="${IMG("i-" + id + "-m")}" alt="" draggable="false">${v ? `<img class="cor${v >= 98 ? " toda" : ""}" src="${IMG("i-" + id)}" alt="" draggable="false">` : ""}</span>`;
 }
 const ilhaCor = id => id === "fora" ? `<span class="isl foraimg"><img src="${IMG("ic-barco")}" alt="" draggable="false"></span>` : `<span class="isl"><img src="${IMG("i-" + id)}" alt="" draggable="false"></span>`;
-const capi = (p, c = "") => `<img class="capi ${c}" src="${IMG("capi-" + p)}" alt="" draggable="false">`;
+const capi = (p, c = "") => `<img class="capi ${c}" data-capi="${p}" src="${IMG("capi-" + p)}" alt="" draggable="false">`;
 const sinal = s => `<i class="sinal s-${s}" role="img" aria-label="${D.sinal[s].c}">${{ no: "✕", yes: "✓", cond: "½", ree: "R$" }[s]}</i>`;
 
 const PATENTES = [[0, "Aprendiz"], [250, "Fiscal de cais"], [800, "Auditor"], [2000, "Auditor sênior"], [4500, "Auditor-chefe"], [9000, "Secretário da Fazenda"]];

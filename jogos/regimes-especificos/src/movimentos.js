@@ -87,7 +87,7 @@ window.MOVE = (() => {
     const quer = passa ? (u > 1.75 && u < 4.35 ? ABERTO : 0) : 0; let ang = mola(car.mo, quer, dt || .016, quer ? 1.1 : 1.5, quer ? .55 : .7); if (ang < 0) { car.mo.x = ang = -ang * .4; car.mo.v = abs(car.mo.v) * .35; } if (!passa && u > 1.7 && u < 2.7) ang += abs(sin((u - 1.7) * PI * 2)) * 6 * (2.7 - u);
     let alvo; if (passa) alvo = u < 2.25 ? Math.sqrt(max(0, 1.9 * (car.zz - 3.32))) : 1.5; else alvo = u < 3.1 ? Math.sqrt(max(0, 1.9 * (car.zz - 3.32))) : -.72; let e = min(1, u * 4) * cl((CICLO - .25 - u) * 3);
     if (alvo >= 0) car.zz -= car.acelera(min(alvo, 1.5), dt || 0); else { car.vel = 0; const v = car.re = min(.72, (car.re || 0) + (dt || 0) * .8); car.zz += v * (dt || 0); car.gira -= v * (dt || 0) * 1; } if (alvo >= 0) car.re = 0;
-    b.visible = e > .01; car.y0 = car.zz > 4.05 ? .40 : .5 + (car.zz < 3.2 ? .035 : 0); car.poe(1.95, car.zz, PI / 2, 0, dt || 0); b.scale.setScalar(max(.001, e * car.e)); braco(arm, ang);
+    e *= cl((car.zz - 1.28) / .5); b.visible = e > .01; car.y0 = car.zz > 4.05 ? .40 : .5 + (car.zz < 3.2 ? .035 : 0); car.poe(1.95, car.zz, PI / 2, 0, dt || 0); b.scale.setScalar(max(.001, e * car.e)); braco(arm, ang);
     if (moeda) { const k = cl((u - 1.8) / 1.1); moeda.visible = est === "ree" && u > 1.8 && u < 3.4; moeda.position.set(3.1 - k * 1.1, 1.5 + sin(k * PI) * .9 - k * .3, 2.2 + k * 1.1); moeda.rotation.set(PI / 2, 0, u * 9); }
     return { passa, u, c };
   }

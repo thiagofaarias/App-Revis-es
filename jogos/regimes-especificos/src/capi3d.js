@@ -28,9 +28,9 @@ window.Capi3D = (() => {
       s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\n attribute vec4 cor; attribute vec4 mt; attribute float cam; varying vec4 vCor; varying vec3 vR; varying float vCam, vLen; uniform float uComp; uniform vec3 uIn;`)
         .replace("#include <begin_vertex>", `#include <begin_vertex>\n vCor = vec4(pow(cor.rgb, vec3(2.2)), cor.a); vR = position; vCam = cam; vLen = mt.y; { float L = mt.y*uComp; transformed += objectNormal*L*cam + (vec3(0.,-1.,-.35)+uIn)*L*cam*cam*.6; }`);
       s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\n varying vec4 vCor; varying vec3 vR; varying float vCam, vLen; uniform float uDens, uNoite; ${RUIDO}`)
-        .replace("#include <map_fragment>", `vec3 pp = vR*uDens*vec3(1.,.42,1.) + vec3(0.,vR.x*20.,0.), ii = floor(pp), ff = fract(pp)-.5; float h1 = hz(ii), h2 = hz(ii+17.3), h3 = hz(ii+41.7); ff -= (vec3(h2,h3,h1)-.5)*.45; float alt = .5+.5*h1, dd = length(ff);
+        .replace("#include <map_fragment>", `vec3 pp = vR*uDens*vec3(1.,.42,1.) + vec3(0.,vR.x*20.,0.), ii = floor(pp), ff = fract(pp)-.5; float h1 = hz(ii), h2 = hz(ii+17.3), h3 = hz(ii+41.7); ff -= (vec3(h2,h3,h1)-.5)*.45; vec3 fw = fwidth(pp); float lon = smoothstep(.45,1.5,max(fw.x,max(fw.y,fw.z))), alt = .5+.5*mix(h1,.45,lon), dd = mix(length(ff),.12,lon); h2 = mix(h2,.5,lon);
           if (vLen < .03 || vCam > alt || dd > .60*(1.-.82*vCam/alt)) discard;
-          diffuseColor.rgb = vCor.rgb * mix(.62,1.22,vCam) * (.88+.24*h2) * mix(vec3(.42,.34,.42),vec3(1.),vCor.a);`)
+          float cu = smoothstep(.12,.62,vLen); diffuseColor.rgb = vCor.rgb * mix(mix(.90,1.06,vCam),mix(.62,1.22,vCam),cu) * mix(1.,.88+.24*h2,.25+.75*cu) * mix(vec3(.42,.34,.42),vec3(1.),vCor.a);`)
         .replace("#include <emissivemap_fragment>", `{ float fr = pow(1.-abs(dot(normalize(normal), normalize(vViewPosition))), 2.5); totalEmissiveRadiance += vCor.rgb*fr*.35*vCam*(1.-uNoite*.6); }`);
     };
     m.customProgramCacheKey = () => "pelo"; m.camadas = camadas; return m;
@@ -42,24 +42,30 @@ window.Capi3D = (() => {
     for (const k of l) { const p = M.pecas[k]; pos.set(p.pos, v * 3); nor.set(p.nor, v * 4); si.set(p.si, v * 4); sw.set(p.sw, v * 4); mt.set(p.m, v * 4); for (let j = 0; j < p.v; j++) { const a = (v + j) * 4; c[a] = p.cor[j * 3]; c[a + 1] = p.cor[j * 3 + 1]; c[a + 2] = p.cor[j * 3 + 2]; c[a + 3] = p.ao[j]; } for (let j = 0; j < p.idx.length; j++) idx[i + j] = p.idx[j] + v; v += p.v; i += p.idx.length; }
     return cache[ch] = Gente.geo(pos, nor, c, mt, si, sw, idx);
   }
+  /* a boca foi esculpida sorrindo; esta segunda forma desce os cantos, e o rosto mistura as duas */
+  function boca(g) {
+    if (g.morphAttributes.position) return g; const p = g.attributes.position, d = new Float32Array(p.count * 3), S = (x, a, b) => { x = lim((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), ax = abs(x); if (z < .06 || y < .60 || y > .80) continue; const c = lim(ax - .016, 0, .08) ** 1.35 * 1.25 * lim((z - .10) / .10, 0, 1), f = .646 + lim(.25 - z, 0, 1) ** 1.6 * 1.25 + ax * .10 + c, q = exp(-(((y - f) / .034) ** 2)); d[i * 3 + 1] = -(c * 1.75 + ax * .10) * q * S(z, .06, .12); d[i * 3 + 2] = -.010 * q * S(ax, .03, .08) * S(z, .06, .12); }
+    g.morphAttributes.position = [new T.Float32BufferAttribute(d, 3)]; g.morphTargetsRelative = true; return g;
+  }
   let matPelo = null;
   class Capi extends Ator {
     constructor(M, o = {}) {
       const extra = o.extra || ["prancheta"], sem = o.sem || [], corpo = BASE.filter(k => !sem.includes(k)).concat(extra.filter(k => k !== "visor" && k !== "lente")), mat = o.mat || Vivo.tinta(), G0 = junta(M, corpo);
-      if (!G0.semMet) { G0.semMet = 1; const n = M.pecas.pelo.v + M.pecas.queixo.v, a = G0.attributes.mt.array, novo = new Uint8Array(a); for (let i = 0; i < n; i++) novo[i * 4 + 1] = 0; G0.setAttribute("mt", new T.BufferAttribute(novo, 4, true)); }
+      if (!G0.semMet) { G0.semMet = 1; const n = M.pecas.pelo.v + M.pecas.queixo.v, a = (boca(G0), G0.attributes.mt.array), novo = new Uint8Array(a); for (let i = 0; i < n; i++) novo[i * 4 + 1] = 0; G0.setAttribute("mt", new T.BufferAttribute(novo, 4, true)); }
       super(M, G0, mat, { ...o, passo: .8 }); this.vestes = {}; const N = o.camadas ?? 12;
-      if (N) { matPelo = matPelo || pelo(N); const g = junta(M, ["pelo", "queixo"]), I = new T.InstancedBufferGeometry(); for (const k in g.attributes) I.setAttribute(k, g.attributes[k]); I.setIndex(g.index); I.setAttribute("cam", new T.InstancedBufferAttribute(new Float32Array(Array.from({ length: N }, (_, i) => (i + 1) / N)), 1)); I.instanceCount = N; const f = this.veste(I, matPelo); f.castShadow = false; f.raycast = () => {}; this.fios = f; }
+      if (N) { matPelo = matPelo || pelo(N); const g = boca(junta(M, ["pelo", "queixo"])), I = new T.InstancedBufferGeometry(); I.morphAttributes.position = g.morphAttributes.position; I.morphTargetsRelative = true; for (const k in g.attributes) I.setAttribute(k, g.attributes[k]); I.setIndex(g.index); I.setAttribute("cam", new T.InstancedBufferAttribute(new Float32Array(Array.from({ length: N }, (_, i) => (i + 1) / N)), 1)); I.instanceCount = N; const f = this.veste(I, matPelo); f.castShadow = false; f.raycast = () => {}; this.fios = f; }
       const vd = extra.filter(k => k === "visor" || k === "lente"); if (vd.length) { const g = this.veste(junta(M, vd), Vivo.tinta(mat.u, true)); g.castShadow = false; g.raycast = () => {}; }
       this.gestos = G; this.mapa = MAPA; this.or = { D: { x: 0, v: 0, t: 1 }, E: { x: 0, v: 0, t: 2.3 } }; this.bo = { x: 0, v: 0 }; this.H0 = this.r.quadril.y;
     }
     rosto(B, dt, oi, fecha) {
       const c = this.cara, k = 1 - exp(-dt * 13), O = this.o, al = B.cara, h = this.humor; for (const n of ["riso", "triste", "serio"]) c[n] = mix(c[n], al[n] || (h === { riso: "feliz", triste: "triste", serio: "serio" }[n] ? .7 : 0), k); c.voz = mix(c.voz, al.voz || 0, 1 - exp(-dt * 24)); const sb = al.sobr || [0, 0]; c.s0 = mix(c.s0, sb[0], k); c.s1 = mix(c.s1, sb[1], k);
       for (const [l, s] of [["D", 1], ["E", -1]]) {
-        O["olho" + l].rotation.set(oi.y * -.26, oi.x * .34, 0, "YXZ"); const ab = -.34 - (l === "D" ? c.s0 : c.s1) * .28 + c.riso * .16 + c.triste * .05 + c.serio * .16 - oi.y * .12; O["palp" + l].rotation.set(mix(ab, 1.42, fecha), 0, s * (c.triste * -.22 + c.serio * .12));
-        const b = O["sobr" + l]; b.position.copy(b.p0); b.position.y += (l === "D" ? c.s0 : c.s1) * .016 + c.riso * .004 - fecha * .005; b.position.y += .011; b.position.z += .002; b.rotation.z = s * (-.26 + c.triste * -.30 + c.serio * .34);
+        O["olho" + l].scale.setScalar(1.16); O["palp" + l].scale.setScalar(1.17); O["olho" + l].rotation.set(oi.y * -.26, oi.x * .34, 0, "YXZ"); const ab = -.34 - (l === "D" ? c.s0 : c.s1) * .28 + c.riso * .16 + c.triste * .05 + c.serio * .16 - oi.y * .12; O["palp" + l].rotation.set(mix(ab, 1.42, fecha), 0, s * (c.triste * -.22 + c.serio * .12));
+        const b = O["sobr" + l]; b.position.copy(b.p0); b.position.y += (l === "D" ? c.s0 : c.s1) * .016 + c.riso * .004 - fecha * .005; b.position.y += -.007; b.position.z += .002; b.rotation.z = s * (-.26 + c.triste * -.30 + c.serio * .34);
         const r = this.or[l]; r.t -= dt; if (r.t < 0) { r.t = 1.5 + random() * 4; r.v += (random() < .5 ? 1 : -1) * 9; } O["orelha" + l].rotation.set(mola(r, lim(this.cab.p.v * -.05, -.4, .4) + c.triste * -.5, dt, 3.4, .3), 0, s * (r.x * .5 - c.triste * .35));
       }
-      O.queixo.rotation.x = lim(c.voz * .34 + c.riso * .13 + (c.triste + c.serio < .2 ? .035 : 0), 0, .5); O.bone.position.copy(O.bone.p0); O.bone.position.y += max(-.002, mola(this.bo, this.alto ? .014 : 0, dt, 5, .4)); O.bone.rotation.x = this.bo.x * -3;
+      this.bc = mix(this.bc || 0, lim(c.triste * 1.05 + c.serio * .55 - c.riso * .28, -.3, 1.1), k); for (const m of this.malhas) if (m.morphTargetInfluences && m.morphTargetInfluences.length) m.morphTargetInfluences[0] = this.bc; O.queixo.rotation.x = lim(c.voz * .34 + c.riso * .13 + (c.triste + c.serio < .2 ? .035 : 0), 0, .5); O.bone.position.copy(O.bone.p0); O.bone.position.y += max(-.002, mola(this.bo, this.alto ? .014 : 0, dt, 5, .4)); O.bone.rotation.x = this.bo.x * -3;
     }
     balanca() { if (this.fios) { const u = matPelo.u.uIn.value; u.set(lim(this.cab.y.v * -.12, -.8, .8), lim(-this.est.v * .2, -.8, .8), lim(this.cab.p.v * -.12 - this.v * .5, -.8, .8)); } }
   }

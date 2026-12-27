@@ -24,7 +24,7 @@ def tronco(off=0):
     f = Forma(k=.05, cor=PELO, kw=.05); f.esf((0, .325, .012), (.182, .15, .172), osso="tronco").esf((0, .455, -.004), (.15, .105, .132), osso="peito", k=.06).esf((0, .245, 0), (.165, .095, .152), osso="quadril", k=.05); f.off = off; return f
 
 
-fenda = lambda P: .646 + np.clip(.25 - P[:, 2], 0, 1) ** 1.6 * 1.25 + np.abs(P[:, 0]) * .10        # boca que sobe nos cantos
+fenda = lambda P: .646 + np.clip(.25 - P[:, 2], 0, 1) ** 1.6 * 1.25 + np.abs(P[:, 0]) * .10 + np.clip(np.abs(P[:, 0]) - .016, 0, .08) ** 1.35 * 1.25 * np.clip((P[:, 2] - .10) / .10, 0, 1)        # boca que sobe nos cantos
 
 
 def pelo():
@@ -40,7 +40,7 @@ def pelo():
     f.cap(OMB, COT, .053, .046, osso="bracoD", cor=PELO, k=.03).cap(COT, PUN, .046, .038, osso="anteD", cor=mistura(PELO, ESC, .3), k=.012)
     f.cap(QUA, JOE, .076, .064, osso="coxaD", cor=PELO, k=.04).cap(JOE, (TOR[0], .06, TOR[2]), .062, .05, osso="canelaD", cor=mistura(PELO, ESC, .5), k=.014); f.espelha(n)
     m = len(f.p); f.esf((.113, .893, -.026), (.021, .025, .019), op="-", k=.008); f.esf(OLHO3, (RO * 1.02,) * 3, op="-", k=.012); f.espelha(m)
-    f.livre(lambda P: np.maximum(np.maximum(np.abs(P[:, 1] - fenda(P)) - .0028, .085 - P[:, 2]), -1), op="-", k=.012)      # fenda da boca
+    f.livre(lambda P: np.maximum(np.maximum(np.abs(P[:, 1] - fenda(P)) - .0040, .085 - P[:, 2]), -1), op="-", k=.012)      # fenda da boca
     return f
 
 
@@ -223,6 +223,7 @@ def faz(k):
         V = p["V"]; r = np.min([f.d(V) for f in (camisa(), bone(), detalhes(), nariz(), patas(), pes(), nadadeiras())], 0); L = np.clip((r - .003) / .016, 0, 1)
         cab = V[:, 1] > .6; L *= np.where(cab, np.clip(1.0 - (V[:, 2] - .08) * 4.0, .30, 1), .9); eo = np.min([n2(V - v3(OLHO3[0] * s, *OLHO3[1:])) for s in (1, -1)], 0); L *= np.clip((eo - RO * 1.08) / .02, .12, 1); L *= np.where((np.abs(V[:, 0]) > .085) & (V[:, 1] > .855), .55, 1); boca = np.abs(V[:, 1] - fenda(V)) + np.clip(.1 - V[:, 2], 0, 1); L *= np.clip((boca - .004) / .012, .1, 1); p["m"][:, 1] = L
         rn = np.random.default_rng(1); p["c"] = np.clip(p["c"] * (1 + .05 * np.sin(V @ np.array([31., 17, 23], F)))[:, None], 0, 1)
+        p["c"] = p["c"] * (.34 + .66 * np.clip((np.abs(V[:, 1] - fenda(V)) - .0045) / .0075 + np.clip((.10 - V[:, 2]) / .03, 0, 1), 0, 1))[:, None]        # linha da boca: sorriso de repouso
         # tira o que a roupa cobre
         d2 = camisa().d(V); cob = d2 < -.007; T = p["T"]; p["T"] = T[~(cob[T].all(1))]
     return k, p

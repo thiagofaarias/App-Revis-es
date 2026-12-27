@@ -563,3 +563,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
  .conf li{grid-template-columns:76px 1fr auto}
 }
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+
+/* Capi viva: o quadro 3D fica por cima da imagem, que segura o lugar */
+.retrato{position:absolute;max-width:none;cursor:pointer;z-index:2;touch-action:manipulation}
+.capi.viva{visibility:hidden}
