@@ -10,3 +10,6 @@ backend/data/
 # Node
 frontend/node_modules/
 frontend/dist/
+
+# Insumos do mapa 3D
+ferramentas/geo/trabalho/

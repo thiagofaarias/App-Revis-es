@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Macro Múndi</title>
+<meta name="claude:search" content="Jogo de estudo de macroeconomia em 3D sobre um mapa-múndi, voltado ao concurso da SEFAZ-BA. São 17 paradas com 136 ideias: PIB, contas nacionais, consumo, modelo keynesiano, moeda, IS-LM, oferta e demanda agregadas, inflação, balanço de pagamentos, câmbio, Mundell-Fleming e contas do governo. Tem sala de comando com um país simulado, missões, contas geradas na hora, questões no estilo Cesgranrio, gráficos e revisão espaçada.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>(() => { const r = document.documentElement, t = r.dataset.theme; r.dataset.tema = (t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches) ? "escuro" : "claro"; })();</script>
+<link rel="stylesheet" href="fontes.css">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<canvas id="mundo" role="img" aria-label="Mapa-múndi em 3D com dezessete paradas de macroeconomia e uma ilha-modelo no Atlântico"></canvas>
+<div id="rotulos"></div>
+<header id="topo"><a class="marca" href="#mapa" aria-label="Macro Múndi, início"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="var(--mar)"/><path d="M5.500 11.500c3-1 4.500.5 6 0s1.500-3 4-3.500 3-2.500 1.500-4.800A13 13 0 005.500 11.500zM4 20.500c2.500-1.500 5-.5 6.500 1.500s.5 4 2 6.200A13 13 0 014 20.500zM20 13c2-1.500 5-1 8.700.6a13 13 0 01-4.900 12.800c-1.800-1-1.600-3.200-3-4.600S18 14.500 20 13z" fill="#5fc08a"/><path d="M4.500 23.500C10 19 15 21 18.500 16.500S24 9 28.500 8" fill="none" stroke="var(--sol)" stroke-width="2.600" stroke-linecap="round"/><circle cx="28" cy="8" r="3" fill="var(--sol)"/></svg><b>Macro Múndi</b></a><a class="marca" id="verparadas" href="#paradas">Paradas</a><nav id="barra" aria-label="Principal"></nav></header>
+<main><section id="painel" class="painel" hidden aria-label="Conversa da parada"></section><section id="passo" class="passo" hidden aria-label="Próximo passo"></section><div id="folha" class="folha" hidden></div></main>
+<div id="aviso" role="status"></div>
+<div id="splash"><div><b>Macro Múndi</b><p>A macroeconomia inteira, parada por parada</p><div id="carga"><i></i></div></div></div>
+<script src="dados/paradas1.js"></script>
+<script src="dados/paradas2.js"></script>
+<script src="dados/paradas3.js"></script>
+<script src="dados/questoes1.js"></script>
+<script src="dados/questoes2.js"></script>
+<script src="dados/jogos.js"></script>
+<script src="dados/quadro.js"></script>
+<script src="modelo.js"></script>
+<script src="tres.js"></script>
+<script src="mundo/geo.js"></script>
+<script src="mundo/texturas.js"></script>
+<script src="mundo/motor.js"></script>
+<script src="mundo/kit.js"></script>
+<script src="mundo/veiculos.js"></script>
+<script src="mundo/mapa.js"></script>
+<script src="mundo/pk.js"></script>
+<script src="mundo/quadro.js"></script>
+<script src="mundo/pecas1.js"></script>
+<script src="mundo/pecas2.js"></script>
+<script src="mundo/pecas3.js"></script>
+<script src="mundo/marcos.js"></script>
+<script src="mundo/camera.js"></script>
+<script src="mundo/vida.js"></script>
+<script src="mundo/ilha.js"></script>
+<script src="mundo/mundo.js"></script>
+<script src="estado.js"></script>
+<script src="som.js"></script>
+<script src="nucleo.js"></script>
+<script src="graficos.js"></script>
+<script src="palco.js"></script>
+<script src="aula.js"></script>
+<script src="treino.js"></script>
+<script src="contas.js"></script>
+<script src="comando.js"></script>
+<script src="lab.js"></script>
+<script src="resumo.js"></script>
+<script src="telas.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+# Macro Múndi
+
+Jogo de estudo de macroeconomia em 3D, sobre um mapa-múndi, voltado ao concurso da SEFAZ-BA. HTML, CSS e JavaScript puros, com three.js local (`tres.js`). Para abrir: `python3 -m http.server` nesta pasta.
+
+- `dados/`: as 17 paradas com 136 ideias, 161 questões, jogos, fórmulas e quadros.
+- `modelo.js`: a economia simulada (IS-LM-BP com oferta e demanda agregadas).
+- `mundo/`: mapa, cidades, objetos, ilha-modelo, câmera e luz. O mapa sai de `ferramentas/geo`.
+- `comando.js`: sala de comando, missões, "Preveja o efeito" e "Que conta é essa?".
+- `contas.js`: casos numéricos gerados na hora. `lab.js`: laboratório em blocos.
+- `aula.js`, `treino.js`, `resumo.js`, `telas.js`: aulas, treinos, resumo e navegação.
+- `estado.js`: progresso e revisão espaçada (neste aparelho e, no artefato, na conta).
