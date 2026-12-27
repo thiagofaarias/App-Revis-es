@@ -1,11 +1,11 @@
 /* O palco: liga o mundo 3D à tela. Cuida do enquadramento (o assunto fica sempre na área livre), dos rótulos e dos gestos. */
 window.Palco = (() => {
-  const P = { ok: false, modo: "porto" }, LADO = matchMedia("(min-width: 860px), (orientation: landscape) and (max-height: 520px)"); P.lado = LADO;
+  const P = { ok: false, modo: "porto" }, LADO = matchMedia("(min-width: 860px), (orientation: landscape) and (max-height: 520px)"); P.lado = LADO; const DEITADO = matchMedia("(orientation: landscape) and (max-height: 520px)");
   let ultima = null, rots = [], camada;
   const area = () => {
     const W = innerWidth, H = innerHeight, barra = $("#barra"), topo = $("#topo"), p = $("#painel"); let l = 0, t = topo.offsetParent !== null || getComputedStyle(topo).display !== "none" ? topo.offsetHeight : 0, r = W, b = H;
     if (barra && getComputedStyle(barra).position === "fixed" && getComputedStyle(barra).bottom === "0px" && getComputedStyle(barra).display !== "none") b -= barra.offsetHeight;
-    if (!p.hidden) { if (LADO.matches) r -= p.offsetWidth + 28; else b = H - p.offsetHeight; } else { const c = $("#passo"); if (c && !c.hidden) b -= c.offsetHeight + (LADO.matches ? 8 : 4); }
+    if (!p.hidden) { if (LADO.matches) r -= p.offsetWidth + 28; else b = H - p.offsetHeight; } else { const c = $("#passo"); if (c && !c.hidden) { if (DEITADO.matches) r -= c.offsetWidth + 20; else b -= c.offsetHeight + (LADO.matches ? 8 : 4); } }
     return { x: (l + r) / 2, y: (t + b) / 2, w: r - l, h: Math.max(140, b - t), W, H };
   };
   const cabe = (larg, alt, a, min, max) => Math.max(min, Math.min(max, Math.max(larg / a.w, alt / a.h) * a.H / .5735));   // .5735 = 2·tan(fov/2)
@@ -18,7 +18,7 @@ window.Palco = (() => {
     if (tipo === "doca") { Camera.limiteD = [22, 110]; Camera.minM = .16; Camera.vai({ ...Porto.vista.doca(id), ...o, dist: cabe(25, 17, a, 36, 96) }, ja); }
     if (tipo === "carga") { const d = Porto.por[id]; Camera.limiteD = [22, 110]; Camera.vai({ x: d.pos.x, y: d.pos.y + 4.6, z: d.pos.z + 2, guina: -.22, mergulho: .24, ...o, dist: cabe(22, 16, a, 34, 92), tempo: .95 }, ja); }
     if (tipo === "bancada") { Camera.limiteD = [16, 60]; Camera.minM = .1; const n = Vida.bancada.cols ? Vida.bancada.cols.length : 3; Camera.vai({ x: 0, y: 3.5, z: 66, guina: .16, mergulho: .24, ...o, dist: cabe(Math.max(9, n * 3.4 + 2), 13.6, a, 21, 60), tempo: .8 }, ja); }
-    if (tipo === "porto") { Camera.limite = [84, 60]; Camera.limiteD = [40, 230]; Camera.minM = .3; const larga = a.w / a.h > 1.15; Camera.vai(larga ? { ...Porto.vista.geral(), ...o, y: 8, dist: cabe(158, 88, a, 128, 225) } : { ...Porto.vista.doca(id || "incid", { mergulho: .62, guina: .06 }), ...o, dist: cabe(50, 52, a, 70, 150) }, ja); if (larga) { Camera.limite = [60, 46]; } }
+    if (tipo === "porto") { Camera.limite = [84, 60]; Camera.limiteD = [40, 230]; Camera.minM = .3; const larga = a.w / a.h > 1.15 && !DEITADO.matches; Camera.vai(larga ? { ...Porto.vista.geral(), ...o, y: 8, dist: cabe(158, 88, a, 128, 225) } : { ...Porto.vista.doca(id || "incid", { mergulho: .62, guina: .06 }), ...o, dist: DEITADO.matches ? cabe(50, 38, a, 62, 150) : cabe(50, 52, a, 70, 150) }, ja); if (larga) { Camera.limite = [60, 46]; } }
   }
   P.refaz = () => P.ok && aponta(false);
 
