@@ -37,7 +37,7 @@ window.Kit = (() => {
     const linhas = String(txt).split("\n"); let h = linhas.length > 1 ? 100 : alt < .19 ? 46 : alt < .36 ? 60 : alt < .6 ? 72 : 88; const k = [txt, prop.toFixed(1), c, fundo, h].join("|"); if (cacheT[k]) return cacheT[k]; if (prop > 4.4 && h > 60) h *= .82; let w = Math.min(1000, h * prop); if (ax + w > AT - 2) { ax = 2; ay += al + 4; al = 0; }
     if (ay + h > AH) { console.warn("atlas cheio", txt); ay = 2; }
     if (fundo) { cx.fillStyle = cor(fundo); cx.fillRect(ax, ay, w, h); }
-    cx.fillStyle = cor(c); cx.textAlign = "center"; cx.textBaseline = "middle"; let f = h / linhas.length * .8; const fam = `"Unbounded","Lexend",sans-serif`;
+    cx.fillStyle = cor(c); cx.textAlign = "center"; cx.textBaseline = "middle"; let f = h / linhas.length * .8; const fam = `"Barlow Semi Condensed","Lexend",sans-serif`;
     cx.font = `700 ${f}px ${fam}`; const larg = Math.max(...linhas.map(l => cx.measureText(l).width)); if (larg > w * .92) { f *= w * .92 / larg; cx.font = `700 ${f}px ${fam}`; }
     linhas.forEach((l, i) => cx.fillText(l, ax + w / 2, ay + h * (i + .5) / linhas.length + f * .05));
     const r = [ax / AT, 1 - (ay + h) / AH, (ax + w) / AT, 1 - ay / AH]; Kit.uso = (ay + h) / AH; ax += w + 4; al = Math.max(al, h); atlas.needsUpdate = true; return cacheT[k] = r;

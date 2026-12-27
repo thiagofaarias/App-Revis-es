@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Estrada 6.348</title>
+<meta name="claude:search" content="Jogo de estudo em 3D sobre o IPVA da Bahia, Lei 6.348/1991. São 16 paradas com 121 ideias, casos de cálculo com valores novos, laboratório, duelos, questões no estilo Cesgranrio e revisão espaçada. Traz a lei comentada artigo por artigo, o regulamento, as regras da Constituição e quadros de alíquotas, isenções, prazos e decisões do STF e do STJ.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>(() => { const r = document.documentElement, t = r.dataset.theme; r.dataset.tema = (t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches) ? "escuro" : "claro"; })();</script>
+<link rel="stylesheet" href="fontes.css">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<canvas id="mundo" role="img" aria-label="Estrada em 3D no litoral da Bahia com dezesseis paradas, uma para cada assunto da lei"></canvas>
+<div id="rotulos"></div>
+<header id="topo"><a class="marca" href="#estrada" aria-label="Estrada 6.348, início"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.500l12 12a2.200 2.200 0 010 3L17.500 28a2.200 2.200 0 01-3 0L4 17.500a2.200 2.200 0 010-3L14.500 3.100z" fill="var(--sol)" stroke="var(--placa)" stroke-width="1.6"/><path d="M12.800 23l1.700-14M19.200 23L17.500 9" stroke="var(--placa)" stroke-width="2.400" stroke-linecap="round"/><path d="M16 11v2.200M16 16v2.200M16 21v1.600" stroke="var(--placa)" stroke-width="1.700" stroke-linecap="round"/></svg><b>Estrada 6.348</b></a><a class="marca" id="verparadas" href="#paradas">Paradas</a><nav id="barra" aria-label="Principal"></nav></header>
+<main><section id="painel" class="painel" hidden aria-label="Conversa da parada"></section><section id="passo" class="passo" hidden aria-label="Próximo passo"></section><div id="folha" class="folha" hidden></div></main>
+<div id="aviso" role="status"></div>
+<div id="splash"><div><b>Estrada 6.348</b><p>O IPVA da Bahia, parada por parada</p><div id="carga"><i></i></div></div></div>
+<script src="dados/paradas1.js"></script>
+<script src="dados/paradas2.js"></script>
+<script src="dados/paradas3.js"></script>
+<script src="dados/questoes1.js"></script>
+<script src="dados/questoes2.js"></script>
+<script src="dados/jogos.js"></script>
+<script src="dados/lei.js"></script>
+<script src="dados/notas.js"></script>
+<script src="dados/quadro.js"></script>
+<script src="tres.js"></script>
+<script src="mundo/motor.js"></script>
+<script src="mundo/kit.js"></script>
+<script src="mundo/veiculos.js"></script>
+<script src="mundo/terra.js"></script>
+<script src="mundo/marcos.js"></script>
+<script src="mundo/pecas.js"></script>
+<script src="mundo/pecas2.js"></script>
+<script src="mundo/camera.js"></script>
+<script src="mundo/vida.js"></script>
+<script src="mundo/estrada.js"></script>
+<script src="estado.js"></script>
+<script src="som.js"></script>
+<script src="nucleo.js"></script>
+<script src="palco.js"></script>
+<script src="aula.js"></script>
+<script src="treino.js"></script>
+<script src="rota.js"></script>
+<script src="lab.js"></script>
+<script src="leitor.js"></script>
+<script src="telas.js"></script>
+</body>
+</html>
