@@ -12,22 +12,22 @@ window.Porto = (() => {
     if (y > 2) for (let i = 0; i < 6; i++) { const a = i / 6 * 2 * PI + .3; p.tb([[Math.cos(a) * 5.4, -1.4, Math.sin(a) * 5.4], [Math.cos(a) * 4.2, -y * .5 - .8, Math.sin(a) * 4.2], [Math.cos(a) * 6.4, -y - 1.6, Math.sin(a) * 6.4]], .52, "branco", { seg: 12 }); }
     else p.cl(R - 3, R - 4.2, 1.6, "gelo", { y: -3, n: 40 });
     for (let i = 0; i < n; i++) { const a = ang(n, i), x = Math.sin(a) * 7.9, z = Math.cos(a) * 7.9; p.cl(1.42, 1.56, .26, "branco", { x, z, n: 32 }).to(1.44, .055, c, { x, z, y: .27, rx: 90, l: .5 }); }
-    cais(p, R, c, d.i); const g = p.fim(d.mat); d.g.add(g);
+    const mv = new Peca(); cais(p, mv, R, c, d.i, ang(n, n - 1) * 180 / PI); const g = p.fim(d.mat); d.g.add(g); d.movel = mv.fim(d.mat); d.g.add(d.movel);
     /* anel de progresso: um segmento por ideia aprendida */
     d.segs = new InstancedMesh(new T3.RoundedBoxGeometry(1, .18, .34, 1, .06), new MeshStandardMaterial({ roughness: .3 }), n); const o = new Object3D(), tot = 2 * PI * .74, w = tot / n; for (let i = 0; i < n; i++) { const a = -tot / 2 + (i + .5) * w; o.position.set(Math.sin(a) * (R - .2), -.09, Math.cos(a) * (R - .2)); o.rotation.y = a; o.scale.set((R - .2) * w * .93, 1, 1); o.updateMatrix(); d.segs.setMatrixAt(i, o.matrix); d.segs.setColorAt(i, new Color("#cfdcdc")); } d.g.add(d.segs);
     /* jardim que aparece com o domínio */
-    const j = new Peca(); [138, 222, 152, 208, 166, 194].map(a => [Math.sin(a * PI / 180) * 9, Math.cos(a * PI / 180) * 9]).forEach(([x, z], i) => { j.cl(.62, .5, .5, "branco", { x, z }); palma(j, x, .45, z, 1.7 + (i % 3) * .5, i); }); d.jardim = j.fim(d.mat); d.jardim.visible = false; d.g.add(d.jardim);
+    const j = new Peca(); [145, 215, 158, 202, 170, 190].map(a => [Math.sin(a * PI / 180) * 9, Math.cos(a * PI / 180) * 9]).forEach(([x, z], i) => { j.cl(.62, .5, .5, "branco", { x, z }); palma(j, x, .45, z, 1.7 + (i % 3) * .5, i); }); d.jardim = j.fim(d.mat); d.jardim.visible = false; d.g.add(d.jardim);
   }
   /* o que faz a doca parecer cais: calçadão de madeira, defensas, postes, cabeços com corda e a guarda de trás */
   const TABUA = ["#b07a4c", "#a36b40", "#bd8858", "#986039"];
-  function cais(p, R, c, i) {
+  function cais(p, mv, R, c, i, fim) {
     const n = 124, r = 9.94, L = 2 * PI * r / n, pol = (a, q) => [Math.sin(a) * q, Math.cos(a) * q];
     for (let k = 0; k < n; k++) { const a = k / n * 2 * PI, [x, z] = pol(a, r); p.cx(L * .93, .06, .74, TABUA[(k * 7 + i * 3 + (k >> 2)) % 4], { x, z, y: -.058, ry: a * 180 / PI, rx: 2.2, b: 0, t: "madeira", r: .62 }); }
     p.to(9.54, .035, "ouro", { rx: 90, y: .006, ...OURO });
     for (let k = 0; k < 26; k++) { const a = (k + .5) / 26 * 2 * PI, [x, z] = pol(a, R + .02); p.to(.27, .11, "grafite", { x, z, y: -.86, ry: a * 180 / PI, r: .85 }); }                                         // defensas de borracha
-    const rad = PI / 180; [112, 248].forEach(g => { const [x, z] = pol(g * rad, 8.75), [bx, bz] = pol(g * rad, 8.2); p.cl(.2, .27, .22, "grafite", { x, z, n: 16 }).cl(.065, .1, 3.1, "petro", { x, z, y: .2, n: 12, ...ACO }).to(.12, .03, "ouro", { x, z, y: 1.1, rx: 90, ...OURO }).tb([[x, 3.2, z], [(x + bx) / 2, 3.62, (z + bz) / 2], [bx, 3.42, bz]], .045, "petro", { seg: 10, ...ACO }).cl(.09, .3, .2, "petro", { x: bx, z: bz, y: 3.2, n: 18 }).es(.17, "sol", { x: bx, y: 3.17, z: bz, l: 2.2, n: 14 }); p.to(.24, .075, i % 2 ? "coral" : "branco", { x: x + (bx - x) * .22, y: 1.75, z: z + (bz - z) * .22, ry: g }).to(.24, .079, "sol", { x: x + (bx - x) * .22, y: 1.75, z: z + (bz - z) * .22, ry: g, arco: 70 }); });
+    const rad = PI / 180; [fim + 14, 346 - fim].forEach(g => { const [x, z] = pol(g * rad, 6.55), [bx, bz] = pol(g * rad, 7.12); mv.cl(.2, .27, .22, "grafite", { x, z, n: 16 }).cl(.065, .1, 3.1, "petro", { x, z, y: .2, n: 12, ...ACO }).to(.12, .03, "ouro", { x, z, y: 1.1, rx: 90, ...OURO }).tb([[x, 3.2, z], [(x + bx) / 2, 3.62, (z + bz) / 2], [bx, 3.42, bz]], .045, "petro", { seg: 10, ...ACO }).cl(.09, .3, .2, "petro", { x: bx, z: bz, y: 3.2, n: 18 }).es(.17, "sol", { x: bx, y: 3.17, z: bz, l: 2.2, n: 14 }); mv.to(.24, .075, i % 2 ? "coral" : "branco", { x: x + (bx - x) * .22, y: 1.75, z: z + (bz - z) * .22, ry: g }).to(.24, .079, "sol", { x: x + (bx - x) * .22, y: 1.75, z: z + (bz - z) * .22, ry: g, arco: 70 }); });
     const g0 = [146, 163, 180, 197, 214].map(g => pol(g * rad, R - .42)); g0.forEach(([x, z], k) => { p.cl(.13, .17, .34, "grafite", { x, z, y: -.05, n: 14, ...ACO }).cl(.2, .2, .09, "ouro", { x, z, y: .27, n: 16, ...OURO }); if (k) { const [a, b] = g0[k - 1]; p.tb([[a, .2, b], [(a * 3 + x) / 4, .05, (b * 3 + z) / 4], [(a + x) / 2, 0.01, (b + z) / 2], [(a + x * 3) / 4, .05, (b + z * 3) / 4], [x, .2, z]], .045, "areia", { seg: 14, t: "pano" }); } });
-    const [ex, ez] = pol((i % 2 ? 128 : 232) * rad, 8.9); p.cl(.34, .34, .8, i % 3 ? "azul" : c, { x: ex, z: ez, n: 22 }).to(.345, .028, "ouro", { x: ex, z: ez, y: .24, rx: 90, ...OURO }).to(.345, .028, "ouro", { x: ex, z: ez, y: .56, rx: 90, ...OURO }).cl(.3, .3, .02, "grafite", { x: ex, z: ez, y: .79, n: 20 }); const [fx, fz] = pol((i % 2 ? 124 : 236) * rad, 8.5); for (let k = 0; k < 3; k++) p.to(.26 - k * .03, .05, "areia", { x: fx, z: fz, y: .05 + k * .085, rx: 90, t: "pano" });
+    const [ex, ez] = pol(177 * rad, 8.25); mv.cl(.34, .34, .8, i % 3 ? "azul" : c, { x: ex, z: ez, n: 22 }).to(.345, .028, "ouro", { x: ex, z: ez, y: .24, rx: 90, ...OURO }).to(.345, .028, "ouro", { x: ex, z: ez, y: .56, rx: 90, ...OURO }).cl(.3, .3, .02, "grafite", { x: ex, z: ez, y: .79, n: 20 }); const [fx, fz] = pol(186 * rad, 7.9); for (let k = 0; k < 3; k++) mv.to(.26 - k * .03, .05, "areia", { x: fx, z: fz, y: .05 + k * .085, rx: 90, t: "pano" });
   }
   function palma(p, x, y, z, h, s = 0) {
     const cx = x + Math.sin(s * 2) * .35, cz = z + Math.cos(s * 2) * .25; p.tb([[x, y, z], [(x + cx) / 2 + .08, y + h * .55, (z + cz) / 2], [cx, y + h, cz]], .1, "madeira", { seg: 6, r: .8 });
@@ -83,6 +83,13 @@ window.Porto = (() => {
       });
     }
     const geral = Kit.material(); P.geral = geral; rota(); cidade(geral); await avanca((n + 1) / (n + 2)); transito(geral); if (window.Vida) { Vida.cria(); await Promise.race([Trip.prepara().catch(() => 0), new Promise(r => setTimeout(r, 6000))]); } Mar.cria(P.docas.map(d => [d.pos.x, d.pos.z, d.pos.y > 2 ? 7 : P.RAIO - 1, d.pos.y])); Kit.limpaCache();
+    /* doca que está entre a câmera e o assunto recolhe os objetos no piso, para nada tapar a cena */
+    Motor.passos.push(dt => {
+      const o = Motor.cam.position, c = Camera.centro, vx = c.x - o.x, vz = c.z - o.z, l2 = vx * vx + vz * vz || 1; P.docas.forEach(d => {
+        const u = Math.max(0, Math.min(1, ((d.pos.x - o.x) * vx + (d.pos.z - o.z) * vz) / l2)), q = Math.hypot(o.x + vx * u - d.pos.x, o.z + vz * u - d.pos.z), h = o.y + (c.y - o.y) * u - d.pos.y, alvo = q < P.RAIO + 2 && h < 12 && h > -4 && Math.hypot(c.x - d.pos.x, c.z - d.pos.z) > P.RAIO + 1 ? 1 : 0, a = d.some || 0;
+        if (a === alvo) return; d.some = Motor.calmo ? alvo : Math.max(0, Math.min(1, a + Math.sign(alvo - a) * dt * 3.2)); const k = 1 - d.some * d.some * (3 - 2 * d.some), e = Math.max(.001, k), v = k > .01; [d.marco, d.jardim, d.movel].forEach((g, i) => { g.scale.setScalar(e * (i ? 1 : .92)); if (i !== 1) g.visible = v; }); d.pecas.forEach(p => { p.s.scale.setScalar(e); p.s.visible = v; }); Motor.sombraSuja = 2;
+      });
+    });
     Motor.passos.push((dt, t) => {
       const c = Camera.centro, perto = Camera.m.dist.x < 62; P.docas.forEach(d => { const q = Math.hypot(d.pos.x - c.x, d.pos.z - c.z); if (d.anima && !Motor.calmo && (q < 50 || (Motor.t * 60 | 0) % 2 === d.i % 2)) d.anima(t); d.pecas.forEach((p, k) => { if (p.vida !== p.alvo) { p.vida += Math.sign(p.alvo - p.vida) * Math.min(Math.abs(p.alvo - p.vida), dt * .75); p.mat.u.uVida.value = p.vida; }
         const f = P.foco && P.foco[0] === d && P.foco[1] === k; p.f = MathUtils.damp(p.f || 0, f ? 1 : 0, 5, dt); if (q < 26 && !Motor.calmo) { p.g.rotation.y = Math.sin(t * .7 + k) * .16 * (.3 + p.f); p.g.position.y = p.f * (.16 + Math.sin(t * 1.5) * .06); if (p.an) p.an(t, p.f); } p.g.scale.setScalar(1 + p.f * .14); p.mat.u.uAceso.value = p.f * .35; }); });

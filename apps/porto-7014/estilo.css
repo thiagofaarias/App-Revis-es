@@ -32,7 +32,7 @@ strong { font-weight: 700; color: var(--ct); } em { font-style: normal; font-wei
 /* topo e abas */
 #topo { position: fixed; z-index: 30; left: 0; right: 0; top: 0; height: 64px; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; pointer-events: none; } #topo > * { pointer-events: auto; }
 .marca { display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 16px 0 10px; border-radius: 14px; background: var(--papel); text-decoration: none; box-shadow: 0 4px 14px rgba(6, 40, 48, .16); } .marca svg { width: 28px; height: 28px; } .marca b { font-weight: 700; font-size: 15px; white-space: nowrap; }
-#verdocas { display: none; padding: 0 16px; font: 600 15px Lexend, sans-serif; }
+#vertrip { padding: 2px; border-radius: 50%; margin-right: auto; margin-left: 10px; } #vertrip img { width: 40px; height: 40px; border-radius: 50%; display: block; } #verdocas { display: none; padding: 0 16px; font: 600 15px Lexend, sans-serif; }
 #barra { display: flex; gap: 2px; padding: 4px; border-radius: 16px; background: var(--papel); box-shadow: 0 4px 14px rgba(6, 40, 48, .16); } #barra a { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: 12px; text-decoration: none; font-weight: 500; font-size: 15px; color: var(--leve); transition: background .15s, color .15s; } #barra a:hover { background: var(--toque); color: var(--tinta); } #barra a[aria-current] { background: var(--tinta); color: var(--papel); } #barra .ic { width: 20px; height: 20px; }
 .comfolha #topo { background: var(--fundo); box-shadow: 0 1px 0 var(--linha); } .comfolha .marca, .comfolha #barra { box-shadow: none; background: none; }
 

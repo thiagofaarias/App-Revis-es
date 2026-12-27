@@ -65,14 +65,14 @@ window.Materia = (() => {
         .replace("#include <color_fragment>", `#include <color_fragment>
           mGrad=vec3(0.); mCa=vec2(1.); ${casca ? `
           float f1=texture(uFios,vL*4.3).r, f2=texture(uFios,vL*2.1+.37).r, f3=texture(uFios,vL*.55+.7).r; float fio=f1*.6+f2*.28+f3*.12; float corteF=mix(.2,.72,pow(vS,1.25)); float af=smoothstep(corteF-.05,corteF+.06,fio); if(af<.4||vF<.0035) discard; diffuseColor.a=af;
-          diffuseColor.rgb*=mix(.5,1.2,vS*vS*.6+vS*.4)*(.84+.34*f3)*(.9+.2*f1);` : `if(uDet>.5) { materia(vL,normalize(vLN+vec3(1e-5)),vM.w,mGrad,mCa); diffuseColor.rgb*=mCa.x; }
+          diffuseColor.rgb*=mix(.5,1.2,vS*vS*.6+vS*.4)*(.84+.34*f3)*(.9+.2*f1);` : `if(vViewPosition.z<uDet) { materia(vL,normalize(vLN+vec3(1e-5)),vM.w,mGrad,mCa); float fa=smoothstep(uDet,uDet*.7,vViewPosition.z); mGrad*=fa; mCa=mix(vec2(1.),mCa,fa); diffuseColor.rgb*=mCa.x; }
           ${gente ? "if(vM.w>17.5){ float s=vM.w<18.5?vL.x*11.5:(vL.y+vL.x*.8)*13., q=abs(fract(s)-.5), aa=fwidth(s); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.9,.86,.74),smoothstep(.26-aa,.26+aa,q)); }" : ""}`}
           ${gente && !casca ? `
           float olho=0.; if(int(vM.w+.5)==5){ olho=1.; vec3 o=vL.x>0.?uOlhoE:uOlhoD; vec3 e=normalize(vL-o); float r=length(e.xy)*step(0.,e.z), ang=atan(e.y,e.x); float ir=uPupila.x, pu=ir*uPupila.y;
             float raio=.5+.5*sin(ang*46.+sin(ang*7.)*3.); vec3 iris=mix(uIris*.34,uIris*1.5,smoothstep(pu,ir,r))*(.78+.34*raio); iris=mix(iris,uIris*2.,smoothstep(-.1,-.8,e.y/ir)*.4*step(pu,r));
             vec3 c=mix(vec3(.93,.93,.9)*(1.-.22*smoothstep(.45,1.,length(e.xy))),iris,smoothstep(ir+.02,ir-.02,r)); c*=1.-.72*smoothstep(ir-.13,ir,r)*step(r,ir+.02); c=mix(c,vec3(.012,.01,.014),smoothstep(pu+.025,pu-.025,r)); diffuseColor.rgb=c; }` : ""}`)
         .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
-          mCurva=0.; ${casca ? "" : `if(uDet>.5) { vec3 a=dFdx(vL), b=dFdy(vL); normal=relevo(-vViewPosition,normal,vec2(dot(mGrad,a),dot(mGrad,b))*.11); }`}`)
+          mCurva=0.; ${casca ? "" : `if(vViewPosition.z<uDet) { vec3 a=dFdx(vL), b=dFdy(vL); normal=relevo(-vViewPosition,normal,vec2(dot(mGrad,a),dot(mGrad,b))*.11); }`}`)
         .replace("#include <roughnessmap_fragment>", `float roughnessFactor=clamp(vM.x*mCa.y,.04,1.);`).replace("#include <metalnessmap_fragment>", "float metalnessFactor=vM.y;")
         .replace("#include <emissivemap_fragment>", `
           vec3 vis=normalize(vViewPosition); float cris=0.; vec3 corLuz=diffuseColor.rgb;

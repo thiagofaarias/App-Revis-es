@@ -29,13 +29,13 @@ window.Trip = (() => {
   T.cena = (d, k, ja) => {
     T.modo = "cena"; T.d = d; T.k = k; const p = d.pecas[k], a = p ? p.a : 0, gu = a * .86 + .16, id = PAR[d.id] || "tatu"; T.alvo = p ? mundo(d, a, 7.9).add(_v.set(0, 1.55, 0)) : null;
     T.lista.forEach(i => { if (i !== "capi" && i !== id) some(i); }); const calmo = Motor.calmo;
-    entra("capi", x => { const ang = a - 12.6 * G, r = 9.2, yaw = gu + .34, novo = !x.on || x.d !== d; x.on = true; if (novo || ja || calmo) poe(x, d, ja || calmo ? ang : ang - .55, ja || calmo ? r : ARO, ja || calmo ? yaw : ang + PI / 2); if (!(ja || calmo)) manda(x, d, ang, r, yaw, 2.5, () => refaz(x)); });
-    entra(id, x => { const ang = a + 15.5 * G, r = 8.55, yaw = gu - .5, novo = !x.on || x.d !== d; x.on = true; x.d = d;
+    entra("capi", x => { const ang = a - 12.6 * G, r = 9.2, yaw = gu + .34, novo = !x.on || x.d !== d || Math.abs(x.ang - ang) > 1; x.on = true; if (novo || ja || calmo) poe(x, d, ja || calmo ? ang : ang - .55, ja || calmo ? r : ARO, ja || calmo ? yaw : ang + PI / 2); if (!(ja || calmo)) manda(x, d, ang, r, yaw, 2.5, () => refaz(x)); });
+    entra(id, x => { const ang = a + 15.5 * G, r = 8.55, yaw = gu - .5, novo = !x.on || x.d !== d || Math.abs(x.ang - ang) > 1; x.on = true; x.d = d;
       if (id === "arara") { if (ja || calmo) poe(x, d, ang, r, yaw); else voa(x, d, ang, r, yaw, novo, () => refaz(x)); }
-      else { if (novo || ja || calmo) { poe(x, d, ja || calmo ? ang : ang + .62, ja || calmo ? r : ARO, ja || calmo ? yaw : ang - PI / 2); if (x.cx) { x.cxT = ja || calmo ? 1 : 0; } } if (!(ja || calmo)) manda(x, d, ang, r, yaw, 2.3, () => { refaz(x); if (x.cx && x.cxT === 0) x.cxT = .001; }); } if (x.cx) { x.cx.visible = true; if (x.cxT >= 1) solta(x); } });
+      else { if (novo || ja || calmo) { poe(x, d, ja || calmo ? ang : ang + .62, ja || calmo ? r : ARO, ja || calmo ? yaw : ang - PI / 2); if (x.cx) { x.cxT = ja || calmo ? 1 : 0; x.cxD = 0; x.depois = null; } } if (!(ja || calmo)) ergue(x, () => manda(x, d, ang, r, yaw, 2.3, () => { refaz(x); if (x.cx && x.cxT === 0) x.cxT = .001; })); } if (x.cx) { x.cx.visible = true; if (x.cxT >= 1) solta(x); } });
   };
   const PED = { n: 0 }; function entra(id, f) { const n = ++PED.n, g = T.geracao = T.geracao || {}; g[id] = n; const x = T.por[id]; if (x) { f(x); x.a.g.visible = true; return; } T.carrega(id).then(q => { if (g[id] !== n) return; f(q); q.a.g.visible = true; humorDe(q); }).catch(() => { /* sem este personagem a aula segue igual */ }); }
-  function some(id) { if (T.geracao) T.geracao[id] = 0; const x = T.por[id]; if (!x) return; x.on = false; x.vaga = undefined; x.a.g.visible = false; x.a.anda = null; x.a.voo = null; if (x.cx) x.cx.visible = false; }
+  function some(id) { if (T.geracao) T.geracao[id] = 0; const x = T.por[id]; if (!x) return; x.on = false; x.vaga = undefined; x.a.g.visible = false; x.a.anda = null; x.a.voo = null; if (x.cx) { x.cx.visible = false; x.cxD = 0; x.depois = null; } }
   T.some = () => { T.modo = ""; T.lista.forEach(some); };
 
   /* ---- humor: cada um reage do seu jeito, com um pequeno atraso natural ---- */
@@ -47,7 +47,7 @@ window.Trip = (() => {
   const refaz = x => { if (T.modo === "cena") { const s = humor; if (s !== "feliz" || tH < 1) humorDe(x); } };
 
   /* ---- passeio: na visão da doca ou do porto, a tripulação trabalha de verdade ---- */
-  T.passeio = (d, quem) => { T.modo = "passeio"; T.d = d; const q = quem || ["capi", PAR[d.id]]; T.lista.forEach(i => { if (!q.includes(i)) some(i); }); q.forEach((id, i) => entra(id, x => { const novo = !x.on || x.d !== d; x.on = true; if (novo) { const n = d.pecas.length, k = Math.min(n - 1, i ? n - 1 - (n > 4 ? 1 : 0) : 0); poe(x, d, d.pecas[k].a + (i ? .24 : -.24), ARO); x.kp = k; x.dir = i ? -1 : 1; } x.tP = i ? .6 : 1.4; x.a.faz(i ? "nada" : "acena"); if (x.cx) { x.cx.visible = true; x.cxT = 0; } })); };
+  T.passeio = (d, quem) => { T.modo = "passeio"; T.d = d; const q = quem || ["capi", PAR[d.id]]; T.lista.forEach(i => { if (!q.includes(i)) some(i); }); q.forEach((id, i) => entra(id, x => { const novo = !x.on || x.d !== d; x.on = true; if (novo) { const n = d.pecas.length, k = Math.min(n - 1, i ? n - 1 - (n > 4 ? 1 : 0) : 0); poe(x, d, d.pecas[k].a + (i ? .24 : -.24), ARO); x.kp = k; x.dir = i ? -1 : 1; } x.tP = i ? .6 : 1.4; x.a.faz(i ? "nada" : "acena"); if (x.cx) { x.cx.visible = true; x.cxT = 0; x.cxD = 0; x.depois = null; } })); };
   function passeia(x, dt) { if (x.a.anda || x.a.voo) return; if ((x.tP -= dt) > 0) return; const d = x.d, n = d.pecas.length; x.kp += x.dir; if (x.kp < 0 || x.kp >= n) { x.dir *= -1; x.kp += 2 * x.dir; x.kp = Math.max(0, Math.min(n - 1, x.kp)); } const a = d.pecas[x.kp].a, ang = a + (x.dir > 0 ? -.13 : .13), al = mundo(d, a, 7.9).add(_v.set(0, 1.4, 0)); x.a.carga = !!x.cx;
     manda(x, d, ang, ARO, a + PI + (x.dir > 0 ? .5 : -.5), x.id === "tartaruga" ? 1.3 : 1.7, () => { const g = { capi: ["aponta", "anota", "pensa"], mico: ["nada"], tatu: ["anota", "pensa"], tartaruga: ["confere", "anota"], arara: ["arruma", "abre", "nada"] }[x.id]; x.a.faz(g[Math.random() * g.length | 0], { alvo: al }); x.tP = 2.6 + Math.random() * 2.6; }); }
 
@@ -56,11 +56,11 @@ window.Trip = (() => {
   const VAGA = [-2.05, 2.05, -4.1, 4.1], MARCA = new Vector3(), lugar = (n, s = new Vector3()) => { const B = Vida.bancada.pos; return n < 0 ? s.set(0, B.y + .02, B.z + 3.4) : s.set(VAGA[n], B.y + .02, B.z - .5 + Math.abs(VAGA[n]) * .16); };
   T.lugarDe = () => lugar(-1, MARCA);
   function cruza(x, n) {
-    const a = x.a, ate = lugar(n), de = a.pos.clone(), yaw = n < 0 ? .14 : -ate.x * .07 + .1, L = de.distanceTo(ate); x.vaga = n; if (x.cx) x.cxT = 0;
+    const a = x.a, ate = lugar(n), de = a.pos.clone(), yaw = n < 0 ? .14 : -ate.x * .07 + .1, L = de.distanceTo(ate); x.vaga = n;
     const chega = () => { a.alvoYaw = yaw; if (x.cx) x.cxT = .001; if (T.modo !== "galeria") return; if (T.foco === x.id) destaque(x); else a.faz(OCIO[x.id][0]); };
     if (Motor.calmo) { a.ja(ate.x, ate.y, ate.z, yaw); if (x.cx) { x.cxT = 1; solta(x); } return chega(); } if (L < .3) return chega();
     if (x.id === "arara") return a.voa({ de, ate, alto: 1.5, T: 1 + L * .16, yaw }, chega);
-    const lx = -(ate.z - de.z) / L, lz = (ate.x - de.x) / L; a.faz("nada"); a.vai({ L: L * 1.05, v: 2.3, p: (s, o) => { const u = Math.max(0, Math.min(1, s / (L * 1.05))), b = S(u * PI) * .72; o.lerpVectors(de, ate, u); o.x += lx * b; o.z += lz * b; return o; } }, chega);
+    const lx = -(ate.z - de.z) / L, lz = (ate.x - de.x) / L; a.faz("nada"); ergue(x, () => a.vai({ L: L * 1.05, v: 2.3, p: (s, o) => { const u = Math.max(0, Math.min(1, s / (L * 1.05))), b = S(u * PI) * .72; o.lerpVectors(de, ate, u); o.x += lx * b; o.z += lz * b; return o; } }, chega));
   }
   const destaque = x => { x.a.faz({ capi: "acena", mico: "bracos", tatu: "anota", tartaruga: "confere", arara: "abre" }[x.id], { alvo: null }); x.a.fala = 2.6; x.tOc = 5; };
   T.galeria = foco => {
@@ -77,7 +77,9 @@ window.Trip = (() => {
 
   /* ---- caixote do estivador ---- */
   function solta(x) { const a = x.a, y = a.yaw; x.cxP = x.cxP || new Vector3(); x.cxP.set(a.pos.x + S(y + 1.2) * .94, a.y0 + .255, a.pos.z + C(y + 1.2) * .94); x.cxY = y + .3; }
-  function passoCaixa(x, dt) { if (!x.cx || !x.cx.visible) return; const a = x.a, c = x.cx; if (x.cxT < 1 && x.cxT > 0) { if (x.cxT < .01) solta(x); x.cxT = Math.min(1, x.cxT + dt / .75); }
+  /* abaixa, pega o caixote e só então anda */
+  function ergue(x, f) { if (!x.cx || !x.cxT || Motor.calmo) { if (x.cx) { x.cxT = 0; x.cxD = 0; } return f(); } x.cxT = Math.min(1, x.cxT); x.cxD = -1; x.depois = f; x.a.faz("nada"); if (x.a.mAm) x.a.mAm.v = 1.5; }
+  function passoCaixa(x, dt) { if (!x.cx || !x.cx.visible) return; const a = x.a, c = x.cx; if (x.cxD < 0) { x.cxT = Math.max(0, x.cxT - dt / .42); if (!x.cxT) { x.cxD = 0; const f = x.depois; x.depois = null; f && f(); } } else if (x.cxT < 1 && x.cxT > 0) { if (x.cxT < .01) solta(x); x.cxT = Math.min(1, x.cxT + dt / .75); }
     a.carga = x.cxT < .55; const E = a.ossos[a.ix.maoE], D = a.ossos[a.ix.maoD]; a.g.updateMatrixWorld(true); _v.setFromMatrixPosition(E.matrixWorld).add(_w.setFromMatrixPosition(D.matrixWorld)).multiplyScalar(.5); _v.y += .17; _v.x += S(a.yaw) * .1; _v.z += C(a.yaw) * .1; const k = x.cxT <= 0 ? 0 : x.cxT >= 1 ? 1 : x.cxT * x.cxT * (3 - 2 * x.cxT); if (x.cxP && k) { _v.lerp(x.cxP, k); } c.position.copy(_v); c.rotation.y = k >= 1 ? x.cxY : a.yaw + (x.cxY !== undefined ? (x.cxY - a.yaw) * k : 0); }
 
   /* ---- quadro ---- */

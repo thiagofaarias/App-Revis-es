@@ -37,9 +37,9 @@ window.Kit = (() => {
       const x = g.clone().applyMatrix4(_m); (o.v ? this.vidros : this.solidos).push([x, cor(c), o, tipoDe(c, o)]); return this;
     }
     cx(w, h, d, c, o = {}) { const b = Math.min(o.b ?? .06, w * .45, h * .45, d * .45); return this.poe(geo(["cx", w, h, d, b].join(), () => { const g = b < .012 ? new BoxGeometry(w, h, d) : new RoundedBoxGeometry(w, h, d, 2, b); g.translate(0, h / 2, 0); return g; }), c, o); }
-    cl(rt, rb, h, c, o = {}) { const n = o.n || 28; return this.poe(geo(["cl", rt, rb, h, n, o.aberto].join(), () => { const g = new CylinderGeometry(rt, rb, h, n, 1, !!o.aberto); g.translate(0, h / 2, 0); return g; }), c, o); }
-    es(r, c, o = {}) { return this.poe(geo(["es", r, o.n || 24].join(), () => new SphereGeometry(r, o.n || 24, Math.round((o.n || 24) * .7))), c, o); }
-    to(R, r, c, o = {}) { const a = (o.arco || 360) * Math.PI / 180; return this.poe(geo(["to", R, r, a].join(), () => new TorusGeometry(R, r, 12, 48, a)), c, o); }
+    cl(rt, rb, h, c, o = {}) { const q = Math.max(rt, rb), n = o.n || (q < .06 ? 10 : q < .14 ? 14 : q < .3 ? 20 : 28); return this.poe(geo(["cl", rt, rb, h, n, o.aberto].join(), () => { const g = new CylinderGeometry(rt, rb, h, n, 1, !!o.aberto); g.translate(0, h / 2, 0); return g; }), c, o); }
+    es(r, c, o = {}) { const n = o.n || (r < .06 ? 10 : r < .16 ? 14 : r < .3 ? 18 : 24); return this.poe(geo(["es", r, n].join(), () => new SphereGeometry(r, n, Math.round(n * .7))), c, o); }
+    to(R, r, c, o = {}) { const a = (o.arco || 360) * Math.PI / 180, nv = Math.max(6, Math.round(Math.min(132, Math.max(14, 20 + R * 11)) * a / (2 * Math.PI))), nr = r < .055 ? 6 : r < .12 ? 8 : 12; return this.poe(geo(["to", R, r, a].join(), () => new TorusGeometry(R, r, nr, nv, a)), c, o); }
     tr(pts, c, o = {}) { return this.poe(new LatheGeometry(pts.map(p => new Vector2(...p)), o.n || 48), c, o); }
     ex(pts, h, c, o = {}) {                           // contorno em x,y extrudado em z; f = furos
       const s = Array.isArray(pts) ? new Shape(pts.map(p => new Vector2(...p))) : pts, b = o.b ?? .04; const g = new ExtrudeGeometry(s, { depth: h, bevelEnabled: b > 0, bevelSize: b, bevelThickness: b, bevelSegments: 2, curveSegments: 20 }); g.translate(0, 0, -h / 2); return this.poe(g, c, o);

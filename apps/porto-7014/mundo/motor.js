@@ -145,7 +145,7 @@ window.Motor = (() => {
     if (q > .031) { folga = 0; caiu = true; if ((M.escala || 1) > .75) M.escala = (M.escala || 1) - .15; else if (M.nivel > 0) { M.nivel--; M.escala = 1; } else return; sombras(); dimensiona(); }
     else if (q < .0175 && ++folga > 8 && (M.escala || 1) < 1) { folga = 0; M.escala = Math.min(1, M.escala + .15); dimensiona(); } else if (q < .0175 && folga > 5 && !caiu && M.nivel < 2) { folga = 0; M.nivel++; sombras(); dimensiona(); }
   }
-  function sombras() { const t = [0, 1024, 2048, 2048][M.nivel], s = M.sol.shadow; M.sol.castShadow = t > 0; if (t && s.mapSize.x !== t) { s.mapSize.set(t, t); if (s.map) { s.map.dispose(); s.map = null; } } M._s = null; M.sombraSuja = 3; }
+  function sombras() { if (window.Materia && Materia.det) Materia.det.value = [0, 26, 70, 160][M.nivel]; const t = [0, 1024, 2048, 2048][M.nivel], s = M.sol.shadow; M.sol.castShadow = t > 0; if (t && s.mapSize.x !== t) { s.mapSize.set(t, t); if (s.map) { s.map.dispose(); s.map = null; } } M._s = null; M.sombraSuja = 3; }
   M.qualidade = q => { M.fixo = q !== "auto"; M.escala = 1; M.nivel = q === "leve" ? 0 : q === "alta" ? 3 : /Mobi|Android/i.test(navigator.userAgent) ? 1 : 2; sombras(); dimensiona(); };
 
   let ult = 0, id = 0, pausa = false;
