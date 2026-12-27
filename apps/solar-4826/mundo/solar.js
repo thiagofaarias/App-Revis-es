@@ -45,6 +45,16 @@ window.Solar = (() => {
   P.ponto = (a, fora = 0) => [S(a) * (8.25 + fora * .1), -2.3 + C(a) * (6.6 + fora)];
   const alturaDe = a => .4 + (1 - C(a)) * 1.25;
 
+  /* de que lado olhar cada objeto, e de que lado o mico fica, sem ninguém na frente */
+  function miras(l) {
+    l.forEach((p, i) => {
+      let m = 1e9; for (let g = -88; g <= 88; g += 4) {
+        const s = S(g * G), c = C(g * G), cx = p.l.x + s * 10, cz = p.l.z + c * 10; let v = Math.abs(g) * .006 + Math.abs(g * G + p.a * .35) * .25; if (Math.abs(cx) > 9.4) v += (Math.abs(cx) - 9.4) * 1.6;
+        const conta = (x, z, r, k) => { const dx = x - p.l.x, dz = z - p.l.z, ao = dx * s + dz * c, pe = Math.abs(dx * c - dz * s); if (ao > .4 && ao < 11.5) v += Math.max(0, r - pe) * k; }; l.forEach((o, j) => j !== i && conta(o.l.x, o.l.z, 2.75, 1.3)); conta(0, -4.3, 5, 1.5); if (v < m) { m = v; p.gu = g * G; }
+      }
+      m = 1e9; const s = S(p.gu), c = C(p.gu); [-1, 1].forEach(k => [[2.15, .75], [2.1, 1.5], [2.3, 0]].forEach(([u, w], q) => { const x = p.l.x + k * c * u + s * w, z = p.l.z - k * s * u + c * w; let v = q * .2 + (Math.abs(x) > 9.3 ? (Math.abs(x) - 9.3) * 3 : 0) + (z > 6.7 ? (z - 6.7) * 3 : 0) + (Math.hypot(x, z + 4.3) < 4.4 ? 2 : 0) + (k * p.a > 0 ? .25 : 0); l.forEach((o, j) => { if (j === i) return; const dx = o.l.x - x, dz = o.l.z - z, ao = dx * s + dz * c, pe = Math.abs(dx * c - dz * s); v += Math.max(0, 2.1 - Math.hypot(dx, dz)) * 2 + (ao > 0 && ao < 9 ? Math.max(0, 1.9 - pe) * 1.4 : 0); }); if (v < m) { m = v; p.mi = [x, z, k]; } }));
+    });
+  }
   function sala(d, n) {
     const [par, pis, kp, lam, e1, e2] = FEITIO[d.id], c = d.cor, g = d.g;
     d.mParede = matCasca(Texturas.parede(par, c)); d.mPiso = matCasca(Texturas.piso(pis, ...kp), pis === "xadrez" || pis === "ladrilho" ? .3 : .55);
@@ -149,8 +159,8 @@ window.Solar = (() => {
     P.luzes = new InstancedMesh(new SphereGeometry(.24, 12, 9), new MeshBasicMaterial({ toneMapped: false }), conta); let iL = 0; const o = new Object3D();
     for (let i = 0; i < n; i++) {
       const l = lista[i]; await avanca((i + 1) / (n + 3)); const d = { ...l, i, pos: lugar(i), g: new Group(), mat: Kit.material({ casa: 1 }), cor: l.cor, iL }; d.g.position.copy(d.pos); Motor.cena.add(d.g); P.salas.push(d); P.por[l.id] = d; const m = l.cenas.length;
-      d.pecas = l.cenas.map((c, k) => { const a = ang(m, k), [x, z] = P.ponto(a), y = alturaDe(a); return { a, l: new Vector3(x, y, z), c: new Vector3(x, y, z).add(d.pos), ry: -a * .3 + .06, gu: -a * .62 + (Math.abs(a) < .1 ? .14 : 0), esc: .88, vida: 0, alvo: 0 }; });
-      Kit.fino = .5; sala(d, m); Kit.fino = .62; const q = new Peca(); d.anima = Marcos[l.id](q, l.cor) || null; d.marco = q.fim(d.mat); d.marco.position.set(0, .05, -4.3); d.marco.scale.setScalar(.92); d.g.add(d.marco); maquete(d);
+      d.pecas = l.cenas.map((c, k) => { const a = ang(m, k), [x, z] = P.ponto(a), y = alturaDe(a); return { a, l: new Vector3(x, y, z), c: new Vector3(x, y, z).add(d.pos), ry: -a * .3 + .06, esc: .88, vida: 0, alvo: 0 }; });
+      miras(d.pecas); Kit.fino = .5; sala(d, m); Kit.fino = .62; const q = new Peca(); d.anima = Marcos[l.id](q, l.cor) || null; d.marco = q.fim(d.mat); d.marco.position.set(0, .05, -4.3); d.marco.scale.setScalar(.92); d.g.add(d.marco); maquete(d);
       for (let k = 0; k < m; k++) { const u = m > 1 ? k / (m - 1) * 2 - 1 : 0; o.position.set(d.pos.x + u * 9.6, d.pos.y + Y - 1.3 + u * u * .62, d.pos.z + Z + .42); o.updateMatrix(); P.luzes.setMatrixAt(iL, o.matrix); P.luzes.setColorAt(iL++, new Color("#8fa3a6")); }
     }
     P.luzes.frustumCulled = false; Motor.cena.add(P.luzes); const geral = Kit.material(), p = new Peca(); P.geral = geral; Kit.fino = .55; fachada(p); elevador(p, geral); largo(p); await avanca((n + 1) / (n + 3)); Motor.cena.add(p.fim(geral)); Kit.fino = .4; cidade(geral); await avanca((n + 2) / (n + 3)); Kit.fino = .6; transito(geral); Kit.fino = 1;
@@ -164,7 +174,7 @@ window.Solar = (() => {
       const fo = d === foco || d.id === P.chama ? 1 : 0; d.lz = MathUtils.damp(d.lz || 0, fo * (d.id === P.chama ? .75 + S(t * 2.4) * .25 : .5), 4, dt); d.mParede.u.uFoco.value = d.mPiso.u.uFoco.value = d.lz;
     });
     if (P.cabine) { P.cabine.position.y = MathUtils.damp(P.cabine.position.y, P.BASE + P.cabine.alvo * P.ALT, 1.4, dt); if (!foco && !Motor.calmo) P.cabine.alvo = Math.floor(t / 7) % 9 < 5 ? Math.floor(t / 7) % 9 : 8 - Math.floor(t / 7) % 9; else if (foco) P.cabine.alvo = foco.i / 3 | 0; }
-    const a = P.luz0; if (foco) { const q = foco.pecas[P.foco[1]]; P.lustre.position.set(foco.pos.x + (q ? q.l.x * .55 : 0), foco.pos.y + (q ? 7 : 10.2), foco.pos.z + (q ? q.l.z + 4 : 5)); } P.lustre.intensity = MathUtils.damp(P.lustre.intensity, foco ? 44 + Motor.u.uLamp.value * 40 : 0, 4, dt);
+    const a = P.luz0; if (foco) { const q = foco.pecas[P.foco[1]]; P.lustre.position.set(foco.pos.x + (q ? q.l.x * .55 : 0), foco.pos.y + (q ? 8.4 : 10.2), foco.pos.z + (q ? q.l.z + 4 : 5)); } P.lustre.intensity = MathUtils.damp(P.lustre.intensity, foco ? 19 + Motor.u.uLamp.value * 40 : 0, 4, dt);
     Motor.sombraViva = perto || (Motor.t * 60 | 0) % 9 === 0;
   }
   function passoPeca(d, p, k, dt, t) {
@@ -176,7 +186,7 @@ window.Solar = (() => {
   P.jaPinta = () => P.salas.forEach(d => d.pecas.forEach((p, k) => { p.vida = p.alvo; if (p.mat) p.mat.u.uVida.value = p.vida; d.mMaq.u.uV.value[k] = p.g ? -1 : p.vida; }));
   P.mostra = (id, k) => { const d = P.por[id]; if (d && d.pecas[k]) d.pecas[k].alvo = 1; };
   /* enquadramentos */
-  P.vista = { geral: () => ({ x: -4, y: 41, z: 0, guina: .1, mergulho: .1, dist: 190, tempo: 1 }),
+  P.vista = { geral: () => ({ x: -5, y: 40, z: 0, guina: .1, mergulho: .1, dist: 190, tempo: 1 }),
     sala: (id, o = {}) => { const d = P.por[id]; return { x: d.pos.x, y: d.pos.y + 5.9, z: d.pos.z - .5, guina: .1, mergulho: .13, dist: 44, tempo: .8, ...o }; },
     cena: (id, k, o = {}) => { const p = P.por[id].pecas[k]; return { x: p.c.x, y: p.c.y + 1.2, z: p.c.z, guina: p.gu, mergulho: .2, dist: 10.5, tempo: .7, ...o }; } };
   return P;

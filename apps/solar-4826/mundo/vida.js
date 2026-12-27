@@ -14,7 +14,7 @@ window.Vida = (() => {
     em(p, { x: .37, y: .62, z: .26, rz: 14, s: .2 }, q => Formas.chave(q, "ouro", { y: -1.75 }));
     const rabo = p.parte(0, .34, -.32); rabo.tb([[0, 0, 0], [.1, -.12, -.34], [.32, .12, -.6], [.42, .62, -.6], [.24, 1.0, -.5]], .1, pelo, { seg: 26, r: .85 }).tb([[.42, .62, -.6], [.24, 1.0, -.5], [.02, 1.12, -.46], [-.1, .96, -.44]], .115, ouro, { seg: 16, r: .85 }).es(.125, claro, { x: -.11, y: .92, z: -.44, r: .85 });
     const cab = p.parte(0, 1.42, .03);
-    cab.es(.37, pelo, { y: .28, z: -.1, sx: 1.05, r: .85 }); for (let q = 0; q < 2; q++) for (let i = 0; i < 24; i++) { const a = (i + q * .5) / 24 * 2 * PI, r = (q ? .33 : .43) + (i * 7 % 3) * .02; cab.poe(new T3.ConeGeometry(.085, .34, 9), (i + q) % 2 ? ouro : claro, { x: S(a) * r, y: .3 + C(a) * r * .96, z: q ? .1 : -.02 - (i % 3) * .04, rz: -a * 180 / PI, r: .9 }); }
+    cab.es(.37, pelo, { y: .28, z: -.1, sx: 1.05, r: .85 }); for (let q = 0; q < 3; q++) for (let i = 0; i < 20; i++) { const a = (i + q * .5) / 20 * 2 * PI, r = [.4, .36, .3][q] + (i * 7 % 3) * .015; cab.tr([[0, -.12], [.1, -.06], [.115, .04], [.07, .17], [.015, .27], [0, .28]], (i + q) % 3 ? ouro : claro, { x: S(a) * r, y: .3 + C(a) * r * .96, z: [-.1, .01, .1][q], rz: -a * 180 / PI, n: 10, r: .9 }); }
     cab.es(.35, claro, { y: .29, z: .1, sz: .75, r: .9 }).es(.285, rosto, { y: .24, z: .2, sx: 1, sy: 1, sz: .72, r: .65 }).es(.165, "#8a5a45", { y: .12, z: .34, sx: 1.2, sy: .8, r: .65 }).es(.042, pelo, { y: .19, z: .47, sx: 1.4, sy: .8 })
       .tb([[-.1, .1, .455], [-.05, .06, .48], [0, .05, .488], [.05, .06, .48], [.1, .1, .455]], .014, pelo, { seg: 14 });
     [-1, 1].forEach(k => cab.es(.085, "branco", { x: k * .125, y: .31, z: .355, r: .2 }).es(.06, "#3b1f12", { x: k * .12, y: .31, z: .405, r: .1 }).es(.022, "branco", { x: k * .12 + .025, y: .335, z: .455, l: .8 }).es(.055, "rosa", { x: k * .21, y: .17, z: .34, sz: .4, r: .9 }).tb([[k * .06, .44, .39], [k * .13, .47, .38], [k * .2, .44, .34]], .017, ouro, { seg: 8 }));
@@ -27,21 +27,21 @@ window.Vida = (() => {
   /* o Quinhão anda pela sala até ficar ao lado do objeto */
   V.mico = (d, k, ja) => {
     if (!K.g) return; const p = d.pecas[k], nova = K.d !== d; K.d = d; let x = -4, z = 5.2;
-    if (p) { const l = p.a > .1 ? -1 : 1, c = C(p.gu), s = S(p.gu); x = p.l.x + l * c * 2.15 + s * .75; z = p.l.z - l * s * 2.15 + c * .75; }
-    K.ax = x; K.az = Math.min(z, 6.6); if (nova || !K.on || ja) { K.x = nova && !ja ? x - 2.2 : x; K.z = K.az; K.sobe = nova && !ja ? 0 : 1; } K.on = true; K.raiz.visible = true;
+    if (p) { [x, z] = p.mi; K.lado = p.mi[2]; }
+    K.ax = x; K.az = z; if (nova || !K.on || ja) { K.x = nova && !ja ? x - 2.2 : x; K.z = K.az; K.sobe = nova && !ja ? 0 : 1; } K.on = true; K.raiz.visible = true;
   };
   V.humor = h => { K.humor = h; K.th = 0; };
   V.semMico = () => { K.on = false; if (K.raiz) K.raiz.visible = false; };
   function passoMico(dt, t) {
     if (!K.on) return; const d = K.d, dx = K.ax - K.x, dz = K.az - K.z, falta = Math.hypot(dx, dz), anda = falta > .08; if (falta > 0) { const q = Math.min(1, dt * (Motor.calmo ? 500 : Math.max(6, falta * 1.9)) / falta); K.x += dx * q; K.z += dz * q; } K.passo = damp(K.passo, anda ? 1 : 0, 9, dt); K.sobe = damp(K.sobe ?? 1, 1, 5, dt); K.th += dt;
     let y = Math.abs(S(t * 9)) * .2 * K.passo, cx = 0, cz = 0, be = .12, bd = -.12, bex = 0, bdx = 0, rx = 0; const h = K.humor, q = K.th, calm = Motor.calmo;
-    if (h === "feliz" && q < 1.7 && !calm) { y += Math.abs(S(q * 7.4)) * .55 * (1 - q / 1.7); be = -2.5 + S(q * 16) * .25; bd = 2.5 - S(q * 16) * .25; rx = -.12; }
+    if (h === "feliz" && q < 1.7 && !calm) { y += Math.abs(S(q * 7.4)) * .55 * (1 - q / 1.7); be = 2.5 - S(q * 16) * .25; bd = 2.5 - S(q * 16) * .25; rx = -.12; }
     else if (h === "triste" && q < 2) { cx = .3; cz = calm ? 0 : S(q * 6) * .13; be = .05; bd = -.05; }
     else if (h === "pensa") { cz = .16; bdx = -1.95; bd = -.42; cx = -.06; }
-    else if (h === "aponta") { bd = 1.45 + (calm ? 0 : S(t * 2.2) * .06); cz = -.06; }
+    else if (h === "aponta") { const v = 1.45 + (calm ? 0 : S(t * 2.2) * .06); if (K.lado > 0) be = v; else bd = v; cz = K.lado > 0 ? .06 : -.06; }
     if (!calm) { cx += S(t * 1.3) * .03; be += S(t * 1.7) * .04; bd -= S(t * 1.7 + .5) * .04; if (K.passo > .1) { bex += S(t * 9) * .7 * K.passo; bdx -= S(t * 9) * .7 * K.passo; } }
     const f = 1 - Math.exp(-dt * 13), m = (o, a, v) => { o.rotation[a] += (v - o.rotation[a]) * f; }; m(K.cab.g, "x", cx); m(K.cab.g, "z", cz); m(K.be.g, "z", -be); m(K.bd.g, "z", -bd * -1); m(K.be.g, "x", bex); m(K.bd.g, "x", bdx); m(K.g, "x", rx);
-    K.raiz.position.set(d.pos.x + K.x, d.pos.y + .06 + y, d.pos.z + K.z); K.raiz.scale.setScalar(1.12 * K.sobe); if (K.rabo && !calm) { K.rabo.g.rotation.z = S(t * 1.9) * .16; K.rabo.g.rotation.x = S(t * 1.3) * .08; } if (!calm) K.g.scale.y = 1 + S(t * 2.1) * .012;
+    K.raiz.position.set(d.pos.x + K.x, d.pos.y + .06 + y, d.pos.z + K.z); K.raiz.scale.setScalar(.98 * K.sobe); if (K.rabo && !calm) { K.rabo.g.rotation.z = S(t * 1.9) * .16; K.rabo.g.rotation.x = S(t * 1.3) * .08; } if (!calm) K.g.scale.y = 1 + S(t * 2.1) * .012;
     const cam = Motor.cam.position, olha = K.passo > .35 ? Math.atan2(dx, dz) : Math.atan2(cam.x - K.raiz.position.x, cam.z - K.raiz.position.z) + .12; let a = olha - K.raiz.rotation.y; a = Math.atan2(S(a), C(a)); K.raiz.rotation.y += a * (1 - Math.exp(-dt * 8));
   }
 
