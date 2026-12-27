@@ -7,7 +7,7 @@ D, R = sys.argv[1], os.path.join(os.path.dirname(os.path.abspath(__file__)), "..
 for f in sorted(glob.glob(D + "/*.png")):
     n = os.path.basename(f)[:-4]
     if n.startswith("gate-"): continue
-    im = Image.open(f).convert("RGBA")
+    im = Image.open(f).convert("RGBA"); assert np.asarray(im)[..., 3].mean() > 20, f + " saiu vazia"
     if n.startswith("i-"):
         w, h = im.size; y, x = np.mgrid[0:h, 0:w]; b = np.minimum(np.minimum(x, w - 1 - x) / (w * .10), np.minimum(y, h - 1 - y) / (h * .12)).clip(0, 1); k = b * b * (3 - 2 * b)
         a = np.asarray(im).copy(); cor = a[..., :3].astype(int); mar = (cor[..., 1] > cor[..., 0] + 6) | (a[..., 3] < 250); a[..., 3] = np.where(mar, a[..., 3] * k, a[..., 3]).astype(np.uint8); im = Image.fromarray(a)

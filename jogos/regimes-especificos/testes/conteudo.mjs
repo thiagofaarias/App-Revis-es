@@ -29,3 +29,6 @@ for (const id in D.achados) for (const k in D.achados[id]) ok(D.achados[id][k].l
 const vf = D.questoes.filter(q => !q.o), c = vf.filter(q => q.a).length, mc = D.questoes.filter(q => q.o), dist = [0, 0, 0, 0, 0]; mc.forEach(q => dist[q.a]++);
 console.log(`questões ${D.questoes.length} (C/E ${vf.length}: ${c} certas; múltipla ${mc.length}, gabaritos ${dist}) · triagem ${D.triagem.length} · crédito ${D.creditos.length} · duelos ${D.duelos.length} · auditorias ${D.auditorias.length} · mergulho ${D.fundoItens.length} · lacunas ${D.lacunas.length} · cartões ${D.portas.length} · casos ${D.casos.length} · achados ${Object.values(D.achados).reduce((a, o) => a + Object.keys(o).length, 0)}`);
 if (erros.length) { console.error([...new Set(erros)].join("\n")); process.exit(1); } console.log("conteúdo ok");
+{ // nenhuma imagem de reserva vazia: transparente demais pesa quase nada
+  const { readdirSync, statSync } = await import("node:fs"), A = new URL("../assets/", import.meta.url), magras = readdirSync(A).filter(f => f.endsWith(".webp") && statSync(new URL(f, A)).size < 3000); if (magras.length) { console.error("imagem vazia:", magras.join(", ")); process.exit(1); }
+}
