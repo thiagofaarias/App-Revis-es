@@ -167,9 +167,14 @@ window.DOCAS.push(
     q: ["Elasticidades de 0,3 (exportação) e 0,5 (importação). Uma desvalorização:", "Piora a balança comercial", "Melhora a balança comercial", "Não tem efeito", "A soma é 0,8, menor que 1."] },
   { t: "Dólar 20% mais caro: e agora?", p: ["domino"], g: ["cadeia", ["Dólar ↑", "X ↑  M ↓", "DA ↑", "Y ↑  Emprego ↑", "Preços ↑"]],
     x: "**Exportação sobe**, importação cai, saldo externo melhora.\n**Renda e emprego sobem**: a IS vai para a direita.\n**Preços sobem**: insumo importado mais caro.\n**Dívida em dólar** pesa mais. Salário real **cai**.",
-    d: ["Exportação do Brasil em dólar pode até cair de preço; em reais, o exportador recebe mais.", "O tema apareceu na prova da SEFAZ-BA de 2019, com uma desvalorização de 20%."],
+    d: ["Exportação do Brasil em dólar pode até cair de preço; em reais, o exportador recebe mais.", "Dólar 20% mais caro não é inflação de 20%: só parte do aumento chega aos preços internos."],
     m: "Dólar caro, exportador feliz, importador em pânico.", c: "Desvalorização é EXPANSIVA para a demanda e INFLACIONÁRIA para os custos.", b: "E ↑ → X ↑, M ↓ → Y ↑ e P ↑",
-    q: ["Uma desvalorização real da moeda nacional tende a:", "Estimular exportações e pressionar a inflação", "Estimular importações e reduzir a inflação", "Reduzir a renda e o emprego", "Produto nacional fica barato lá fora, e o insumo de fora fica caro aqui."] }
+    q: ["Uma desvalorização real da moeda nacional tende a:", "Estimular exportações e pressionar a inflação", "Estimular importações e reduzir a inflação", "Reduzir a renda e o emprego", "Produto nacional fica barato lá fora, e o insumo de fora fica caro aqui."] },
+  { t: "Crawling peg: o câmbio em degraus", p: ["degrausPeg"],
+    x: "É um câmbio **fixo que anda aos poucos**. O Banco Central sobe a cotação em **pequenos degraus**, conforme a diferença entre a inflação daqui e a de fora.\nA cotação nominal sobe, mas o **câmbio real fica parado**. O exportador não perde fôlego.",
+    d: ["No Brasil teve nome próprio: **minidesvalorizações**, a partir de 1968.", "Com o câmbio totalmente fixo e inflação aqui maior, o câmbio real **cai** e a exportação perde.", "Caiu na SEFAZ-BA em 2019."],
+    m: "Subiu o preço, sobe um degrau o dólar.", c: "Crawling peg NÃO é câmbio flutuante: quem move a cotação é o Banco Central.", b: "ΔE = π − π* → câmbio real constante",
+    q: ["Inflação interna de 10% e externa de 2%. Para manter o câmbio real, o crawling peg desvaloriza cerca de:", "8%", "10%", "12%", "É a diferença de inflação: 10 − 2 = 8."] }
 ] },
 
 { id: "mf", nome: "Mundell-Fleming", frase: "IS-LM com o mundo dentro", cor: "#d0343a", cidade: "Vancouver", lugar: [-121, 50.5], vila: { alt: [3, 8], arv: "pinho", n: 40, na: 60 }, arts: "Políticas com economia aberta", porque: "Robert Mundell era canadense. O dólar do Canadá flutuou entre 1950 e 1962, quando quase todo o mundo tinha câmbio fixo. Foi esse caso que inspirou o modelo.", cenas: [
@@ -255,6 +260,11 @@ window.DOCAS.push(
     x: "**Equivalência ricardiana** (Barro): corte de tributo pago com dívida não anima ninguém, porque as famílias **poupam** para o imposto futuro.\n**Regra de ouro**: dívida nova não pode passar das despesas de capital.\n**Déficit estrutural**: o que sobra quando se tira o efeito do ciclo.",
     d: ["Para valer, a equivalência exige crédito perfeito, famílias que olham longe e tributos que não distorcem.", "A **LC 200/2023** limita o crescimento real da despesa federal a uma fração do crescimento da receita, dentro de um piso e um teto.", "A **LRF** (LC 101/2000) cuida de metas, limites de pessoal e de dívida."],
     m: "Ricardo desconfia: imposto que cai hoje volta amanhã.", c: "Na equivalência ricardiana, a poupança PRIVADA sobe o mesmo tanto que a pública cai.", b: "Ricardo: T ↓ hoje → Sp ↑ na mesma medida",
-    q: ["Pela equivalência ricardiana, um corte de impostos financiado por dívida:", "Não altera o consumo", "Eleva o consumo pelo multiplicador inteiro", "Reduz a poupança privada", "As famílias guardam o corte para pagar o tributo que virá."] }
+    q: ["Pela equivalência ricardiana, um corte de impostos financiado por dívida:", "Não altera o consumo", "Eleva o consumo pelo multiplicador inteiro", "Reduz a poupança privada", "As famílias guardam o corte para pagar o tributo que virá."] },
+  { t: "Quem deve quanto: NFSP por esfera", p: ["tresEsferas"],
+    x: "**NFSP** é a necessidade de financiamento do setor público. Nela, **+ é déficit** e **− é superávit**.\nSetor público = **governo central** (federal + Banco Central) + **governos regionais** (estados e municípios) + **estatais**.\n**Juros = nominal − primário.** Em 2018, regionais: 59,4 − (−3,5) = **R$ 62,9 bilhões**.",
+    d: ["Estados e municípios fizeram **superávit primário** em 2018 e, mesmo assim, tiveram **déficit nominal**. Foram os juros.", "Esfera que não aparece na tabela sai por diferença: total menos as outras.", "Caiu na SEFAZ-BA em 2019, com uma tabela do Banco Central."],
+    m: "Na NFSP, positivo é problema.", c: "Resultado primário de +10 é SUPERÁVIT. NFSP primária de +10 é DÉFICIT. Leia o título da tabela.", b: "Juros = NFSP nominal − NFSP primária",
+    q: ["Um estado teve NFSP nominal de 50 e NFSP primária de −10. Os juros nominais foram:", "60", "40", "10", "50 − (−10) = 60."] }
 ] }
 );

@@ -40,7 +40,12 @@ window.DOCAS.push(
     x: "**Absorção** é tudo o que o país gasta por dentro: C + I + G.\nQuem absorve mais do que produz precisa **importar a diferença**.\nProduto 1.000 e absorção 1.050: déficit externo de **50**.",
     d: ["Para reduzir o déficit externo: produzir mais ou gastar menos.", "Se a economia já está no pleno emprego, só resta reduzir a absorção."],
     m: "Comeu mais do que plantou? Trouxe de fora.", c: "Em transações correntes, compare a absorção com a RNDB. Para X − M, compare com o PIB.", b: "Y − (C + I + G) = X − M",
-    q: ["PIB de 800, consumo 520, investimento 160, governo 150. O saldo X − M é:", "−30", "+30", "−150", "Absorção de 830. O país gastou 30 a mais do que produziu."] }
+    q: ["PIB de 800, consumo 520, investimento 160, governo 150. O saldo X − M é:", "−30", "+30", "−150", "Absorção de 830. O país gastou 30 a mais do que produziu."] },
+  { t: "Como se mede a FBCF", p: ["quatroFontes"],
+    x: "**FBCF** é a compra de ativos **produzidos** que a produção usa **por mais de um ano**.\nEntram: **construção**, **máquinas e equipamentos** e **propriedade intelectual** (software, pesquisa).\nO IBGE soma por setor: empresas, bancos, governo e famílias. No **governo**, a fonte é o investimento do **orçamento executado** da União, dos estados e dos municípios.",
+    d: ["**Terreno** fica fora: ninguém o produziu. **Carro da família** também: é consumo.", "Investimento dos bancos sai da contabilidade deles, e não do balanço do Banco Central.", "Foi a primeira questão de economia da prova da SEFAZ-BA de 2019."],
+    m: "Produzido, na produção, por mais de um ano.", c: "FBCF NÃO é só ativo tangível: software e pesquisa contam.", b: "FBC = FBCF + variação de estoques",
+    q: ["Entra na formação bruta de capital fixo:", "O software comprado por uma empresa", "O terreno comprado por uma construtora", "O carro comprado por uma família", "Software é propriedade intelectual usada por mais de um ano na produção."] }
 ] },
 
 { id: "cpi", nome: "Consumo, poupança, investimento", frase: "Quanto da renda vira compra, reserva e máquina", cor: "#e0447c", cidade: "Xangai", lugar: [119, 31], vila: { alt: [4, 9], arv: "copa", n: 60 }, arts: "Consumo, Poupança e Investimento", porque: "A China poupa e investe mais de 40% do PIB, bem acima da média mundial. Bom lugar para ver a poupança virar trilho, porto e prédio.", cenas: [
@@ -169,7 +174,12 @@ window.DOCAS.push(
     x: "O **nominal** é o do contrato. O **real** é o que sobra depois da inflação.\n**Fisher**: (1 + i) = (1 + r)(1 + π).\nNominal 15,5%, inflação 5%: 1,155 ÷ 1,05 = 1,10. **Real de 10%**.",
     d: ["Aproximação: r ≈ i − π.", "Quem decide investir olha o juro real **esperado** (ex-ante). O que aconteceu mesmo é o ex-post.", "**Efeito Fisher**: inflação esperada maior sobe o juro nominal na mesma medida."],
     m: "Nominal veste a inflação. Real está sem ela.", c: "Inflação maior que o juro nominal: juro real NEGATIVO. Quem ganha é o devedor.", b: "1 + r = (1 + i) ÷ (1 + π)",
-    q: ["Juro nominal de 21% e inflação de 10%. O juro real é:", "10%", "11%", "31%", "1,21 ÷ 1,10 = 1,10. A subtração (11%) é só aproximação."] }
+    q: ["Juro nominal de 21% e inflação de 10%. O juro real é:", "10%", "11%", "31%", "1,21 ÷ 1,10 = 1,10. A subtração (11%) é só aproximação."] },
+  { t: "Os quatro mercados financeiros", p: ["quatroGuiches"],
+    x: "**Monetário**: dinheiro de um dia para o outro entre bancos, com títulos públicos de garantia. É onde se forma a **Selic**.\n**Crédito**: o banco empresta a famílias e empresas.\n**Capitais**: ações e debêntures. Dinheiro de **longo prazo**, direto de quem poupa para quem investe.\n**Cambial**: troca de moeda estrangeira.",
+    d: ["No crédito, o calote é problema do **banco**. No de capitais, é de **quem comprou o papel**.", "O **CMN** faz as regras. O **Banco Central** cuida de bancos e câmbio. A **CVM** cuida de ações e debêntures."],
+    m: "Um dia, um crediário, uma fábrica, um dólar.", c: "Emprestar para a família comprar geladeira é mercado de CRÉDITO, e não mercado monetário.", b: "Monetário: liquidez  |  Crédito: bancos  |  Capitais: longo prazo  |  Cambial: divisas",
+    q: ["Uma empresa emite debêntures para construir uma fábrica. O dinheiro vem do mercado:", "De capitais", "Monetário", "Cambial", "Debênture é título de dívida de longo prazo, vendido direto a quem investe."] }
 ] },
 
 { id: "bc", nome: "Banco Central e bancos", frase: "Quem cria moeda e quais botões controlam essa criação", cor: "#3c6e9e", cidade: "Estocolmo", lugar: [16.5, 59.8], vila: { alt: [1.4, 4.4], arv: "pinho" }, arts: "Sistema monetário e política monetária", porque: "O Riksbank, da Suécia, é de 1668: o banco central mais antigo do mundo ainda em funcionamento.", cenas: [
@@ -212,7 +222,12 @@ window.DOCAS.push(
     x: "O **Copom**, do Bacen, fixa a **meta da Selic**, o juro básico. A mesa opera títulos todo dia para a taxa ficar lá.\nSelic sobe: crédito caro, **consumo e investimento caem**; dólar entra, **real valoriza**; expectativa de inflação **cai**.",
     d: ["São oito reuniões por ano.", "Canais: juros, crédito, câmbio, preço dos ativos, expectativas.", "O efeito demora: a inflação responde meses depois."],
     m: "Selic sobe: esfria a loja, barateia o dólar, acalma o preço.", c: "Hoje o Bacen controla o JURO e deixa a quantidade de moeda se ajustar. Não dá para fixar os dois ao mesmo tempo.", b: "Selic ↑ → C, I ↓ e câmbio ↓ → DA ↓ → inflação ↓",
-    q: ["Ao fixar a taxa de juros, o Banco Central:", "Aceita a quantidade de moeda que o público demandar", "Fixa também a quantidade de moeda", "Perde o controle da base e do juro", "Preço ou quantidade: um ele escolhe, o outro se ajusta."] }
+    q: ["Ao fixar a taxa de juros, o Banco Central:", "Aceita a quantidade de moeda que o público demandar", "Fixa também a quantidade de moeda", "Perde o controle da base e do juro", "Preço ou quantidade: um ele escolhe, o outro se ajusta."] },
+  { t: "Meta de juro ou meta de moeda", p: ["juroTravado"],
+    x: "O Banco Central não consegue fixar **os dois**: ou escolhe o **juro**, ou escolhe a **quantidade de moeda**.\nHoje ele trava o **juro**. A moeda vira **endógena**: o Bacen compra ou vende títulos no tanto que for preciso para o juro ficar na meta.\nMirar a quantidade é a receita **quantitativista**.",
+    d: ["Com o juro travado, a LM funciona como se estivesse **deitada** na taxa escolhida.", "As metas de M1 e M2 foram abandonadas porque a demanda por moeda ficou instável.", "A SEFAZ-BA de 2019 cobrou essa ideia com um trecho de André Lara Resende."],
+    m: "Travou o juro, soltou a moeda.", c: "Com meta de Selic, o Bacen NÃO escolhe quanto M1 vai existir.", b: "Juro fixo → M se ajusta à demanda por moeda",
+    q: ["Com a taxa Selic fixada na meta, um aumento da procura por moeda leva o Banco Central a:", "Ofertar mais moeda, para o juro não subir", "Manter a moeda e deixar o juro subir", "Recolher moeda e baixar a meta de inflação", "Quem está travado é o juro. A quantidade é que se ajusta."] }
 ] },
 
 { id: "islm", nome: "IS-LM", frase: "Bens e moeda se encontram em um só ponto", cor: "#7a3fc4", cidade: "Dakota do Sul", lugar: [-101, 44], vila: { alt: [1.1, 3], arv: "pinho", n: 26 }, arts: "Modelo IS-LM", porque: "Alvin Hansen nasceu em Viborg, Dakota do Sul. Foi ele, junto com John Hicks, quem espalhou o gráfico IS-LM. O modelo também é chamado de Hicks-Hansen.", cenas: [

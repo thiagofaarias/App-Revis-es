@@ -55,10 +55,12 @@
       };
     });
   }
+  const oficialHTML = (it, ok) => `<p><b>${ok ? "Certo." : "Não é essa."}</b> Gabarito: <strong>letra ${"ABCDE"[it.alt.indexOf(it.o[0])]}</strong>.</p>${paras(it.e)}${it.nota ? `<p>${rico(it.nota)}</p>` : ""}${it.outras ? `<h3>Por que não as outras</h3><ul class="outras">${Object.entries(it.outras).map(([l, t]) => `<li><b>${l}</b><span>${rico(t)}</span></li>`).join("")}</ul>` : ""}${base(it)}`;
+  window.oficial = () => tocar({ titulo: "Prova real de 2019", itens: Banco.todos().filter(x => x.k.startsWith("f:")) });
   function mc(it) {
-    const d = DP[it.r], ops = sorteia(it.o), L = "ABCDE";
-    Painel.mostra({ tons: J.prova ? "" : d.tons, classe: "teste" + (it.curta ? "" : " longa"), topo: barra(), corpo: `${etiq(it)}<h2 class="perg">${rico(it.t)}</h2><div class="ops">${ops.map((o, i) => `<button class="op" data-t="${i + 1} ${L[i].toLowerCase()}"><i>${L[i]}</i><span>${rico(o)}</span></button>`).join("")}</div>` }, p => {
-      liga(p); $$(".op", p).forEach((b, i) => { b.onclick = () => { const ok = ops[i] === it.o[0]; if (!J.prova) $$(".op", p).forEach((x, j) => { x.disabled = true; x.classList.add(ops[j] === it.o[0] ? "certa" : j === i ? "errada" : "apaga"); }); dada(it, ok, p, `<p><b>${ok ? "Certo." : "Não é essa."}</b> ${rico(it.e)}</p>${base(it)}`, ops[i]); }; });
+    const d = DP[it.r], ops = it.alt || sorteia(it.o), L = "ABCDE";   // questão oficial mantém a ordem da banca
+    Painel.mostra({ tons: J.prova ? "" : d.tons, classe: "teste" + (it.curta ? "" : " longa") + (it.alt ? " oficial" : ""), topo: barra(), corpo: `${it.fonte ? `<p class="meta">FCC, SEFAZ-BA 2019. ${esc(it.fonte)}</p>` : etiq(it)}<h2 class="perg">${rico(it.t)}</h2>${it.tab ? `<table class="dq"><tbody>${it.tab.map(([a, b, f]) => `<tr${f ? ' class="f"' : ""}><th scope="row">${esc(a)}</th><td>${esc(b)}</td></tr>`).join("")}</tbody></table>` : ""}${it.t2 ? `<p class="perg">${rico(it.t2)}</p>` : ""}<div class="ops">${ops.map((o, i) => `<button class="op" data-t="${i + 1} ${L[i].toLowerCase()}"><i>${L[i]}</i><span>${rico(o)}</span></button>`).join("")}</div>` }, p => {
+      liga(p); $$(".op", p).forEach((b, i) => { b.onclick = () => { const ok = ops[i] === it.o[0]; if (!J.prova) $$(".op", p).forEach((x, j) => { x.disabled = true; x.classList.add(ops[j] === it.o[0] ? "certa" : j === i ? "errada" : "apaga"); }); dada(it, ok, p, it.alt ? oficialHTML(it, ok) : `<p><b>${ok ? "Certo." : "Não é essa."}</b> ${rico(it.e)}</p>${base(it)}`, ops[i]); }; });
     });
   }
   function ce(it) {

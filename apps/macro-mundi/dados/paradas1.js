@@ -167,7 +167,7 @@ window.DOCAS = [
     q: ["Qual índice é a referência da meta de inflação no Brasil?", "IPCA, calculado pelo IBGE", "IGP-M, calculado pela FGV", "INPC, calculado pelo Banco Central", "O Banco Central persegue a meta, mas quem mede é o IBGE."] },
   { t: "Poder de compra", p: ["salarioReal"],
     x: "**Salário real** = salário nominal ÷ nível de preços.\nGanhou aumento de 5% com inflação de 10%: 1,05 ÷ 1,10 = 0,9545. Você perdeu cerca de **4,5%** do poder de compra.\nPara comparar valores de épocas diferentes, leve todos ao **mesmo preço**.",
-    d: ["Valor de hoje = valor antigo × (índice de hoje ÷ índice antigo).", "Preços que dobram cortam o poder de compra da moeda pela metade, e não em 100%."],
+    d: ["Valor de hoje = valor antigo × (índice de hoje ÷ índice antigo).", "Preços que dobram cortam o poder de compra da moeda pela metade, e não em 100%.", "O caminho de volta: a moeda perdeu 20% do valor, então os preços subiram 1 ÷ 0,80 = **25%**. Caiu assim na SEFAZ-BA em 2019."],
     m: "Salário de verdade é o que cabe no carrinho.", c: "Inflação de 100% reduz o poder de compra em 50%.", b: "w real = W ÷ P",
     q: ["Se os preços sobem 25% e o salário nominal não muda, o salário real:", "Cai 20%", "Cai 25%", "Não muda", "1 ÷ 1,25 = 0,80. Sobrou 80% do poder de compra."] }
 ] }

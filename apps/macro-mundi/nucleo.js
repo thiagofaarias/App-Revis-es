@@ -26,6 +26,7 @@ const Banco = (() => {
     poe({ k: `c:${d.id}.${k}`, tipo: "mc", r: d.id, cen: k, n: 1, t: c.q[0], o: c.q.slice(1, 4), e: c.q[4], b: c.b, curta: true });
   }));
   QUESTOES.forEach(q => { const i = conta[q[0]] = (conta[q[0]] ?? -1) + 1; poe({ k: `q:${q[0]}.${i}`, tipo: Array.isArray(q[3]) ? "mc" : "ce", r: q[0], n: q[1], t: q[2], o: q[3], e: q[4], b: q[5] }); });
+  OFICIAL.forEach((q, i) => poe({ k: "f:" + i, tipo: "mc", r: q.r, cen: q.cen, n: q.n, t: q.t, tab: q.tab, t2: q.t2, fonte: q.fonte, alt: q.alt, o: [q.alt[q.gab], ...q.alt.filter((_, j) => j !== q.gab)], e: q.e, outras: q.outras, nota: q.nota, b: q.b }));
   NUMEROS.forEach((n, i) => poe({ k: "n:" + i, tipo: "num", r: n[0], n: 1, t: n[1], c: n[2], o: n[3], g: n[4], b: n[5] }));
   RECONSTRUIR.forEach((x, i) => poe({ k: "r:" + i, tipo: "rec", r: x[0], n: 2, t: x[1], x: x[2], b: x[3] }));
   return { m, todos: () => Object.values(m), pega: k => m[k] || null, doca: id => Object.values(m).filter(x => x.r === id) };
