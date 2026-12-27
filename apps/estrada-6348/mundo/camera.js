@@ -21,7 +21,7 @@ window.Camera = (() => {
     const s = Motor.calmo ? 0 : sway, d = dist.x + Math.min(46, longe * .55), g = guina.x + Math.sin(t * .13) * .035 * s, m = Math.min(1.45, mergulho.x + Math.sin(t * .17 + 1) * .012 * s + Math.min(.22, longe * .004));
     centro.set(X.x, Y.x, Z.x); olho.set(X.x + Math.sin(g) * Math.cos(m) * d, Math.max(.4, Y.x + Math.sin(m) * d), Z.x + Math.cos(g) * Math.cos(m) * d);
     const c = Motor.cam; c.position.copy(olho); c.lookAt(centro); const w = Motor.w, h = Motor.h; if (Math.abs(desX.x) + Math.abs(desY.x) > .001) c.setViewOffset(w, h, -desX.x * w, -desY.x * h, w, h); else if (c.view) c.clearViewOffset(); c.updateMatrixWorld(); if (Motor.frente) { Motor.frente.target.position.copy(centro); Motor.frente.target.updateMatrixWorld(); Motor.frente.position.set(olho.x, olho.y + d * .25, olho.z); }
-    if (Motor.u) Motor.u.uPerto.value = dist.x < 62 ? Math.max(0, dist.x - 9) : 0;
+    if (Motor.u) Motor.u.uPerto.value = dist.x < 62 ? Math.max(0, dist.x - (window.Estrada && Estrada.foco ? 2.6 : 9)) : 0;   // some a mata que ficaria na frente do objeto
     Motor.focaSombra(centro, dist.x > 60 ? 108 : Math.max(15, dist.x * .85));
   };
   return C;

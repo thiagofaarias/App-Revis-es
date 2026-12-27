@@ -21,7 +21,7 @@ window.Estrada = (() => {
     /* festa de quem fecha a parada: coqueiros, bandeirinhas e luzes */
     const j = new Peca(), pts = [138, 162, 198, 222].map(a => [S(a * PI / 180) * 9.2, C(a * PI / 180) * 9.2]); pts.forEach(([x, z], i) => { Terra.coqueiro(j, { x, z, h: 3.4 + (i % 2) * .7, s: i + .5 }); });
     const K = ["coral", "sol", "azul", "folha", "rosa", "turq"], arco = [128, 152, 180, 208, 232].map(a => [S(a * PI / 180) * 9.6, 4.6, C(a * PI / 180) * 9.6]); arco.forEach(([x, y, z]) => j.cl(.05, .06, y, "branco", { x, z, n: 8 })); for (let q = 0; q < 4; q++) for (let i = 1; i < 12; i++) { const t = i / 12, a = arco[q], b = arco[q + 1], x = a[0] + (b[0] - a[0]) * t, z = a[2] + (b[2] - a[2]) * t, y = 4.55 - S(t * PI) * .7; j.ex([[-.15, 0], [.15, 0], [.15, -.34], [0, -.2], [-.15, -.34]], .02, K[(i + q) % 6], { x, y, z, ry: Math.atan2(-(b[2] - a[2]), b[0] - a[0]) * 180 / PI, b: 0, l: .25 }); if (i % 3 === 0) j.es(.07, "sol", { x, y: y + .06, z, l: 4, n: 6 }); }
-    d.jardim = j.fim(d.mat); d.jardim.visible = false; d.g.add(d.jardim);
+    d.jardim = j.fim(P.matMata = P.matMata || Kit.material({ mata: 1 })); d.jardim.visible = false; d.g.add(d.jardim);
   }
 
   /* lista = [{ id, nome, cor, cenas:[{ p:[nome, ...args] }] }] */
@@ -40,7 +40,9 @@ window.Estrada = (() => {
     }
     if (window.Vida) Vida.cria(); Kit.limpaCache();
     Motor.passos.push((dt, t) => {
-      const c = Camera.centro, perto = Camera.m.dist.x < 62; P.docas.forEach(d => { const q = Math.hypot(d.pos.x - c.x, d.pos.z - c.z); if (d.anima && !Motor.calmo && (q < 50 || (Motor.t * 60 | 0) % 2 === d.i % 2)) d.anima(t); const longe = q > 46 && perto; d.pecas.forEach((p, k) => { p.s.visible = !longe; if (p.vida !== p.alvo) { p.vida += Math.sign(p.alvo - p.vida) * Math.min(Math.abs(p.alvo - p.vida), dt * .75); p.mat.u.uVida.value = p.vida; }
+      const c = Camera.centro, perto = Camera.m.dist.x < 62, o = Camera.olho, vx = o.x - c.x, vz = o.z - c.z, vv = vx * vx + vz * vz || 1; P.docas.forEach(d => { const q = Math.hypot(d.pos.x - c.x, d.pos.z - c.z);
+        /* ao olhar um objeto de perto, a parada vizinha some se ficar entre ele e a câmera */
+        const u = Math.min(1, Math.max(0, ((d.pos.x - c.x) * vx + (d.pos.z - c.z) * vz) / vv)); d.g.visible = !(P.foco && P.foco[0] !== d && o.y < 16 && Math.hypot(d.pos.x - c.x - vx * u, d.pos.z - c.z - vz * u) < P.RAIO + 1); if (d.anima && !Motor.calmo && (q < 50 || (Motor.t * 60 | 0) % 2 === d.i % 2)) d.anima(t); const longe = q > 46 && perto; d.pecas.forEach((p, k) => { p.s.visible = !longe; if (p.vida !== p.alvo) { p.vida += Math.sign(p.alvo - p.vida) * Math.min(Math.abs(p.alvo - p.vida), dt * .75); p.mat.u.uVida.value = p.vida; }
         const f = P.foco && P.foco[0] === d && P.foco[1] === k; p.f = MathUtils.damp(p.f || 0, f ? 1 : 0, 5, dt); if (q < 26 && !Motor.calmo) { p.g.rotation.y = S(t * .7 + k) * .16 * (.3 + p.f); p.g.position.y = p.f * (.16 + S(t * 1.5) * .06); if (p.an) p.an(t, p.f); } p.g.scale.setScalar(1 + p.f * .14); p.mat.u.uAceso.value = p.f * .35; }); });
       Motor.sombraViva = perto || (Motor.t * 60 | 0) % 6 === 0;
     });

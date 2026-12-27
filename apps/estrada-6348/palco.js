@@ -25,6 +25,8 @@ window.Palco = (() => {
   /* ---- rótulos em HTML presos a pontos do mundo ---- */
   P.rotulos = l => { rots.forEach(r => r.el.remove()); rots = l; l.forEach(r => camada.append(r.el)); };
   const _o = {};
+  /* nome de cada coluna da bancada, com a largura presa ao espaço que a coluna ocupa na tela */
+  P.nomes = B => B.cols.map(c => { const el = document.createElement("div"), a = {}, b = {}, w = new T3.Vector3(); let m0 = 0; el.className = "brot nome"; el.textContent = c.nome; return { el, v: new T3.Vector3(c.x, B.pos.y + .05, B.pos.z + 2.2), anc: "0%", f: r => { Motor.projeta(w.copy(r.v).setX(c.x - B.passo / 2), a); Motor.projeta(w.setX(c.x + B.passo / 2), b); const m = Math.round(Math.hypot(b.x - a.x, b.y - a.y)) - 4; if (Math.abs(m - m0) > 2) { m0 = m; el.style.maxWidth = Math.max(52, Math.min(170, m)) + "px"; } } }; });
   function andaRot() {
     if (!rots.length) return; for (const r of rots) { if (r.f) r.f(r); Motor.projeta(r.v, _o); const some = _o.z > 1 || _o.x < -90 || _o.x > Motor.w + 90 || _o.y < (P.modo === "estrada" ? 56 : -40) || _o.y > (P.modo === "estrada" ? P.fundo - 46 : Motor.h + 40); if (some !== r.some) { r.el.style.visibility = some ? "hidden" : ""; r.some = some; } if (!some) r.el.style.transform = `translate3d(${_o.x.toFixed(1)}px,${_o.y.toFixed(1)}px,0) translate(-50%,${r.anc || "-50%"})`; }
   }
