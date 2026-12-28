@@ -128,7 +128,7 @@ SETORES.push(
   { t: "Endividamento: de quem é a empresa?", p: ["caboGuerra"], g: [["conta", [["Endividamento geral = passivo ÷ ativo", "50%"], ["Terceiros ÷ PL (grau de dependência)", "1,00"], ["Composição = PC ÷ passivo", "60% no curto prazo", 1], ["Imobilização do PL = ANC sem RLP ÷ PL", "90%"]]]],
     x: "Quanto do que ela tem é **dos outros**?\n**Endividamento geral**: dívida sobre ativo.\n**Composição**: quanto dessa dívida vence **logo**.\n**Imobilização do PL**: quanto do dinheiro dos donos está preso em bens.",
     d: ["Mais dívida de longo que de curto é, em geral, mais confortável.", "Endividamento 50% = capital de terceiros igual ao próprio."],
-    m: "Quanto deve, para quando, preso em quê.", c: "Veja o denominador: sobre **ativo**, no máximo perto de 100%; sobre **PL**, pode passar muito.", b: "CT ÷ (CT + PL); CT ÷ PL; PC ÷ CT",
+    m: "Quanto deve, para quando, preso em quê.", c: "Veja o denominador: sobre **ativo**, só passa de 100% com passivo a descoberto; sobre **PL**, passa fácil.", b: "CT ÷ (CT + PL); CT ÷ PL; PC ÷ CT",
     q: ["Passivo total exigível 600, PL 400. Endividamento geral:", "60%", "150%", "40%", "600 ÷ 1.000. Os 150% são a relação terceiros/PL."] },
   { t: "Rentabilidade: valeu a pena?", p: ["moedaCresce"], g: [["conta", [["Margem líquida = LL ÷ receita", "10%"], ["Giro do ativo = receita ÷ ativo", "1,2"], ["Retorno do ativo (ROA) = LL ÷ ativo", "12%"], ["Retorno do PL (ROE) = LL ÷ PL", "24%", 1]]]],
     x: "**Margem**: quanto sobra de cada venda.\n**Giro**: quantas vezes o ativo virou venda.\n**ROA**: quanto o ativo rendeu. **ROE**: quanto rendeu para os **donos**.",

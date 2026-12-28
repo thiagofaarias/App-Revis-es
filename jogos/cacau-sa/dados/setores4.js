@@ -17,7 +17,7 @@ SETORES.push(
     m: "DDT: Devolução, Desconto comercial, Tributo.", c: "Desconto **financeiro** (por pagar antes) não é dedução: é despesa financeira.", b: "Líquida = bruta − devoluções − descontos − tributos",
     q: ["**Não** é dedução da receita bruta:", "Desconto concedido por pagamento antecipado", "Desconto incondicional", "ICMS sobre vendas", "Desconto financeiro é despesa financeira, bem mais abaixo na DRE."] },
   { t: "Pode devolver em 30 dias", p: ["bumerangue"], g: [["conta", [["100 caixas a 50, custo 30", "5.000"], ["Devolução esperada: 4 caixas", ""], ["Receita: 96 × 50", "4.800", 1], ["[P:Passivo de reembolso]: 4 × 50", "200"], ["CMV: 96 × 30", "2.880"], ["[A:Direito de recuperar o produto]: 4 × 30", "120"]]]],
-    x: "Se o cliente pode devolver, a empresa só conta como receita o que **espera** não voltar.\nO resto vira [P:passivo de reembolso].\nE o chocolate que deve voltar fica no ativo, pelo **custo**.",
+    x: "Se o cliente pode devolver, a empresa só conta como receita o que **espera** não voltar.\nO resto vira [P:passivo de reembolso] (ou de restituição).\nE o chocolate que deve voltar fica no ativo, pelo **custo**.",
     d: ["Bônus, multa e desconto por volume também são **contraprestação variável**: entram na medida em que for **altamente provável** não haver estorno.", "Estima-se por valor esperado ou valor mais provável."],
     m: "Só conte o que não volta.", c: "Esperar o prazo acabar para reconhecer tudo é a regra antiga.", b: "CPC 47, itens 50 a 59 e B20 a B27",
     q: ["Venda de 200 unidades a 10, com devolução esperada de 5%. Receita na entrega:", "1.900", "2.000", "Zero até o prazo acabar", "95% × 2.000 = 1.900. Os 100 são passivo de reembolso."] },
@@ -38,7 +38,7 @@ SETORES.push(
     q: ["Qual entrada **é** receita?", "Desconto obtido ao pagar fornecedor antes", "Empréstimo recebido do banco", "Integralização de capital", "Pagou menos do que devia: ganho financeiro. As outras são dívida e aporte."] }
 ] },
 
-{ id: "tributos", nome: "Tributos na compra e na venda", curto: "Tributos", frase: "O imposto que é custo, o que é direito e o que é dívida", grupo: "result", cor: "#d9920a", arts: "CPC 16, item 11; CPC 47, item 47; OTG CFC 1/2026", cenas: [
+{ id: "tributos", nome: "Tributos na compra e na venda", curto: "Tributos", frase: "O imposto que é custo, o que é direito e o que é dívida", grupo: "result", cor: "#d9920a", arts: "CPC 16, item 11; CPC 47, item 47; Orientação Técnica CFC 1/2026", cenas: [
   { t: "Por dentro e por fora", p: ["matrioska"], g: [["duo", ["Por dentro", ["ICMS, ISS, PIS, COFINS", "Já está **no preço**", "Entra na receita bruta e depois é deduzido"]], ["Por fora", ["IPI, IBS, CBS", "**Soma** ao preço", "Nunca foi receita da empresa"]]]],
     x: "Imposto **por dentro** vem escondido no preço. Chocolate de 100 com ICMS de 18%: 18 são imposto, 82 são da empresa.\nImposto **por fora** é somado: 100 + IPI de 10 = nota de 110.\nO comprador paga 110, a receita bruta é **100**.",
     d: ["Valor sem ICMS = preço × (1 − alíquota). De 82 para o preço: 82 ÷ 0,82.", "O ICMS não entra na base do PIS e da COFINS, por decisão do STF. Siga o que o enunciado mandar."],
@@ -71,7 +71,7 @@ SETORES.push(
     q: ["ICMS recuperável de 4.800 na compra de máquina no último dia do ano. No ativo **circulante**:", "1.200", "4.800", "3.600", "Doze parcelas de 100. As outras 36 ficam no longo prazo."] },
   { t: "IBS e CBS: fora da receita", p: ["pontePorFora"], g: [["lanc", "Vende por 1.000 + 280 de IBS e CBS", ["D A Clientes 1.280", "C R Receita 1.000", "C P IBS e CBS a recolher 280"], "O tributo não passa pela DRE. Alíquota só de exemplo."]],
     x: "Os tributos da reforma são **por fora**. A empresa só cobra e repassa.\nPor isso __não passam pela receita__: vão **direto** para o passivo.\nA DRE fica sem a linha de dedução deles.",
-    d: ["É a orientação do CFC (OTG 1/2026), com base no CPC 47: valor cobrado em nome de terceiros não é receita.", "Na compra, o crédito é ativo: IBS e CBS a recuperar.", "Transição: a CBS toma o lugar do PIS e da COFINS em **2027**; o IBS substitui ICMS e ISS aos poucos, de **2029 a 2032**."],
+    d: ["É a orientação do CFC (Orientação Técnica 1/2026), com base no CPC 47: valor cobrado em nome de terceiros não é receita.", "Na compra, o crédito é ativo: IBS e CBS a recuperar.", "Transição: a CBS toma o lugar do PIS e da COFINS em **2027**; o IBS substitui ICMS e ISS aos poucos, de **2029 a 2032**."],
     m: "Só de passagem: não é minha receita.", c: "Compare: o ICMS entra na bruta e sai como dedução. IBS e CBS **nem entram**.", b: "CPC 47, item 47",
     q: ["Pela orientação do CFC, o IBS cobrado na venda é registrado:", "Direto no passivo, sem passar pela receita", "Na receita bruta, com dedução depois", "Como despesa tributária", "A empresa cobra por conta do governo. Não é valor a que ela tenha direito."] }
 ] },
@@ -94,7 +94,7 @@ SETORES.push(
     q: ["Material de expediente: saldo inicial 100, compras 400, saldo final 150. Despesa:", "350", "400", "250", "100 + 400 − 150 = 350, igual à lógica do CMV."] },
   { t: "Despesas financeiras", p: ["mordidaJuros"], g: [["conta", [["Juros de empréstimos", "despesa"], ["Desconto concedido por pagar antes", "despesa"], ["Dólar subiu com dívida em dólar", "despesa"], ["(−) Juros ganhos em aplicações", "receita"], ["Resultado financeiro", "a diferença", 1]]]],
     x: "É o preço do dinheiro. [D:Juros], [D:descontos concedidos], [D:variação cambial] contra e tarifas de captação.\nNa DRE, junta com as [R:receitas financeiras] em um bloco: o **resultado financeiro**.\nPelo CPC 26 ele vem **depois** do resultado das operações.",
-    d: ["Tarifa de manutenção de conta costuma ser administrativa.", "Pelo CPC 51 (a partir de 2027), rendimento de aplicação vai para **investimento**; juro de empréstimo, para **financiamento**."],
+    d: ["Tarifa de manutenção de conta: muitos deixam aqui; alguns põem nas administrativas.", "Pelo CPC 51 (a partir de 2027), rendimento de aplicação vai para **investimento**; juro de empréstimo, para **financiamento**."],
     m: "Financeira é o aluguel do dinheiro.", c: "Desconto **comercial** na nota não passa por aqui: reduz o preço de venda.", b: "Resultado financeiro = receitas − despesas financeiras",
     q: ["Conceder desconto para o cliente que paga adiantado gera:", "Despesa financeira", "Dedução da receita bruta", "Despesa com vendas", "É desconto financeiro, condicionado ao pagamento."] },
   { t: "Imposto sobre o lucro", p: ["prensaIR"], g: [["conta", [["Lucro contábil antes do IR", "1.000"], ["(+) Adições: multa indedutível", "80"], ["(−) Exclusões: equivalência positiva", "(180)"], ["Lucro ajustado", "900"], ["IRPJ e CSLL a 34%", "306", 1]]]],
@@ -137,8 +137,8 @@ SETORES.push(
     q: ["LAIR 500, IR e CSLL 34%, prejuízo líquido de operação descontinuada 40. Lucro líquido:", "290", "330", "303,60", "500 − 170 − 40. A descontinuada já vem sem imposto a calcular."] },
   { t: "EBITDA: quase caixa, mas não é", p: ["raioXebitda"], g: [["conta", [["Lucro líquido", "694"], ["(+) IRPJ e CSLL", "306"], ["(+) Resultado financeiro líquido", "300"], ["(+) Depreciação e amortização", "250"], ["EBITDA (LAJIDA)", "1.550", 1]]]],
     x: "**EBITDA** é o lucro antes de juros, tributos, **depreciação e amortização**.\nParta do lucro líquido e **devolva** o que foi tirado.\nServe para comparar a força da operação entre empresas. __Não é caixa__: ignora capital de giro e investimento.",
-    d: ["A CVM fixa a fórmula: lucro líquido + tributos sobre o lucro + despesa financeira líquida + depreciação, amortização e exaustão. Mudou algo? Chama-se EBITDA **ajustado** e pede conciliação.", "A depreciação pode estar escondida **dentro do CPV**. Some também."],
-    m: "Volte quatro degraus: imposto, juro, depreciação, amortização.", c: "Equivalência patrimonial está dentro do EBITDA da CVM. Só sai no “ajustado”.", b: "EBITDA = LL + tributos + financeiro + D&A · Res. CVM 156/2022",
+    d: ["A CVM fixou a fórmula (Res. 156/2022, revogada a partir de 2027 com a chegada do CPC 51): lucro líquido + tributos sobre o lucro + despesa financeira líquida + depreciação, amortização e exaustão. Mudou algo? Chama-se EBITDA **ajustado** e pede conciliação.", "A depreciação pode estar escondida **dentro do CPV**. Some também."],
+    m: "Volte quatro degraus: imposto, juro, depreciação, amortização.", c: "Equivalência patrimonial está dentro do EBITDA da CVM. Só sai no “ajustado”.", b: "EBITDA = LL + tributos + financeiro + D&A · Res. CVM 156/2022, até 2026",
     q: ["Lucro líquido 200, IR 100, despesa financeira líquida 80, depreciação 60. EBITDA:", "440", "380", "240", "200 + 100 + 80 + 60 = 440. Sem a depreciação seria o EBIT, 380."] },
   { t: "Ler a DRE com desconfiança", p: ["lupaDRE"], g: [["tab", ["% da receita líquida", "Ano 1", "Ano 2"], [["Lucro bruto", "40%", "33%"], ["Desp. operacionais", "23%", "22%"], ["Resultado financeiro", "−4%", "−4%"], ["Venda de terreno", "0%", "9%"], ["Antes dos tributos", "13%", "16%"]]]],
     x: "O lucro subiu de 13% para 16%. Boa notícia? __Olhe de novo.__\nA margem bruta **caiu** 7 pontos. O que salvou o ano foi a venda de um **terreno**, que não se repete.\nPergunte sempre: de onde veio? Vai se repetir? Virou caixa?",
