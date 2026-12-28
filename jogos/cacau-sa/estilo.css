@@ -2,7 +2,7 @@
 :root {
   --papel: #ffffff; --fundo: #e6edf0; --tinta: #1c2226; --leve: #52606a; --linha: #ced9df; --toque: #edf2f4; --sol: #ffc21f; --solb: #c28700; --tsol: #2a1505; --placa: #2f1609; --bom: #0b7440; --bomf: #d9f3e2; --ruim: #b52a1f; --ruimf: #fde4e0; --meio: #835400; --meiof: #ffefc4; --foco: #0b57d0;
   --topo: #41210f; --faixa: rgba(255, 255, 255, .26); --mar: #45230f; --feito: #0a6a43;
-  --sombra: 0 2px 4px rgba(18, 24, 38, .1), 0 18px 44px rgba(18, 24, 38, .22); --marca: #ffe07a; --c: #1c6fe0; --ce: #0f4c81; --cl: #8cc8ff; --cs: #fff; --ct: var(--ce); --barra: 64px; --gA: #1257c4; --gP: #c51f2c; --gL: #6a35cc; --gR: #0b7440; --gD: #b94a06; color-scheme: light;
+  --sombra: 0 2px 4px rgba(18, 24, 38, .1), 0 18px 44px rgba(18, 24, 38, .22); --marca: #ffe07a; --c: #1c6fe0; --ce: #0f4c81; --cl: #8cc8ff; --cs: #fff; --ct: var(--ce); --barra: 64px; --gA: #1257c4; --gP: #c51f2c; --gL: #6a35cc; --gR: #0b7440; --gD: #ad4404; color-scheme: light;
 }
 :root[data-tema="escuro"] { --papel: #182128; --fundo: #0e1418; --tinta: #f1f5f7; --leve: #aebbc4; --linha: #34434d; --toque: #25323a; --bom: #7fe0a5; --bomf: #14432c; --ruim: #ffb0a4; --ruimf: #54251f; --meio: #ffd98a; --meiof: #46380f; --foco: #9cc6ff; --topo: #4a2814; --sombra: 0 2px 4px rgba(0, 0, 0, .35), 0 18px 44px rgba(0, 0, 0, .5); --marca: #665010; --ct: var(--cl); --gA: #7db4ff; --gP: #ff8d92; --gL: #bd9bff; --gR: #5fdc93; --gD: #ffa766; color-scheme: dark; }
 [style*="--ce"] { --ct: var(--ce); }
@@ -201,3 +201,5 @@ details > summary { cursor: pointer; list-style: none; } details > summary::-web
 .cadeia { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 4px; } .cadeia span { padding: 7px 11px; border-radius: 10px; background: var(--toque); font-weight: 600; font-size: 14.5px; line-height: 1.25; } .cadeia i { width: 9px; height: 9px; margin: 0 4px 0 1px; border: solid var(--leve); border-width: 2px 2px 0 0; transform: rotate(45deg); flex: none; }
 
 @media (max-width: 640px) { .pilhas { gap: 12px; } .pilha { width: 58px; } .ctas, .cpcs, .fatos { grid-template-columns: 1fr; } .barq li { grid-template-columns: 96px 1fr auto; } .partidas button { min-width: 62px; padding: 0 6px; font-size: 14px; } .partidas li { padding-left: 12px; font-size: 15px; } .efeitos { grid-template-columns: repeat(5, auto); } .buscac { flex-wrap: wrap; } .buscac .bt { width: 100%; } .caixas button { padding-right: 8px; font-size: 14.5px; gap: 9px; } .contag { font-size: 25px !important; } .brot { font-size: 13px; padding: 1px 4px; } .brot.val.tot { font-size: 15px; } .tempo .chips { width: 100%; } .tempo .chip { flex: 1; padding-inline: 6px; text-align: center; }   .miudos .chip { padding: 7px 11px; font-size: 14px; } .eqq { gap: 5px; } .eqq b { padding: 8px 9px; font-size: 15px; } .eqq i { font-size: 19px; } .brot.peq { font-size: 12.5px; padding: 1px 3px; } }
+.cpc[open], .cta[open] { grid-column: 1 / -1; }
+#dm { margin-top: 12px; }

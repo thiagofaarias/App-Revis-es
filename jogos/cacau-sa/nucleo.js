@@ -15,7 +15,7 @@ const DP = {}; SETORES.forEach((d, i) => { d.i = i; DP[d.id] = d; });
 /* cor de texto legível sobre a cor do setor, e versão escura dela para textos em fundo claro */
 const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
 const contra = (a, b) => (Math.max(a, b) + .05) / (Math.min(a, b) + .05), mescla = (h, alvo, k) => "#" + [1, 3, 5].map(i => Math.round(parseInt(h.slice(i, i + 2), 16) * (1 - k) + parseInt(alvo.slice(i, i + 2), 16) * k).toString(16).padStart(2, "0")).join("");
-function tons(c) { let esc2 = c, cla = c; for (let k = 0; contra(lum(esc2), lum("#fdfefb")) < 5 && k < 1; k += .06) esc2 = mescla(c, "#06262d", k); for (let k = 0; contra(lum(cla), lum("#0b2f37")) < 5 && k < 1; k += .06) cla = mescla(c, "#ffffff", k); return `--c:${c};--ce:${esc2};--cl:${cla};--cs:${contra(lum(c), 1) >= 3.6 ? "#ffffff" : "#0a2229"}`; }
+function tons(c) { let esc2 = c, cla = c; for (let k = 0; contra(lum(esc2), lum("#fdfefb")) < 5.9 && k < 1; k += .06) esc2 = mescla(c, "#06262d", k); for (let k = 0; contra(lum(cla), lum("#0b2f37")) < 5 && k < 1; k += .06) cla = mescla(c, "#ffffff", k); return `--c:${c};--ce:${esc2};--cl:${cla};--cs:${contra(lum(c), 1) >= 3.6 ? "#ffffff" : "#0a2229"}`; }
 SETORES.forEach(d => { d.tons = tons(d.cor); });
 
 /* ---- banco de itens; k é a chave da revisão espaçada ---- */

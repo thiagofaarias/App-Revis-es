@@ -2,6 +2,7 @@
 (() => {
   let aba = "contas", tapa = -1, sample = null, filtro = "", busca = ""; const espera = [];
   const semAc = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(), FIXAS = [["contas", "Contas"], ["cpcs", "CPCs"], ["formulas", "Fórmulas"]], FIM = [["macetes", "Macetes"], ["edital", "Edital"]];
+  const CURTO = { contingencias: "Provisões", natureza: "Saldos", fatos: "Fatos", estoques: "Estoques", participacoes: "Participações", instrumentos: "Ativos financeiros", reservas: "Reservas", demonstracoes: "Demonstrações", dfc: "DFC", tributos: "Tributos", tempo: "Passado", indicadores: "Índices" };
   const LADOS = [["", "Todas"], ["A", "Ativo"], ["P", "Passivo"], ["L", "PL"], ["R", "Receitas"], ["D", "Despesas"], ["ret", "Retificadoras"]];
   /* a cor segue o que a conta faz: receita que soma, despesa que tira */
   const ladoC = c => { const g = GRUPOS_CONTA[c[2]].s; return ["A", "P", "L"].includes(g) ? g : c[3] === "C" ? "R" : "D"; };
@@ -11,7 +12,7 @@
 
   window.telaConsultar = resto => {
     let alvo = ""; const m = (resto || "").match(/^(cpc|conta)-(.+)$/); if (m) { alvo = `${m[1]}-${m[2]}`; resto = m[1] === "cpc" ? "cpcs" : "contas"; if (m[1] === "conta") { filtro = ""; busca = ""; } }
-    const todas = [...FIXAS, ...QUADROS.map(q => [q.id, q.t]), ...FIM]; if (resto && todas.some(x => x[0] === resto)) { if (resto !== aba) tapa = -1; aba = resto; }
+    const todas = [...FIXAS, ...QUADROS.map(q => [q.id, CURTO[q.id] || q.t]), ...FIM]; if (resto && todas.some(x => x[0] === resto)) { if (resto !== aba) tapa = -1; aba = resto; }
     abreFolha(`<h1 tabindex="-1">Consultar</h1><nav class="chips abas" aria-label="Escolher consulta">${todas.map(([k, t]) => `<button class="chip" data-q="${k}" aria-pressed="${k === aba}">${esc(t)}</button>`).join("")}</nav><div id="qd"></div>`, "tquadro");
     $(".abas").onclick = e => { const b = e.target.closest("[data-q]"); if (b) { Som.toca("toque"); vai("consultar-" + b.dataset.q); } }; const on = $('.abas [aria-pressed="true"]'); if (on) on.scrollIntoView({ block: "nearest", inline: "center" }); $("#folha").scrollTop = 0; const c = $("#qd");
 
