@@ -49,7 +49,7 @@ window.Estado = (() => {
   function responde(it, ok) { caixa(it.k, ok); pontua(it.r, ok); grava(); }
   /* domínio de 0 a 1: metade vem das ideias aprendidas, metade do acerto nas perguntas */
   const dominio = id => { const a = feitas(id).length / total(id), m = S.m[id] || [0, 0]; return Math.min(1, .5 * a + .5 * m[0] * Math.min(1, m[1] / (total(id) + 6))); };
-  const vencidos = () => { const h = hoje(); return Object.keys(S.box).filter(k => S.box[k][1] <= h); };
+  const vencidos = () => { const h = hoje(); return Object.keys(S.box).filter(k => !/^e\d:/.test(k) && S.box[k][1] <= h); };
   function sequencia() { let n = 0, folga = 1, i = S.dias[hoje()] ? 0 : 1; for (; i < 400; i++) { if (S.dias[dia(-i)]) n++; else if (folga-- <= 0) break; } return n; }   // um dia de folga não zera
   const exporta = () => "CACAU1." + btoa(unescape(encodeURIComponent(JSON.stringify(S))));
   function importa(t) { try { const o = JSON.parse(decodeURIComponent(escape(atob(t.trim().replace(/^CACAU1\./, ""))))); if (!valido(o)) return false; S = junta(S, { ...novo(), ...o }); grava(); return true; } catch (e) { return false; } }

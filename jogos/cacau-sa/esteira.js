@@ -1,0 +1,46 @@
+/* Esteira das contas: a conta cai na esteira e você manda para a caixa certa. Quatro níveis, 12 contas por rodada, erradas voltam. */
+window.Esteira = (() => {
+  const COR = { A: "#1c6fe0", P: "#e0303a", L: "#7d4bd8", R: "#17a557", D: "#ef6c1a" }, BAL = ["AC", "RLP", "INV", "IMO", "INT", "PC", "PNC", "PL"], RES = ["REC", "DED", "CUS", "VEN", "ADM", "OUT", "FIN", "IRL"], TOT = 12;
+  const lado = c => { const s = GRUPOS_CONTA[c[2]].s; return ["A", "P", "L"].includes(s) ? s : c[3] === "C" ? "R" : "D"; };
+  /* cada caixa: [chave, nome, cor, nome curto] */
+  const NIV = [
+    { t: "Os cinco tipos", f: "Ativo, Passivo, PL, receita ou despesa.", cx: [["A", "Ativo", COR.A], ["P", "Passivo", COR.P], ["L", "Patrimônio líquido", COR.L, "PL"], ["R", "Receita ou ganho", COR.R, "Receita"], ["D", "Custo, despesa ou dedução", COR.D, "Despesa"]], de: () => true, em: lado },
+    { t: "Os grupos do balanço", f: "Circulante, realizável, investimento, imobilizado…", cx: [["AC", "Ativo circulante", "#1c6fe0", "At. circ."], ["RLP", "Realizável a longo prazo", "#4a90ea", "Longo pr."], ["INV", "Investimentos", "#0f8fc4", "Investim."], ["IMO", "Imobilizado", "#1453ad", "Imobiliz."], ["INT", "Intangível", "#5a78e6", "Intang."], ["PC", "Passivo circulante", "#e0303a", "Pas. circ."], ["PNC", "Passivo não circulante", "#b3202e", "Pas. n. c."], ["PL", "Patrimônio líquido", "#7d4bd8", "PL"]], de: c => BAL.includes(c[2]), em: c => c[2] },
+    { t: "Devedora ou credora", f: "O lado em que a conta cresce. E se ela é retificadora.", cx: [["D", "Devedora", COR.A], ["C", "Credora", COR.P], ["Dr", "Retificadora devedora", "#5b7a99", "Retif. dev."], ["Cr", "Retificadora credora", "#b0708a", "Retif. cred."]], de: c => BAL.includes(c[2]), em: c => c[3] + (c.ret ? "r" : "") },
+    { t: "As linhas da DRE", f: "Dedução, custo, despesa com vendas, financeira…", cx: [["REC", "Receita bruta", "#17a557", "Receita"], ["DED", "Deduções da receita", "#d9920a", "Dedução"], ["CUS", "Custo do que foi vendido", "#b85410", "Custo"], ["VEN", "Despesas com vendas", "#ef6c1a", "Vendas"], ["ADM", "Despesas administrativas", "#f08a3c", "Adm."], ["OUT", "Outras e equivalência", "#0f9d80", "Outras"], ["FIN", "Resultado financeiro", "#e0303a", "Financ."], ["IRL", "Tributos e participações no lucro", "#8c98a0", "IR e part."]], de: c => RES.includes(c[2]), em: c => c[2] }
+  ];
+  let J = null;
+  const firme = n => { const l = CONTAS.filter(NIV[n].de), k = l.filter(c => (Estado.s.box[`e${n}:${c[0]}`] || [0])[0] >= 2).length; return [k, l.length]; };
+  function cena(atual) {
+    if (!Palco.ok) return; const { cx } = J.N, n = cx.length, ps = n > 5 ? 2 : 2.7, larg = n * ps, alt = Math.max(5.6, Math.min(8, Palco.altura(larg))), hc = alt * .24, b = []; cx.forEach(([k, , cor, c], i) => { const x = (i - (n - 1) / 2) * ps; b.push({ id: "c" + i, x, z: 1.1, w: ps - .22, h: hc, d: 1.5, cor, toca: 1 }, { id: "f" + i, x, z: -.9, w: ps - .22, h: hc * 1.55, d: .3, cor, vidro: 1, toca: 1 }); for (let q = 0; q < Math.min(8, J.cheia[k] || 0); q++) b.push({ id: `q${i}-${q}`, x: x + (q % 2 ? .24 : -.24) * ps / 2.4, y: hc + .03 + (q >> 1) * .42, z: .3 - (q % 2) * .1, w: ps * .36, h: .38, d: .7, cor }); });
+    if (atual) b.push({ id: "eu", x: 0, y: alt - 1.7, z: 1, w: Math.min(larg, 8.4), h: 1.5, d: .7, cor: "#ffc21f", tcor: "#2a1505", t: atual[1], max: 92 }); Banca.cena({ piso: [larg + .6, 4.6], blocos: b });
+    if (J.rot !== n) { J.rot = n; Palco.rotulos(cx.map(([, t, , c], i) => { const el = document.createElement("span"); el.className = "brot nom tot"; el.textContent = c || t; return { v: new T3.Vector3(Banca.pos.x + (i - (n - 1) / 2) * ps, -.06, Banca.pos.z + 1.95), el, anc: "0%" }; })); Palco.mira("banca", { larg, alt, guina: 0, mergulho: .2 }); }
+  }
+  function lista() {
+    J = { N: NIV[0], cheia: { A: 4, P: 3, L: 2, R: 2, D: 5 }, rot: 0 }; Palco.semGente(); Palco.rotulos([]); Palco.aoTocarBloco = null; cena(["", "Para que caixa?"]);
+    Painel.mostra({ classe: "setor", topo: `<button class="redondo" data-ir="simular" data-t="escape" aria-label="Voltar">${ic("volta")}</button><div class="onde"><b>Esteira das contas</b><span>${CONTAS.length} contas para dominar</span></div>`, corpo: `<h2>Onde mora cada conta?</h2><p class="lema">12 contas por rodada. As erradas voltam no fim, e as que você já domina aparecem menos.</p><ol class="ideias">${NIV.map((n, i) => { const [a, t] = firme(i); return `<li><button data-n="${i}" class="${a === t ? "ok" : ""}"><i>${a === t ? ic("ok") : i + 1}</i><span>${n.t}<u>${n.f}</u></span><small>${a}/${t}</small></button></li>`; }).join("")}</ol>` }, p => { $(".ideias", p).onclick = e => { const b = e.target.closest("[data-n]"); if (b) { Som.toca("toque"); vai("esteira-" + (+b.dataset.n + 1)); } }; });
+  }
+  function joga(n) {
+    const N = NIV[n]; if (!N) return lista(); const h = Estado.hoje(), S = Estado.s, l = CONTAS.filter(N.de), nota = c => { const b = S.box[`e${n}:${c[0]}`]; return (b ? (b[1] <= h ? -(5 - b[0]) * .3 : 3 + b[0]) : 1) + Math.random() * 1.6; };
+    /* nenhuma caixa domina a rodada: no máximo 4 contas de cada */
+    const por = {}, fila = []; for (const c of l.map(c => [nota(c), c]).sort((a, b) => a[0] - b[0]).map(x => x[1])) { const k = N.em(c); if ((por[k] || 0) >= 4) continue; por[k] = (por[k] || 0) + 1; fila.push(c); if (fila.length >= TOT) break; }
+    J = { N, n, fila: sorteia(fila), i: 0, certas: 0, seg: 0, melhor: 0, cheia: {}, rot: 0, revi: new Set() }; Palco.semGente(); Palco.rotulos([]); passo();
+  }
+  function passo() {
+    const c = J.fila[J.i]; if (!c) return fim(); const { cx } = J.N, dev = J; J.livre = true; cena(c);
+    Painel.mostra({ classe: "longa teste esteira", topo: `<button class="redondo" data-ir="esteira" data-t="escape" aria-label="Sair">${ic("x")}</button><div class="onde"><b>${esc(J.N.t)}</b><div class="prog"><i style="width:${J.i / J.fila.length * 100}%"></i></div></div><span class="cont">${J.i + 1}/${J.fila.length}</span>`, corpo: `<h2 class="perg contag">${esc(c[1])}</h2>${J.seg > 2 ? `<p class="meta seguida">${ic("fogo")}${J.seg} seguidas</p>` : ""}<div class="caixas n${cx.length}">${cx.map(([k, t, cor], i) => `<button data-i="${i}" data-t="${i + 1}" style="--cx:${cor}"><i></i><span>${esc(t)}</span></button>`).join("")}</div>` }, p => {
+      const resp = i => {
+        if (!dev.livre || dev !== J) return; J.livre = false; const certo = cx.findIndex(x => x[0] === J.N.em(c)), ok = i === certo; $$(".caixas button", p).forEach((b, j) => { b.disabled = true; b.classList.add(j === certo ? "certa" : j === i ? "errada" : "apaga"); });
+        const ch = `e${J.n}:${c[0]}`; Estado.caixa(ch, ok); Estado.pontua(c.r, ok); if (!J.n) Estado.caixa("a:" + c[0], ok); Estado.grava(); Som.toca(ok ? "certo" : "errado"); J.cheia[J.N.cx[certo][0]] = (J.cheia[J.N.cx[certo][0]] || 0) + 1; cena(null); if (Palco.ok) setTimeout(() => { Banca.pulsa("c" + certo); Banca.pulsa("f" + certo); }, 120);
+        if (ok) { if (!J.revi.has(c[0])) J.certas++; J.seg++; J.melhor = Math.max(J.melhor, J.seg); if (J.seg % 4 === 0) Palco.festa("banca", -1, 50); } else { J.seg = 0; if (!J.revi.has(c[0])) { J.revi.add(c[0]); J.fila.push(c); } }
+        const g = GRUPOS_CONTA[c[2]], d = document.createElement("div"); d.className = "ret " + (ok ? "bom" : "ruim"); d.innerHTML = `<p><b>${ok ? "Certo." : `É ${esc(cx[certo][1].toLowerCase())}.`}</b> ${rico(c[4])}</p><p class="alerta"><b>Cuidado</b>${rico(c[6])}</p><p class="meta">${esc(g.t)}${c.ret ? ", retificadora" : ""}. Saldo ${c[3] === "D" ? "devedor" : "credor"}. ${esc(c[5])}</p>`; $(".pcorpo", p).append(d); const pe = document.createElement("footer"); pe.className = "ppe"; pe.innerHTML = `<button class="bt" id="px" data-t="enter">Próxima conta</button><button class="bt nu" data-ir="aula-${c.r}-${c.cen + 1}">Ver a ideia</button>`; p.append(pe); $("#px").onclick = () => { J.i++; passo(); }; $("#px").focus({ preventScroll: true }); setTimeout(() => d.scrollIntoView({ block: "nearest", behavior: CALMO.matches ? "auto" : "smooth" }), 40); Palco.refaz();
+      };
+      $(".caixas", p).onclick = e => { const b = e.target.closest("[data-i]"); if (b) resp(+b.dataset.i); }; Palco.aoTocarBloco = id => { const m = id.match(/^[cf](\d+)$/); if (m) resp(+m[1]); };
+    });
+  }
+  function fim() {
+    const n = J.n, t = J.fila.length - J.revi.size, er = CONTAS.filter(c => J.revi.has(c[0])), [a, b] = firme(n); Palco.aoTocarBloco = null; Som.toca("vitoria"); Palco.festa("banca", -1, J.certas === t ? 140 : 60);
+    Painel.mostra({ classe: "setor", topo: `<button class="redondo" data-ir="esteira" data-t="escape" aria-label="Fechar">${ic("x")}</button><div class="onde"><b>${esc(J.N.t)}</b><span>Rodada fechada</span></div>`, corpo: `<h2>${J.certas} de ${t} de primeira</h2><p class="lema">Maior sequência: ${J.melhor}. Contas firmes neste nível: ${a} de ${b}.</p>${er.length ? `<h3>Para olhar de novo</h3><ul class="outras">${er.map(c => `<li><a href="#consultar-conta-${c[0]}">${esc(c[1])}</a></li>`).join("")}</ul>` : ""}`, pe: `<button class="bt" id="ok" data-t="enter">Mais 12 contas</button>${n < 3 ? `<button class="bt cl" data-ir="esteira-${n + 2}">Próximo nível</button>` : ""}` }, () => { $("#ok").onclick = () => joga(n); });
+  }
+  return { rota: a => a ? joga(+a - 1) : lista(), NIV, firme };
+})();

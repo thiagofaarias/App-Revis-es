@@ -82,7 +82,7 @@ window.SETORES = [
     q: ["Qual módulo do SPED substitui os livros Diário e Razão?", "ECD", "ECF", "EFD ICMS/IPI", "Escrituração Contábil **Digital**. A ECF trata do lucro tributável; a EFD, de ICMS e IPI."] }
 ] },
 
-{ id: "fatos", nome: "Fatos e competência", curto: "Fatos e competência", frase: "O que mexe no patrimônio, e em que mês isso conta", grupo: "fund", cor: "#127ea6", arts: "Atos e fatos, regimes de caixa e competência, apuração do resultado", cenas: [
+{ id: "fatos", nome: "Fatos e competência", curto: "Fatos", frase: "O que mexe no patrimônio, e em que mês isso conta", grupo: "fund", cor: "#127ea6", arts: "Atos e fatos, regimes de caixa e competência, apuração do resultado", cenas: [
   { t: "Ato não mexe, fato mexe", p: ["atoFato"], g: [["duo", ["Ato administrativo", ["Assinar contrato", "Contratar empregado", "Dar aval ou fiança", "Fazer pedido de compra"]], ["Fato contábil", ["Receber a mercadoria", "Pagar o salário", "Pagar a dívida avalizada", "Incêndio no galpão"]]]],
     x: "**Fato** contábil muda o patrimônio: quantidade ou valor. Vira lançamento.\n**Ato** administrativo não muda nada **ainda**.\nAlguns atos podem virar fatos (aval, fiança, contrato). Esses vão para **contas de compensação** ou notas.",
     d: ["Também se diz fato **administrativo**.", "Incêndio e furto são fatos sem vontade de ninguém: mexeram no patrimônio, então entram."],

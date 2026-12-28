@@ -38,7 +38,7 @@ SETORES.push(
     q: ["Clientes 1.000, perdas estimadas 50, máquinas 2.000, depreciação acumulada 600. Ativo total:", "2.350", "3.650", "3.000", "1.000 − 50 + 2.000 − 600 = 2.350. As retificadoras diminuem o ativo."] }
 ] },
 
-{ id: "caixa", nome: "Caixa, aplicações e clientes", curto: "Caixa e clientes", frase: "O dinheiro na mão e o dinheiro prometido", grupo: "ativo", cor: "#2482ea", arts: "CPC 03, CPC 48, CPC 12", cenas: [
+{ id: "caixa", nome: "Caixa, aplicações e clientes", curto: "Caixa", frase: "O dinheiro na mão e o dinheiro prometido", grupo: "ativo", cor: "#2482ea", arts: "CPC 03, CPC 48, CPC 12", cenas: [
   { t: "Caixa e equivalentes de caixa", p: ["cofreAberto"], g: [["duo", ["É equivalente", ["Vence em até **3 meses** da compra", "Valor conhecido", "Risco **insignificante** de mudar"]], ["Não é", ["Ações", "CDB sem resgate por 1 ano", "Dólar a receber de cliente"]]]],
     x: "**Caixa** é dinheiro em espécie e depósito à vista.\n**Equivalente** é aplicação de curtíssimo prazo, alta liquidez e risco insignificante.\nA régua: vencimento de até **três meses** contados da **aquisição**.",
     d: ["Os dois juntos formam a “caixa” da DFC. Aplicar sobra em CDB equivalente __não aparece__ na DFC: é troca dentro do próprio caixa.", "No balanço, saldo de banco negativo (cheque especial) é passivo, não caixa com sinal trocado."],

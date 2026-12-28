@@ -19,9 +19,11 @@ window.Palco = (() => {
     if (tipo === "banca") { const q = id || {}; Camera.limiteD = [12, 90]; Camera.minM = .06; Camera.vai({ ...Banca.vista(), guina: q.guina ?? .1, mergulho: q.mergulho ?? .2, y: q.y ?? (q.alt || 9) * .42, x: Banca.pos.x + (q.x || 0), ...o, dist: cabe((q.larg || Banca.larg || 12) + 1, (q.alt || 9) + 2.2, a, 15, 90), tempo: .8 }, ja); }
     if (tipo === "mapa") {
       Camera.limite = LIM; Camera.limiteD = [50, 420]; Camera.minM = .4; const d = Mundo.por[id || "base"].pos;
-      Camera.vai(larga ? { x: 0, y: 0, z: -4, guina: 0, mergulho: 1, ...o, dist: cabe(226, 116, a, 220, 400) } : { x: Math.max(-66, Math.min(66, d.x)), y: 0, z: Math.max(-50, Math.min(36, d.z)), guina: 0, mergulho: .96, ...o, dist: cabe(DEITADO.matches ? 130 : 78, DEITADO.matches ? 70 : 104, a, 120, 330) }, ja);
+      Camera.vai(larga ? { x: 0, y: 0, z: 1, guina: 0, mergulho: 1.02, ...o, dist: cabe(238, 148, a, 220, 420) } : { x: Math.max(-66, Math.min(66, d.x)), y: 0, z: Math.max(-50, Math.min(36, d.z)), guina: 0, mergulho: .96, ...o, dist: cabe(DEITADO.matches ? 130 : 78, DEITADO.matches ? 70 : 104, a, 120, 330) }, ja);
     }
   }
+  /* altura de blocos que enche a área livre numa mesa com essa largura */
+  P.altura = larg => { const a = area(); return Math.max(5, Math.min(16, larg * a.h / a.w * .66)); };
   P.refaz = () => P.ok && aponta(false);
 
   /* ---- rótulos em HTML presos a pontos do mundo; no mapa eles se afastam para não cobrir uns aos outros ---- */
