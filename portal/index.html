@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Portal de Estudos</title>
+<meta name="claude:search" content="Portal que reúne nove jogos em 3D de estudo para concurso fiscal, separados por matéria: contabilidade, economia, reforma tributária e legislação da Bahia. A pessoa escolhe a matéria, abre o jogo dentro do portal ou procura um assunto, e a busca leva ao ponto certo do jogo. Visual colorido, com mar, ilhas em 3D e uma capivara. Também chamado de hub, painel, central ou ecossistema de aplicativos de estudo.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header class="mar" id="inicio">
+  <div class="dentro">
+    <div class="fala">
+      <h1>Portal de Estudos</h1>
+      <p>Nove jogos em quatro matérias. Escolha a matéria ou procure um entre 157 assuntos, e o portal abre o jogo no ponto certo.</p>
+      <form role="search" id="busca">
+        <label for="q">Procurar um assunto</label>
+        <div class="campo"><input id="q" type="search" autocomplete="off" placeholder="Ex.: substituição tributária"><button type="button" id="limpa" hidden>Limpar</button></div>
+        <p class="ex">Experimente <button type="button">DIFAL</button> <button type="button">monopólio</button> <button type="button">impairment</button> <button type="button">cashback</button></p>
+      </form>
+      <a id="continua" hidden></a>
+    </div>
+    <div class="cena" aria-hidden="true"><img class="ilha" src="img/ilha.webp" alt="" width="1200" height="944"><img class="capi" src="img/capi.webp" alt="" width="318" height="560"></div>
+  </div>
+  <svg class="onda" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34C160 4 300 4 470 28s330 30 500 6 320-26 470 2v24H0z"/></svg>
+</header>
+<nav class="scroll" id="materias" aria-label="Matérias"></nav>
+<main>
+  <section id="achados" hidden aria-live="polite"></section>
+  <div id="faixas"></div>
+</main>
+<footer class="mar"><div class="dentro"><p>O progresso fica guardado dentro de cada jogo.</p><a href="#inicio">Voltar ao topo</a></div></footer>
+<section id="palco" hidden aria-label="Jogo aberto"><div class="barra"></div><div class="tela"></div></section>
+<script src="jogos.js"></script>
+<script src="portal.js"></script>
+</body>
+</html>
