@@ -75,7 +75,7 @@ function solta() { vez++; if (aberto && aberto.quadro) try { aberto.quadro.remov
 function fecha(i = atual) { document.body.classList.remove("voando"); if ($("#palco").hidden) return false; solta(); $("#palco").hidden = true; $("#frente").inert = false; document.title = "Portal de Estudos"; mostraJogo(i); if (vivo) Cena.sai(i); return true; }
 async function abre(j, parada) {
   const link = j.url + (parada ? "#" + parada : ""), irmaos = JOGOS.filter(x => x.materia === j.materia), i = JOGOS.indexOf(j), trocando = !$("#palco").hidden; solta(); const eu = vez; aberto = { quadro: null }; fechaIndice(); mostraJogo(i);
-  if (vivo && !trocando) { document.body.classList.add("voando"); $("#frente").inert = true; await new Promise(ok => { Cena.entra(i, ok, () => { if (eu === vez) Cena.pausa(true); }); setTimeout(ok, 2600); }); if (eu !== vez) return; }
+  if (vivo && !trocando) { document.body.classList.add("voando"); $("#frente").inert = true; await new Promise(ok => { Cena.entra(i, ok, () => { if (eu === vez) Cena.guarda(); }); setTimeout(ok, 2600); }); if (eu !== vez) return; }
   ultimo({ j: j.id }); const p = $("#palco"); p.hidden = false; document.title = j.nome;
   $(".barra").innerHTML = `<a class="volta" href="#ver-${j.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg>Portais</a><div class="lista scroll">${irmaos.length > 1 ? irmaos.map(x => `<a href="#jogar-${x.id}"${x === j ? ' aria-current="page"' : ""}>${esc(x.nome)}</a>`).join("") : ""}</div><a class="fora" href="${esc(link)}">Página do jogo</a>`;
   const caixa = document.createElement("div"); caixa.title = j.nome;
@@ -99,9 +99,9 @@ addEventListener("hashchange", vaiPara);
 mostraJogo(atual);
 fetch("assuntos.json").then(r => r.json()).then(l => { ASSUNTOS = l; indexa(); const c = $(".conta"); if (c) c.textContent = conta(JOGOS[atual]); mostra(); }).catch(() => { falhou = true; const b = $("#ficha .vago"); if (b) b.hidden = true; mostra(); });
 const script = s => new Promise((ok, no) => { const e = document.createElement("script"); e.src = s; e.onload = ok; e.onerror = no; document.head.append(e); });
-script("tres.js").then(() => script("cena.js")).then(() => {
-  Cena.aoMudar = i => { if (i !== atual) mostraJogo(i); }; Cena.aoTocar = (i, eu) => { if (eu) location.hash = "jogar-" + JOGOS[i].id; else vaiPortal(i); }; Cena.aoCair = () => { vivo = false; document.body.classList.remove("vivo", "voando"); mostraJogo(atual); };
-  Cena.inicia($("#tela"), JOGOS, PALETA, atual); vivo = true; if (!$("#palco").hidden || !$("#indice").hidden) Cena.pausa(true); requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add("vivo")));
+Promise.all([script("tres.js"), script("ritmo.js")]).then(() => script("cena.js")).then(async () => {
+  Cena.aoMudar = i => { if (vivo && i !== atual) mostraJogo(i); }; Cena.aoTocar = (i, eu) => { if (eu) location.hash = "jogar-" + JOGOS[i].id; else vaiPortal(i); }; Cena.aoCair = () => { vivo = false; document.body.classList.remove("vivo", "voando"); mostraJogo(atual); };
+  await Cena.inicia($("#tela"), JOGOS, PALETA, atual); vivo = true; Cena.vai(atual, true); if (!$("#palco").hidden) Cena.guarda(); else if (!$("#indice").hidden) Cena.pausa(true); requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add("vivo")));
 }).catch(e => { vivo = false; console.warn("Sem 3D neste aparelho", e); });
 const hot = window.claude && claude.hot, liga = d => { if (d && Number.isInteger(d.i) && JOGOS[d.i]) vaiPortal(d.i, true); if (d && d.busca) { abreIndice(d.so); $("#q").value = d.q || ""; mostra(); } vaiPara(); };
 if (hot && hot.snapshot) hot.snapshot(() => ({ i: atual, q: $("#q").value, busca: !$("#indice").hidden, so: soDe }));
