@@ -1,5 +1,5 @@
 /* Portal de Estudos. O catálogo e as cores ficam em jogos.js, a cena 3D em cena.js e o índice da busca em assuntos.json.
-   Endereços: #contabilidade, #economia, #reforma e #bahia levam à matéria; #ver-porto para no portal do Porto; #jogar-porto-doca-st abre o jogo Porto na doca st; #revisoes, #revisoes-erros e #revisoes-fixacao abrem as revisões (revisoes.js). */
+   Endereços: #contabilidade, #economia, #reforma e #bahia levam à matéria; #ver-porto para no portal do Porto; #jogar-porto-doca-st abre o jogo Porto na doca st; #revisoes abre as revisões (revisoes.js), e #revisoes-cronograma, -simulado, -erros, -fixacao e -questoes, cada aba. */
 {
 const $ = s => document.querySelector(s), esc = t => String(t ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const plano = t => String(t ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -98,7 +98,7 @@ async function abre(j, parada) {
 /* o recado do jogo pode vir embrulhado; só serve o que tiver a marca dele */
 function recado(m) { for (let x of [m, m && m.data, m && m.detail, m && m.message]) { if (typeof x === "string") try { x = JSON.parse(x); } catch (e) { continue; } if (x && x.de === "jogo-de-estudo") return x; } return null; }
 function vaiPara() {
-  const h = decodeURIComponent(location.hash.slice(1)), r = h.match(/^revisoes(?:-(erros|fixacao))?$/); if (r) { fecha(); fechaIndice(); return Revisoes.abre(r[1]); }
+  const h = decodeURIComponent(location.hash.slice(1)), r = h.match(/^revisoes(?:-(erros|fixacao|cronograma|simulado|questoes))?$/); if (r) { fecha(); fechaIndice(); return Revisoes.abre(r[1]); }
   Revisoes.fecha(); const m = h.match(/^jogar-([a-z]+)(?:-([a-z]+-\w+(?:-\d+)?))?$/), j = m && jogo(m[1]);
   if (j) return abre(j, m[2]);
   const v = h.match(/^ver-([a-z]+)$/), i = v && jogo(v[1]) ? JOGOS.indexOf(jogo(v[1])) : mat(h) ? daMateria(h) : -1;
