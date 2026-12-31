@@ -79,9 +79,11 @@ window.Memoria = (() => {
   /* a questão mais difícil de uma ideia firme não começa do zero: herda metade do prazo da ideia */
   function calcula(j, k, nota, por) { const b = R.passo(M[j].box[k], nota, k), p = por && nota > 2 && !M[j].box[k] && R.le(M[j].box[por]); if (p && p.S / 2 > b[3]) { b[3] = Math.round(p.S * (nota > 3 ? 1 : .5) * 1e4) / 1e4; const d = R.prazo(b[3], k, b[2]); b[1] = R.soma(R.data(), d); b[0] = d < 3 ? 1 : d < 7 ? 2 : d < 16 ? 3 : d < 35 ? 4 : 5; } return b; }
   /* por: a pergunta que estava na hora e foi trocada por esta, mais difícil, da mesma ideia. Ela também anda: certa, conta como sabida; errada, como lembrada em parte */
+  /* v: é questão oficial que só existe no portal. O jogo não a conhece, então não fica sabendo dela */
+  const noJogo = (j, k) => j !== "tec" && !k.startsWith("v:");
   function responde(j, k, nota, seg, por) {
-    const a = R.le(M[j].box[k]), b = calcula(j, k, nota, por); if (j !== "tec") b[7] = 1; M[j].box[k] = b; const p = por && R.le(M[j].box[por]);
-    if (p) { const c = R.passo(M[j].box[por], nota > 2 ? nota : 2, por); c[7] = 1; M[j].box[por] = c; anota(p, R.le(c), nota > 1); doDia(R.data())[4]++; } else anota(a, R.le(b), nota > 1); if (seg > 2 && seg < 180) G.seg = Math.round((G.seg * .94 + seg * .06) * 10) / 10; M[j].t = Date.now(); grava(j); grava(GERAL); return b;
+    const a = R.le(M[j].box[k]), b = calcula(j, k, nota, por); if (noJogo(j, k)) b[7] = 1; M[j].box[k] = b; const p = por && R.le(M[j].box[por]);
+    if (p) { const c = R.passo(M[j].box[por], nota > 2 ? nota : 2, por); if (noJogo(j, por)) c[7] = 1; M[j].box[por] = c; anota(p, R.le(c), nota > 1); doDia(R.data())[4]++; } else anota(a, R.le(b), nota > 1); if (seg > 2 && seg < 180) G.seg = Math.round((G.seg * .94 + seg * .06) * 10) / 10; M[j].t = Date.now(); grava(j); grava(GERAL); return b;
   }
   /* o que o jogo aberto manda. aoVivo: respostas dadas agora contam no dia; o histórico antigo só é guardado */
   function deJogo(j, p) {
@@ -101,7 +103,7 @@ window.Memoria = (() => {
   function sobe(x, usadas) {
     if (!x.c || x.S < FIRME || x.j === "tec") return null; const f = ficha(x.j, x.k); if (f.i === null) return null; const n = Math.max(1, f.n), b = M[x.j].box;
     const l = (indice[x.j][x.st] || { chaves: [] }).chaves.filter(k => { if (b[k] || usadas.has(x.j + k)) return false; const g = ficha(x.j, k); return g.i === f.i && g.n && (g.n > n || g.n === n && deProva(g.f) && !deProva(f.f)); });
-    return l.length ? l.map(k => { const g = ficha(x.j, k); return [g.n * 10 - (deProva(g.f) ? 6 : 0) + Math.random(), k]; }).sort((p, q) => p[0] - q[0])[0][1] : null;
+    return l.length ? l.map(k => { const g = ficha(x.j, k); return [g.n * 10 - (deProva(g.f) ? 6 : 0) - (g.f > 3 ? 2 : 0) + Math.random(), k]; }).sort((p, q) => p[0] - q[0])[0][1] : null;
   }
   const escada = l => { const u = new Set(l.map(x => x.j + x.k)); return l.map(x => { const k = sobe(x, u); if (!k) return x; u.add(x.j + k); return { ...x, k, por: x.k }; }); };
 
