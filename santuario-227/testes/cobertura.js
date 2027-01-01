@@ -1,0 +1,12 @@
+/* Todo dispositivo dos arts. 54 a 102 precisa de pelo menos uma regra. Também confere o formato das perguntas. Uso: node testes/cobertura.js */
+const fs = require("fs"), path = require("path"), vm = require("vm"), R = path.join(__dirname, ".."), c = {}; c.window = c; vm.createContext(c);
+for (const f of ["lei.js", "dados.js", ...fs.readdirSync(R + "/casas").sort().map(f => "casas/" + f)]) vm.runInContext(fs.readFileSync(path.join(R, f), "utf8"), c, { filename: f });
+const D = c.D, ids = new Set(), falhas = []; c.LEI.arts.forEach(a => a.p.forEach(p => ids.add(p[0])));
+/* 55 cobre caput e incisos; 62§6 cobre o parágrafo e seus incisos; 76II cobre o inciso e as alíneas */
+const cobre = (t, id) => id === t || (id.startsWith(t) && (/^\d+$/.test(t) ? /^[IVX]+[a-h]?$/.test(id.slice(t.length)) : /§\d+$|pú$/.test(t) ? /^[IVX]+[a-h]?$/.test(id.slice(t.length)) : /^[a-h]$/.test(id.slice(t.length))));
+const usados = []; D.casas.forEach(k => k.regras.forEach(r => r.d.forEach(d => { if (d.startsWith("214:")) return; if (![...ids].some(i => cobre(d, i))) falhas.push(`${k.id} ${r.i + 1}: ${d} não existe na lei`); usados.push(d); })));
+const fora = [...ids].filter(i => !usados.some(u => cobre(u, i))); if (fora.length) falhas.push("sem regra: " + fora.join(" "));
+const pos = [0, 0, 0, 0, 0], iguais = new Set(); for (const q of Object.values(D.q)) { if (!D.por[q.casa].regras[q.r]) falhas.push(q.k + " sem regra"); if (iguais.has(q.e)) falhas.push("enunciado repetido: " + q.k); iguais.add(q.e); if (q.tipo === "op") { pos[q.ok]++; if (q.o.length !== 5 || q.p.length !== 5 || new Set(q.o).size !== 5) falhas.push(q.k + " alternativas"); } }
+D.casas.forEach(k => k.jogo.forEach(j => { if (j.dest) j.itens.forEach(i => { if (!j.dest.some(d => d[0] === i[1])) falhas.push(`${k.id} ${j.titulo}: destino ${i[1]}`); }); }));
+const todo = D.casas.flatMap(k => [JSON.stringify(k.regras), JSON.stringify(k.jogo), JSON.stringify(k.ce), JSON.stringify(k.op), k.resumo, ...k.fala]).join(" "); if (/—/.test(todo)) falhas.push("travessão no texto"); if (/\bcosmo\b/i.test(todo)) falhas.push("termo vetado"); if ((todo.match(/==/g) || []).length % 2) falhas.push("marca-texto sem par");
+console.log(`${ids.size} dispositivos, ${D.casas.reduce((s, k) => s + k.regras.length, 0)} regras, ${Object.keys(D.q).length} perguntas, gabaritos ${pos}`); if (falhas.length) { console.log(falhas.join("\n")); process.exit(1); } console.log("tudo coberto");
