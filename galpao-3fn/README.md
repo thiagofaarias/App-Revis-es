@@ -1,6 +1,6 @@
 # Galpão 3FN
 
-App de estudo da disciplina de banco de dados. Está separado dos demais até ficar pronto; a integração ao Portal vem depois.
+App de estudo da disciplina de banco de dados. É o décimo jogo do Portal de Estudos, na matéria Banco de Dados, e também funciona sozinho.
 
 JavaScript puro, sem build. Abra `index.html` por um servidor local (`python3 -m http.server`).
 
@@ -33,4 +33,11 @@ node testes/motor.test.js      # motor comparado com o SQLite
 
 ## Para integrar
 
-As chaves de revisão seguem o formato do ecossistema (`i:` para ideia, `q:` para questão) e o `ponte.js` já está carregado. Falta registrar o app no Portal.
+As chaves de revisão seguem o formato do ecossistema (`i:` para ideia, `q:` para questão). Dentro do Portal, o `ponte.js` troca as respostas com ele: o que se acerta ou erra num lugar vale no outro. O Portal abre um assunto em `#bancada-<id>` e uma ideia em `#aula-<id>-<n>`, com `n` contando do 1.
+
+A pasta `portal/` gera o que o Portal usa deste app. Ela não vai para o ar:
+
+| Comando | O que faz |
+|---|---|
+| `node portal/gera.js <pasta do portal>` | Grava `perguntas/galpao.json` e as linhas do Galpão em `assuntos.json` e `perguntas/indice.json`. Rodar depois de mudar qualquer coisa em `dados/`. Questão nova precisa de uma linha em `IDEIA` |
+| `node portal/filma.js <pasta do portal>` | Filma `cena.html` e grava `video/galpao.mp4`, `img/p-galpao.webp` e `img/o-galpao.webp`. Com `0,75` no fim, grava só esses quadros como prova |
