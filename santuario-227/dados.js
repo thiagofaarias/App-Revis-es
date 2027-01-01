@@ -10,5 +10,7 @@ window.D = (() => {
   const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   D.fmt = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/==(.+?)==/g, "<mark>$1</mark>").replace(/(^|[\s(])_(.+?)_(?=[\s.,;:)]|$)/g, "$1<i>$2</i>"); D.esc = esc;
   D.da = (casa, regra) => Object.values(q).filter(x => x.casa === casa && (regra == null || x.r === regra)); D.mistura = l => { l = l.slice(); for (let i = l.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0;[l[i], l[j]] = [l[j], l[i]]; } return l; };
+  /* cor viva (sobre a noite) e cor de esmalte (sobre o mármore) de cada casa */
+  D.cor = { aries: ["#ff5322", "#a10f1a"], touro: ["#ffa812", "#8a3f08"], gemeos: ["#a75cff", "#4a1a90"], cancer: ["#58cfff", "#0c4f80"], leao: ["#ffc814", "#b23805"], virgem: ["#6dff8c", "#15703a"], libra: ["#27e6bd", "#0c6a5d"], escorpiao: ["#ff2a58", "#86063c"], sagitario: ["#4488ff", "#1038a0"], capricornio: ["#9db7ff", "#2f4170"], aquario: ["#22ccff", "#0867a8"], peixes: ["#ff66c8", "#9c1a73"], salao: ["#ffe7a3", "#7a5200"] };
   return D;
 })();

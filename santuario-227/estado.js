@@ -14,8 +14,9 @@ window.Estado = (() => {
   function viu(id, r) { const l = S.cen[id] = S.cen[id] || []; S.ult = [id, r]; if (!l.includes(r)) { l.push(r); S.xp += 4; } grava(); }
   const dominio = id => { const c = D.por[id]; return c ? c.regras.reduce((s, r) => s + (S.m[id + "." + r.i] || [0])[0], 0) / c.regras.length : 0; }, regra = (id, i) => S.m[id + "." + i] || [0, 0];
   const venceu = id => casa(id).e > 0, feitas = () => D.casas.map((c, i) => venceu(c.id) ? i : -1).filter(i => i >= 0), aberta = () => { if (S.cfg.livre) return 12; let i = 0; while (i < 12 && venceu(D.casas[i].id)) i++; return i; };
+  const proxima = () => { const i = D.casas.findIndex(c => !venceu(c.id)); return i < 0 ? 12 : i; };
   const vencidos = () => { const h = hoje(); return Object.keys(S.box).filter(k => D.q[k] && S.box[k][1] <= h); }, erradas = () => Object.keys(S.box).filter(k => D.q[k] && S.box[k][0] === 0);
   function sequencia() { let n = 0, folga = 1, d = hoje(), i = S.dias[d] ? 0 : 1; for (; i < 400; i++) { if (S.dias[Revisao.soma(d, -i)]) n++; else if (folga-- <= 0) break; } return n; }
   const exporta = () => "SA1." + btoa(unescape(encodeURIComponent(JSON.stringify(S)))), importa = t => { try { const o = JSON.parse(decodeURIComponent(escape(atob(t.trim().replace(/^SA1\./, ""))))); if (!valido(o)) return false; S = junta(S, { ...novo(), ...o }); grava(); return true; } catch (e) { return false; } };
-  return { get s() { return S; }, get nuvem() { return nuvem; }, carrega, grava, responde, viu, casa, venceu, feitas, aberta, dominio, regra, vencidos, erradas, sequencia, exporta, importa, zera() { const c = S.cfg; S = novo(); S.cfg = c; grava(); }, ouve: f => ouv.push(f), junta, novo };
+  return { get s() { return S; }, get nuvem() { return nuvem; }, carrega, grava, responde, viu, casa, venceu, feitas, aberta, proxima, dominio, regra, vencidos, erradas, sequencia, exporta, importa, zera() { const c = S.cfg; S = novo(); S.cfg = c; grava(); }, ouve: f => ouv.push(f), junta, novo };
 })();

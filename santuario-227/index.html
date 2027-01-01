@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Santuário 227</title>
+<meta name="claude:search" content="Jogo de estudo em 3D sobre o processo administrativo tributário do IBS, arts. 54 a 102 da LC 227/2026. Quem joga sobe a escadaria de uma montanha e enfrenta doze casas do zodíaco, cada uma com guardião, regras, desafio interativo e duelo de questões. Tem a letra da lei, quadros de prazos e recursos, revisão espaçada e um caso completo no Grande Salão.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070b1a">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;0,800;1,500&family=Forum&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body data-tela="mapa">
+<a class="pular" href="#folha">Ir para o conteúdo</a>
+<div id="palco"><canvas id="tela" aria-hidden="true"></canvas><div id="plano" aria-hidden="true"></div><div id="pinos"></div></div>
+<header id="topo">
+  <a class="marca" href="#mapa" aria-label="Santuário 227, voltar à montanha"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 15 20 5l16 10zM7 18h4v13H7zM15 18h4v13h-4zM22 18h4v13h-4zM30 18h4v13h-4zM4 34h32v3H4z"/></svg><b>Santuário 227</b></a>
+  <nav id="nav" aria-label="Seções"><a href="#mapa">Montanha</a><a href="#lei">Lei</a><a href="#quadros">Quadros</a><a href="#revisao">Revisão<i id="devidas" hidden></i></a><a href="#progresso">Progresso</a></nav>
+  <button type="button" id="som" class="redondo" aria-pressed="true" aria-label="Som"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="ondas" d="M16 9c1.500 1.800 1.500 4.200 0 6M18.500 6.500c3 3.300 3 7.700 0 11"/><path class="mudo" d="M17 9l5 6M22 9l-5 6"/></svg></button>
+  <button type="button" id="menu" class="redondo" aria-expanded="false" aria-controls="nav" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</header>
+<div id="hud" hidden></div>
+<div id="voz" hidden></div>
+<main id="folha" tabindex="-1">
+  <section class="abre"><h1>Santuário 227</h1><p>Doze casas na montanha, uma para cada parte do processo administrativo tributário do IBS. Em cada uma, um guardião ensina as regras da LC 227/2026, propõe um desafio e só abre a porta para quem vence o duelo.</p></section>
+</main>
+<div id="aviso" role="status" aria-live="polite"></div>
+<script src="revisao.js"></script><script src="simbolos.js"></script><script src="dados.js"></script>
+<script src="casas/c01.js"></script><script src="casas/c02.js"></script><script src="casas/c03.js"></script><script src="casas/c04.js"></script><script src="casas/c05.js"></script><script src="casas/c06.js"></script><script src="casas/c07.js"></script><script src="casas/c08.js"></script><script src="casas/c09.js"></script><script src="casas/c10.js"></script><script src="casas/c11.js"></script><script src="casas/c12.js"></script>
+<script src="estado.js"></script><script src="som.js"></script><script src="lei.js"></script><script src="quadros.js"></script><script src="caso.js"></script><script src="motores.js"></script><script src="jogo.js"></script><script src="livros.js"></script><script src="ponte.js"></script>
+</body>
+</html>
