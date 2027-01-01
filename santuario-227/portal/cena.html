@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Santuário visto do portal</title>
+<style>html,body,#palco{margin:0;width:100vw;height:100vh;overflow:hidden;background:#070b1a}canvas{display:block;width:100%;height:100%}</style>
+</head>
+<body>
+<div id="palco"><canvas></canvas></div>
+<script>
+/* O Santuário que aparece dentro do anel do Portal, com as mesmas peças do jogo. A câmera faz uma volta de 5 s e chega onde começou;
+   chamas, capa e névoa não se repetem, então filma.js grava 6 s e funde o segundo que sobra com o primeiro. */
+const V = new URLSearchParams(location.search), vista = V.get("vista") || "montanha"; let semente = 7; Math.random = () => (semente = semente * 16807 % 2147483647) / 2147483647;
+const poe = a => new Promise((ok, no) => { const s = document.createElement("script"); s.src = "../" + a; s.onload = ok; s.onerror = no; document.head.append(s); });
+let cena = null, n = -1; const VOLTA = 150, DT = 1 / 30;
+window.pronto = (async () => {
+  for (const a of ["simbolos.js", "tres.js", "modelos.js", "modelos-salao.js", "modelos-templo.js", "modelos-montanha.js", "trilha.js", "formas.js", "palco.js", "materia.js", "figura.js", "efeitos.js", "salao3.js", "monte3.js"]) await poe(a);
+  await Formas.abre("gente", "salao", "templo", "montanha"); if (!Palco.inicia(document.querySelector("canvas"), 2)) throw Error("sem WebGL2"); Palco.pausa(true);
+  if (vista === "salao") { cena = new Salao3("leao"); Palco.mostra(cena); cena.olha("duelo", .01); cena.auH.alvo = .10; cena.auG.alvo = .75; cena.her.g.position.set(-.95, 0, 2.15); cena.encara(); }
+  else { cena = new Monte3(); Palco.mostra(cena); cena.estado(12, []); const CASA = +(V.get("casa") || 2); cena.poe(CASA); cena.ver(CASA, true); }
+  for (let i = 0; i < 90; i++) cena.quadro(DT, Palco.tempo += DT);
+})();
+/* anda até o quadro pedido e pinta só ele */
+function pinta(q) {
+  while (n < q) { n++; cena.quadro(DT, Palco.tempo += DT); } const a = n / VOLTA * Math.PI * 2, c = cena.cam, mira = ([x, y, z], [X, Y, Z], f) => { c.clearViewOffset(); c.position.set(x, y, z); c.lookAt(X, Y, Z); c.fov = f; c.updateProjectionMatrix(); c.updateMatrixWorld(); };
+  if (vista === "salao") { mira([4.1 + Math.sin(a) * .5, 2.3 + Math.cos(a) * .18, 6.0 + Math.cos(a) * .25], [-.1, 1.45, -.5], 44); if (cena.ue.uTem.value) { Palco.sem = false; cena.espelha(); } }
+  else { const k = (V.get("cam") || "-4,2,9.2,1.1,5.8,-8,61").split(",").map(Number), h = cena.her.g.position; mira([h.x + k[0] + Math.sin(a) * .9, h.y + k[1] + Math.cos(a) * .2, h.z + k[2]], [h.x + k[3], h.y + k[4], h.z + k[5]], k[6]); }
+  Palco.desenha(cena.sc, c); return document.querySelector("canvas").toDataURL("image/png");
+}
+</script>
+</body>
+</html>

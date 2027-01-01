@@ -39,7 +39,7 @@ window.Jogo = (() => {
 
   /* ---------- troca de telas ---------- */
   function limpa(tela) { J.vez++; J.teclas = null; J.sumario = null; hud.hidden = true; hud.replaceChildren(); voz.hidden = true; voz.replaceChildren(); pinos.replaceChildren(); folha.replaceChildren(); folha.className = ""; folha.scrollTop = 0; corpo.dataset.tela = tela; corpo.classList.remove("menu", "cena", "treme"); $("#menu").setAttribute("aria-expanded", "false"); if (J.sala && tela !== "casa") { J.sala.morre(); J.sala = null; } if (window.Palco) { Palco.pausa(tela === "livro"); } document.querySelectorAll("#nav a").forEach(a => { const h = a.getAttribute("href").slice(1); a.toggleAttribute("aria-current", (location.hash.slice(1) || "mapa").startsWith(h)); }); return J.vez; }
-  J.limpa = limpa; const ajeita = () => { const o = corpo.classList.contains("cena") ? [0, 0] : largo() ? [Math.min(.5, folha.offsetWidth / innerWidth), 0] : [0, Math.min(.62, folha.offsetHeight / innerHeight)]; if (J.sala) J.sala.margem(...o); if (J.monte) J.monte.margem(...o); }; new ResizeObserver(ajeita).observe(folha); addEventListener("resize", ajeita); J.ajeita = ajeita;
+  J.limpa = limpa; const ajeita = () => { const o = corpo.classList.contains("cena") ? [0, 0] : folha.offsetWidth < innerWidth * .8 ? [Math.min(.56, folha.offsetWidth / innerWidth), 0] : [0, Math.min(.62, folha.offsetHeight / innerHeight)]; if (J.sala) J.sala.margem(...o); if (J.monte) J.monte.margem(...o); }; new ResizeObserver(ajeita).observe(folha); addEventListener("resize", ajeita); J.ajeita = ajeita;
   const topoFolha = () => { folha.scrollTop = 0; const c = $(".corpo", folha); if (c) c.scrollTop = 0; };
 
   /* ---------- a montanha ---------- */
