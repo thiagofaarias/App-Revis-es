@@ -1,6 +1,6 @@
 # Santuário 227
 
-Jogo de estudo do processo administrativo tributário do IBS: arts. 54 a 102 da LC 227/2026, com as ligações na LC 214/2025 (arts. 323-G, 330, 332 e 333). É o décimo primeiro jogo do Portal de Estudos, na matéria Reforma Tributária, e também funciona sozinho.
+Jogo de estudo do processo administrativo tributário do IBS: arts. 54 a 102 da LC 227/2026, com o que o processo usa da LC 214/2025 (arts. 319 a 333: harmonização, consulta, contencioso integrado, fiscalização, auto e intimação) e o Decreto 70.235/1972 na parte que a LC 227 mudou, para comparar com a CBS. É o décimo primeiro jogo do Portal de Estudos, na matéria Reforma Tributária, e também funciona sozinho.
 
 Doze casas numa montanha, uma por parte do processo. Em cada uma: a fala do guardião, as regras, um ou dois desafios de mexer e o duelo. No topo, o Grande Salão tem um caso completo e a prova de 20 questões.
 
@@ -12,7 +12,7 @@ JavaScript puro, sem build. Abra `index.html` por um servidor local (`python3 -m
 | --- | --- |
 | `casas/c01.js` a `c12.js` | Conteúdo de cada casa: fala, regras, desafios, certo ou errado e questões de cinco alternativas |
 | `dados.js` | Junta as casas e dá chave a cada pergunta |
-| `lei.js` | A letra da lei, gerada por `lei/gera.py` a partir de `lei/lei.json` |
+| `lei.js` | A letra da lei, gerada por `lei/gera.py` a partir de `lei/lei.json` (LC 227) e `lei/outras.json` (LC 214 e Decreto 70.235) |
 | `quadros.js`, `caso.js` | Quadros de véspera e o caso do Grande Salão |
 | `motores.js` | Os desafios: classificar, acender, calendário, balança, compor câmaras, linha do prazo e ordenar |
 | `jogo.js`, `livros.js` | Mapa, casa, duelo e Grande Salão; lei, quadros, revisão, treino e progresso |
@@ -25,7 +25,7 @@ Sem WebGL2, ou por escolha em Progresso, o jogo abre numa versão leve, com o me
 
 ## Regras ao acrescentar
 
-- Cada regra aponta para os dispositivos que ela ensina (`"77§3IV"`). O teste de cobertura acusa dispositivo sem regra.
+- Cada regra aponta para os dispositivos que ela ensina (`"77§3IV"`, `"214:323-G§5"`, `"70235:15"`). O teste de cobertura acusa dispositivo sem regra.
 - Pergunta nova vai **no fim** da lista da casa: a posição forma a chave de revisão (`c:<casa>.<n>` e `q:<casa>.<n>`). Regra nova também vai no fim.
 - Marcas do texto: `==marca-texto==`, `**negrito**` e `_letra da lei_`.
 

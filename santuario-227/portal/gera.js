@@ -5,12 +5,12 @@ global.window = global; for (const f of ["dados.js", ...fs.readdirSync(path.join
 const falha = m => { throw Error(m); };
 /* ==marca-texto== e **negrito** viram destaque; _letra da lei_ vira __itálico__ */
 const rico = s => s.replace(/==(.+?)==/g, "**$1**").replace(/(^|[\s(])_(.+?)_(?=[\s.,;:)]|$)/g, "$1__$2__"), corta = (s, n) => s.length > n ? s.slice(0, s.lastIndexOf(" ", n)).replace(/[\s,;:(]+$/, "") + "…" : s;
-const maiuscula = s => s[0].toUpperCase() + s.slice(1), lei = l => maiuscula(D.refs(l)) + (l.some(d => !d.startsWith("214:")) ? ", LC 227/2026" : "");
+const maiuscula = s => s[0].toUpperCase() + s.slice(1), lei = l => maiuscula(D.refs(l, true));
 /* frase de cada casa no índice do portal */
 const FRASE = {
-  aries: "O que pode virar processo do IBS e os dezesseis princípios que mandam nele", touro: "Forma do ato, meio eletrônico, quem pode falar e o que acontece quando o prazo passa", gemeos: "Dias úteis, recesso, queda do sistema e o aviso que faz o prazo andar", cancer: "O que mata o ato e o que só precisa de conserto",
-  leao: "Vinte dias, provas junto e o que faz a impugnação ser indeferida", virgem: "Quem não pode julgar, a diligência e as formas de sair da briga", libra: "O que vincula o julgador, quais recursos existem e o rito sumário", escorpiao: "Quando a decisão sobe sozinha e como o contribuinte recorre",
-  sagitario: "Duas decisões que divergem: qual recurso usar, para onde e em quantos dias", capricornio: "A retificação da decisão e os incidentes que fixam tese", aquario: "As três instâncias por dentro: câmaras, cadeiras, presidência e desempate", peixes: "Quem fala pela Fazenda, como se escreve a decisão e o que tira o julgador do cargo" };
+  aries: "O que pode virar processo do IBS, os dezesseis princípios e como a fiscalização começa", touro: "Forma do ato, meio eletrônico, quem pode falar e como os Fiscos dividem provas", gemeos: "Dias úteis, recesso, queda do sistema, intimação e o que muda no processo da CBS", cancer: "O que o auto precisa ter, o que mata o ato e o que só precisa de conserto",
+  leao: "Vinte dias, provas junto e o que faz a impugnação ser indeferida", virgem: "Quem não pode julgar, a diligência e as formas de sair da briga", libra: "O que vincula o julgador, os recursos, o rito sumário e a consulta", escorpiao: "Quando a decisão sobe sozinha e como o contribuinte recorre",
+  sagitario: "Duas decisões que divergem: qual recurso usar, para qual Câmara e em quantos dias", capricornio: "A retificação da decisão e os incidentes que fixam tese, no IBS e na matéria comum", aquario: "As três instâncias por dentro: câmaras, cadeiras, presidência e desempate", peixes: "Quem fala pela Fazenda, como se escreve a decisão e o que tira o julgador do cargo" };
 const P = [{ k: "_", paradas: Object.fromEntries(D.casas.map(c => [c.id, { n: c.nome }])) }], IND = [], ASS = [];
 for (const c of D.casas) {
   c.regras.forEach((r, i) => P.push({ k: `i:${c.id}.${i}`, r: c.id, i, y: "id", q: r.t, mm: rico(r.m), x: rico(r.x) + "\n" + rico(r.p), b: lei(r.d) }));
