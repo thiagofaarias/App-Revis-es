@@ -1,0 +1,9 @@
+/* A base da Loja Ipê, usada em todas as aulas. Cabe na tela de propósito: dá para conferir qualquer resultado com o dedo.
+   cols: nome:TIPO:regra. Regras: pk, nn, uq, fk=tabela (com /cascade ou /null para o ON DELETE). */
+window.LOJA = {
+  cliente: { cols: "id:INT:pk nome:VARCHAR(20):nn cidade:VARCHAR(20) indicado_por:INT:fk=cliente", rows: [[1, "Ana", "Salvador", null], [2, "Bruno", "Recife", 1], [3, "Carla", "Salvador", 1], [4, "Davi", "Maceió", 2], [5, "Elisa", null, null]] },
+  pedido: { cols: "id:INT:pk cliente_id:INT:fk=cliente dia:DATE:nn valor:NUMERIC(10,2):nn status:VARCHAR(10):nn", rows: [[101, 1, "2027-01-05", 120, "pago"], [102, 2, "2027-01-06", 80, "pago"], [103, 1, "2027-01-08", 200, "cancelado"], [104, 3, "2027-01-12", 150, "pago"], [105, 4, "2027-01-15", 60, "pago"], [106, 2, "2027-02-02", 300, "pago"], [107, 3, "2027-02-03", 90, "pendente"], [108, 1, "2027-02-10", 250, "pago"], [109, null, "2027-02-11", 40, "pago"]] },
+  produto: { cols: "id:INT:pk nome:VARCHAR(30):nn categoria:VARCHAR(20) preco:NUMERIC(10,2):nn", rows: [[1, "Caneca", "Cozinha", 30], [2, "Café 500 g", "Mercearia", 40], [3, "Caderno", "Papelaria", 20], [4, "Luminária", "Casa", 110], [5, "Vela", "Casa", 15]] },
+  item: { cols: "pedido_id:INT:pk:fk=pedido/cascade produto_id:INT:pk:fk=produto qtd:INT:nn", rows: [[101, 2, 3], [102, 1, 2], [102, 3, 1], [103, 4, 1], [103, 1, 3], [104, 4, 1], [104, 2, 1], [105, 3, 3], [106, 4, 2], [106, 2, 2], [107, 1, 3], [108, 4, 1], [108, 2, 2], [108, 1, 2], [109, 2, 1]] },
+  funcionario: { cols: "id:INT:pk nome:VARCHAR(20):nn setor:VARCHAR(20) salario:NUMERIC(10,2) chefe_id:INT:fk=funcionario", rows: [[1, "Hugo", "Estoque", 3000, 2], [2, "Iara", "Estoque", 4000, 5], [3, "Jonas", "Estoque", 4000, 2], [4, "Kátia", "Vendas", 3500, 5], [5, "Leo", "Vendas", 5000, null], [6, "Mila", "Vendas", 3500, 5]] }
+};

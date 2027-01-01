@@ -1,0 +1,12 @@
+/* Confere as questões: 5 alternativas, módulo existente e, onde há SQL, o resultado afirmado contra o motor.  node testes/questoes.test.js */
+const fs = require("fs"), vm = require("vm"), path = require("path"), R = path.join(__dirname, ".."); global.window = global; global.Quadro = { html: () => "", calmo: () => true }; global.Peca = { tab: () => "" };
+for (const f of ["motor-sql.js", "dados/base.js", "dados/aulas1.js", "dados/aulas2.js", "dados/missoes.js", "dados/dicionario.js", "dados/questoes1.js", "dados/questoes2.js", "dados/questoes-fgv.js", "pecas/texto.js", "pecas/questao.js"]) vm.runInThisContext(fs.readFileSync(path.join(R, f), "utf8"), { filename: f });
+let ok = 0, ruim = 0; const diz = (q, t) => { ruim++; console.log("PROBLEMA", q.id || q.m, "|", q.e.slice(0, 60).replace(/\n/g, " "), "|", t); }, mods = new Set(AULAS.map(a => a.id)), vistos = new Set();
+for (const q of QUESTOES) {
+  if (q.a.length !== 5) diz(q, "não tem 5 alternativas"); if (!mods.has(q.m)) diz(q, "módulo inexistente"); if (![1, 2, 3].includes(q.n)) diz(q, "nível"); if (q.p && q.p.length !== 5) diz(q, "porquês"); if (new Set(q.a).size !== 5) diz(q, "alternativa repetida"); if (vistos.has(q.e)) diz(q, "enunciado repetido"); vistos.add(q.e); if (/\p{Extended_Pictographic}/u.test(JSON.stringify(q))) diz(q, "emoji");
+  if (!q.sql) { ok++; continue; } try { const B = SQL.cria(Questao.baseDe(q) || LOJA); if (q.antes) SQL.roda(B, q.antes); const r = SQL.roda(B, q.sql), v = r[r.length - 1].res && r[r.length - 1].res.rows.map(l => l.v); if (q.erro) diz(q, "deveria dar erro"); else if (q.res) { const a = JSON.stringify(v), b = JSON.stringify(q.res); a === b ? ok++ : diz(q, `motor ${a} esperado ${b}`); } else if (q.linhas !== undefined) v.length === q.linhas ? ok++ : diz(q, `motor ${v.length} linhas, esperado ${q.linhas}`); else if (q.livre) { ok++; console.log("  conferir:", q.m, JSON.stringify(v)); } else diz(q, "sem resultado esperado: " + JSON.stringify(v)); }
+  catch (e) { if (q.erro && new RegExp(q.erro).test(e.message)) ok++; else diz(q, "erro: " + e.message); }
+}
+for (const m of MISSOES) try { SQL.roda(SQL.cria(LOJA), m.c.join("\n") + ";"); ok++; } catch (e) { ruim++; console.log("PROBLEMA missão", m.p, e.message); }
+for (const v of DICIONARIO) { if (!mods.has(v[2])) { ruim++; console.log("PROBLEMA verbete", v[0]); } else ok++; }
+console.log(`${ok} certas, ${ruim} com problema`); process.exit(ruim ? 1 : 0);
